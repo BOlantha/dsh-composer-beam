@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Composer border beam",
-    "description": "Adds a soft flowing border around the message composer: a calm blue ring at idle, a blue sweep-in when the composer appears, and a multicolor sweep from the bottom-right corner while the agent is thinking, streaming, or calling tools. The colors fade in and retract in reverse when the work finishes. Pure decoration; no tools, network, or stored data."
+    "description": "Adds a soft flowing border around the DSH composer: a calm blue ring at idle, a blue sweep-in when the composer appears, and a gentle blue-to-violet sweep with a matching glow while the model is thinking, streaming, or calling tools, plus color-coded reasoning-effort chips and small model brand marks. Pure decoration; no tools, network, or stored data."
   }
 }

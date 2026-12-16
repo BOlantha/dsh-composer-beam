@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.2.3",
-  "description": "为 DSH 消息输入框添加流动的边框流光、忙碌状态配色以及模型名前的小品牌图标。",
+  "version": "1.2.4",
+  "description": "为 DSH 消息输入框添加流动的边框流光、忙碌状态蓝紫光效、推理等级流光标签与模型品牌小图标。",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -18,7 +18,8 @@
     "LICENSE",
     "icon.svg",
     "assets",
-    "screenshots.json"
+    "screenshots.json",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
@@ -41,15 +42,8 @@
     "deepseek-harness",
     "border-beam",
     "composer",
-    "model-logo"
+    "model-logo",
+    "reasoning-effort"
   ],
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/BOlantha/dsh-composer-beam.git"
-  },
-  "homepage": "https://github.com/BOlantha/dsh-composer-beam#readme",
-  "bugs": {
-    "url": "https://github.com/BOlantha/dsh-composer-beam/issues"
-  }
+  "license": "MIT"
 }
