@@ -45,5 +45,13 @@
     "model-logo",
     "reasoning-effort"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BOlantha/dsh-composer-beam.git"
+  },
+  "homepage": "https://github.com/BOlantha/dsh-composer-beam#readme",
+  "bugs": {
+    "url": "https://github.com/BOlantha/dsh-composer-beam/issues"
+  }
 }
