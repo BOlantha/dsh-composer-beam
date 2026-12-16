@@ -272,7 +272,7 @@ window.__ModuleLoader__.load({
     const effortStyle = (() => {
       const lines = [
         '[class*="triggerEffort"][data-dsh-effort-level] {',
-        '  display: inline-flex;',
+        '  display: var(--dsh-composer-model-text-display, inline-flex);',
         '  align-items: center;',
         '  gap: 4px;',
         '  margin-left: 1px;',
