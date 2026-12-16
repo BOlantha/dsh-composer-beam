@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Flowing border-beam highlights and busy-state colors for the DSH message composer.",
   "type": "module",
   "exports": {

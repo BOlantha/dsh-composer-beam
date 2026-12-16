@@ -167,14 +167,19 @@ window.__ModuleLoader__.load({
     const LOGO_STYLE_ATTR = 'data-dsh-model-logo-style';
     const modelLogoStyle = (() => {
       const lines = [
+        '[data-model-id][data-dsh-model-logo] {',
+        '  position: relative;',
+        '  padding-left: 17px;',
+        '}',
         '[data-model-id][data-dsh-model-logo]::before {',
         '  content: "";',
-        '  display: inline-block;',
+        '  position: absolute;',
+        '  left: 0;',
+        '  top: 50%;',
         '  width: 12px;',
         '  height: 12px;',
-        '  margin-right: 5px;',
-        '  vertical-align: -2px;',
-        '  flex: none;',
+        '  transform: translateY(-50%);',
+        '  pointer-events: none;',
         '  background-color: currentColor;',
         '  opacity: 0.9;',
         '  -webkit-mask: var(--dsh-model-logo-src) center / contain no-repeat;',

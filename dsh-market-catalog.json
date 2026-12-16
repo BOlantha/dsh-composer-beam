@@ -22,9 +22,9 @@
         "zh": "给 DSH 消息输入框加一圈柔和流光：空闲为蓝色渐变，启动时从右下角扫入；模型思考、输出或调用工具时扫入多彩渐变并带同色系光晕，结束后反向收回；并在输入框模型选择器的模型名前显示小品牌图标。纯装饰，不注册工具、不联网、不保存数据。"
       },
       "npm": null,
-      "version": "1.1.0",
-      "install": "dsh plugin --profile web add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.0/dsh-composer-beam-1.1.0.tgz",
-      "tarball": "https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.0/dsh-composer-beam-1.1.0.tgz",
+      "version": "1.1.1",
+      "install": "dsh plugin --profile web add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.1/dsh-composer-beam-1.1.1.tgz",
+      "tarball": "https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.1/dsh-composer-beam-1.1.1.tgz",
       "added": "2026-12-16"
     }
   ]
