@@ -64,14 +64,13 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-rgb { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-rgb::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg),",
-      "    #7b9bff 0deg,",
-      "    #9b7bff 60deg,",
-      "    #d57bff 120deg,",
-      "    #ff8ecb 180deg,",
-      "    #ffb38a 240deg,",
-      "    #8fe3d0 300deg,",
-      "    #7bc8ff 340deg,",
-      "    #7b9bff 360deg);",
+      "    #86bcff 0deg,",
+      "    #8fa8ff 55deg,",
+      "    #b08fff 115deg,",
+      "    #cfa0ea 175deg,",
+      "    #eea9c4 235deg,",
+      "    #9fd2f5 300deg,",
+      "    #86bcff 360deg);",
       "}",
       "[data-dsh-composer-beam]::after {",
       "  content: \"\";",
@@ -97,10 +96,10 @@ window.__ModuleLoader__.load({
       "  -webkit-mask: none;",
       "  mask: none;",
       "  background:",
-      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, #7b9bff 50%, transparent) 0%, transparent 72%),",
-      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, #b07bff 42%, transparent) 0%, transparent 70%),",
-      "    radial-gradient(34% 40% at 78% 104%, color-mix(in srgb, #ff8ecb 36%, transparent) 0%, transparent 70%),",
-      "    radial-gradient(32% 38% at 20% -4%, color-mix(in srgb, #7bc8ff 44%, transparent) 0%, transparent 70%);",
+      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, #8fa8ff 42%, transparent) 0%, transparent 72%),",
+      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, #b08fff 38%, transparent) 0%, transparent 70%),",
+      "    radial-gradient(34% 40% at 78% 104%, color-mix(in srgb, #eea9c4 32%, transparent) 0%, transparent 70%),",
+      "    radial-gradient(32% 38% at 20% -4%, color-mix(in srgb, #86bcff 40%, transparent) 0%, transparent 70%);",
       "  filter: blur(9px);",
       "  animation: dsh-composer-beam-breathe 5.5s ease-in-out infinite;",
       "}",
@@ -169,15 +168,15 @@ window.__ModuleLoader__.load({
       const lines = [
         '[data-model-id][data-dsh-model-logo] {',
         '  position: relative;',
-        '  padding-left: 17px;',
+        '  padding-left: 18px;',
         '}',
         '[data-model-id][data-dsh-model-logo]::before {',
         '  content: "";',
         '  position: absolute;',
         '  left: 0;',
         '  top: 50%;',
-        '  width: 12px;',
-        '  height: 12px;',
+        '  width: 13px;',
+        '  height: 13px;',
         '  transform: translateY(-50%);',
         '  pointer-events: none;',
         '  background-color: currentColor;',
@@ -185,6 +184,10 @@ window.__ModuleLoader__.load({
         '  -webkit-mask: var(--dsh-model-logo-src) center / contain no-repeat;',
         '  mask: var(--dsh-model-logo-src) center / contain no-repeat;',
         '}',
+        // The menu's root "模型" cell has only ~190px for name + rate + badge;
+        // a logo inset there pushes the name into an ellipsis. Options rows keep it.
+        '[data-model-menu] [class*="cellValue"] [data-model-id][data-dsh-model-logo] { padding-left: 0; }',
+        '[data-model-menu] [class*="cellValue"] [data-model-id][data-dsh-model-logo]::before { display: none; }',
       ];
       for (const key of Object.keys(MODEL_LOGOS)) {
         const entry = MODEL_LOGOS[key];
@@ -193,6 +196,7 @@ window.__ModuleLoader__.load({
         const src = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
         lines.push('[data-model-id][data-dsh-model-logo="' + key + '"] { --dsh-model-logo-src: ' + src + '; }');
       }
+      lines.push('[data-model-id][data-dsh-model-logo="sparkle"]::before { opacity: 0.6; }');
       return lines.join('\n');
     })();
     function modelLogoKey(providerId, modelId, name) {
@@ -284,10 +288,6 @@ window.__ModuleLoader__.load({
         '  0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }',
         '  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }',
         '}',
-        '@keyframes dsh-effort-dot {',
-        '  0%, 100% { opacity: 0.72; }',
-        '  50% { opacity: 1; }',
-        '}',
         '[data-dsh-effort-level] {',
         '  --dsh-effort-text: color-mix(in srgb, var(--dsh-effort-hue) 74%, var(--dsw-alias-label-primary, #fff));',
         '  --dsh-effort-hi: var(--dsw-alias-label-shimmer, #fff);',
@@ -300,11 +300,11 @@ window.__ModuleLoader__.load({
         '  margin-left: 1px;',
         '  padding: 1px 7px 1px 6px;',
         '  border-radius: 999px;',
-        '  border: 1px solid color-mix(in srgb, var(--dsh-effort-hue) 34%, transparent);',
-        '  background: color-mix(in srgb, var(--dsh-effort-hue) 14%, transparent);',
+        '  border: 1px solid color-mix(in srgb, var(--dsh-effort-hue) 26%, transparent);',
+        '  background: color-mix(in srgb, var(--dsh-effort-hue) 9%, transparent);',
         '  color: var(--dsh-effort-text);',
         '  font-size: 11px;',
-        '  font-weight: 600;',
+        '  font-weight: 500;',
         '  line-height: 16px;',
         '  letter-spacing: 0.02em;',
         '}',
@@ -316,7 +316,6 @@ window.__ModuleLoader__.load({
         '  border-radius: 50%;',
         '  background: var(--dsh-effort-hue);',
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
-        '  animation: dsh-effort-dot 2.6s ease-in-out infinite;',
         '}',
         '[class*="triggerEffort"][data-dsh-effort-level]::after {',
         '  content: attr(data-dsh-effort-text);',
@@ -428,7 +427,6 @@ window.__ModuleLoader__.load({
         '  [class*="triggerEffort"][data-dsh-effort-level]::after,',
         '  [data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::after,',
         '  [data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::after { display: none; }',
-        '  [class*="triggerEffort"][data-dsh-effort-level]::before { animation: none; }',
         '}',
       ];
       for (const key of Object.keys(EFFORT_HUES)) {
