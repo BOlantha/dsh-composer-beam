@@ -27,6 +27,18 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-ring-opacity: 0.7;",
       "  --dsh-composer-beam-halo-opacity: 0.3;",
       "  --dsh-composer-beam-fade: 700ms;",
+      "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
+      "  --dsh-beam-busy-1: #86bcff;",
+      "  --dsh-beam-busy-2: #8fa8ff;",
+      "  --dsh-beam-busy-3: #b08fff;",
+      "  --dsh-beam-busy-4: #cfa0ea;",
+      "  --dsh-beam-busy-5: #eea9c4;",
+      "  --dsh-beam-busy-6: #9fd2f5;",
+      "  --dsh-beam-busy-halo-1: #8fa8ff;",
+      "  --dsh-beam-busy-halo-2: #b08fff;",
+      "  --dsh-beam-busy-halo-3: #eea9c4;",
+      "  --dsh-beam-busy-halo-4: #86bcff;",
       "}",
       "[data-dsh-composer-beam] > span {",
       "  position: absolute;",
@@ -51,26 +63,26 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); }",
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg),",
-      "    var(--dsw-alias-state-business-primary, #4176e6) 0deg,",
-      "    color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 84%, transparent) 45deg,",
-      "    color-mix(in srgb, var(--dsw-alias-trajectory-accent, #3b82f6) 72%, transparent) 90deg,",
-      "    color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 58%, transparent) 135deg,",
-      "    color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 38%, transparent) 180deg,",
-      "    color-mix(in srgb, var(--dsw-alias-trajectory-accent, #3b82f6) 46%, transparent) 225deg,",
-      "    color-mix(in srgb, var(--dsw-alias-trajectory-accent, #3b82f6) 66%, transparent) 270deg,",
-      "    color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 86%, transparent) 315deg,",
-      "    var(--dsw-alias-state-business-primary, #4176e6) 360deg);",
+      "    var(--dsh-beam-cool-a) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 84%, transparent) 45deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 72%, transparent) 90deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 58%, transparent) 135deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 38%, transparent) 180deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 46%, transparent) 225deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 66%, transparent) 270deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
+      "    var(--dsh-beam-cool-a) 360deg);",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-rgb { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-rgb::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg),",
-      "    #86bcff 0deg,",
-      "    #8fa8ff 55deg,",
-      "    #b08fff 115deg,",
-      "    #cfa0ea 175deg,",
-      "    #eea9c4 235deg,",
-      "    #9fd2f5 300deg,",
-      "    #86bcff 360deg);",
+      "    var(--dsh-beam-busy-1) 0deg,",
+      "    var(--dsh-beam-busy-2) 55deg,",
+      "    var(--dsh-beam-busy-3) 115deg,",
+      "    var(--dsh-beam-busy-4) 175deg,",
+      "    var(--dsh-beam-busy-5) 235deg,",
+      "    var(--dsh-beam-busy-6) 300deg,",
+      "    var(--dsh-beam-busy-1) 360deg);",
       "}",
       "[data-dsh-composer-beam]::after {",
       "  content: \"\";",
@@ -79,8 +91,8 @@ window.__ModuleLoader__.load({
       "  border-radius: inherit;",
       "  pointer-events: none;",
       "  background:",
-      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 55%, transparent) 0%, transparent 72%),",
-      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, var(--dsw-alias-trajectory-accent, #3b82f6) 50%, transparent) 0%, transparent 70%);",
+      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, var(--dsh-beam-cool-a) 55%, transparent) 0%, transparent 72%),",
+      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, var(--dsh-beam-cool-b) 50%, transparent) 0%, transparent 70%);",
       "  opacity: var(--dsh-composer-beam-halo-opacity);",
       "  filter: blur(9px);",
       "  animation: dsh-composer-beam-breathe 5.5s ease-in-out infinite;",
@@ -96,10 +108,10 @@ window.__ModuleLoader__.load({
       "  -webkit-mask: none;",
       "  mask: none;",
       "  background:",
-      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, #8fa8ff 42%, transparent) 0%, transparent 72%),",
-      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, #b08fff 38%, transparent) 0%, transparent 70%),",
-      "    radial-gradient(34% 40% at 78% 104%, color-mix(in srgb, #eea9c4 32%, transparent) 0%, transparent 70%),",
-      "    radial-gradient(32% 38% at 20% -4%, color-mix(in srgb, #86bcff 40%, transparent) 0%, transparent 70%);",
+      "    radial-gradient(40% 44% at 22% 102%, color-mix(in srgb, var(--dsh-beam-busy-halo-1) 42%, transparent) 0%, transparent 72%),",
+      "    radial-gradient(36% 42% at 82% -2%, color-mix(in srgb, var(--dsh-beam-busy-halo-2) 38%, transparent) 0%, transparent 70%),",
+      "    radial-gradient(34% 40% at 78% 104%, color-mix(in srgb, var(--dsh-beam-busy-halo-3) 32%, transparent) 0%, transparent 70%),",
+      "    radial-gradient(32% 38% at 20% -4%, color-mix(in srgb, var(--dsh-beam-busy-halo-4) 40%, transparent) 0%, transparent 70%);",
       "  filter: blur(9px);",
       "  animation: dsh-composer-beam-breathe 5.5s ease-in-out infinite;",
       "}",
@@ -156,7 +168,169 @@ window.__ModuleLoader__.load({
       "  [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-halo { opacity: calc(var(--dsh-composer-beam-halo-opacity) * 0.5); }",
       "  [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-halo { opacity: calc(var(--dsh-composer-beam-halo-opacity) * 0.5); }",
       "  [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"]::after { opacity: 0; }",
-      "}"
+      "}",
+      ".dsh-beam-settings {",
+      "  display: flex;",
+      "  flex-direction: column;",
+      "  gap: 24px;",
+      "  width: 100%;",
+      "  min-width: 0;",
+      "  padding: 8px 0 24px;",
+      "  color: var(--dsw-alias-label-primary);",
+      "}",
+      ".dsh-beam-settings-title {",
+      "  margin: 0;",
+      "  font-size: 18px;",
+      "  line-height: 28px;",
+      "  font-weight: 500;",
+      "}",
+      ".dsh-beam-settings-lede {",
+      "  margin: 0;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-size: 13px;",
+      "  line-height: 22px;",
+      "}",
+      ".dsh-beam-settings-preview-row {",
+      "  display: flex;",
+      "  flex-wrap: wrap;",
+      "  gap: 12px;",
+      "}",
+      ".dsh-beam-settings-preview-item {",
+      "  display: flex;",
+      "  flex: 1 1 180px;",
+      "  flex-direction: column;",
+      "  gap: 8px;",
+      "  min-width: 0;",
+      "}",
+      ".dsh-beam-settings-preview-card {",
+      "  position: relative;",
+      "  display: flex;",
+      "  align-items: center;",
+      "  box-sizing: border-box;",
+      "  height: 48px;",
+      "  padding: 0 14px;",
+      "  border-radius: var(--dsw-radius-panel);",
+      "  background: var(--dsw-specific-input-major);",
+      "  box-shadow: var(--dsw-elevation-soft);",
+      "  overflow: visible;",
+      "}",
+      ".dsh-beam-settings-preview-text {",
+      "  position: relative;",
+      "  z-index: 1;",
+      "  overflow: hidden;",
+      "  color: var(--dsw-alias-label-tertiary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  white-space: nowrap;",
+      "  text-overflow: ellipsis;",
+      "}",
+      ".dsh-beam-settings-preview-label {",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
+      ".dsh-beam-settings-card {",
+      "  min-width: 0;",
+      "  padding: 0 16px;",
+      "  border: 0.5px solid var(--dsw-alias-settings-card-stroke);",
+      "  border-radius: var(--dsw-radius-xl);",
+      "  background: var(--dsw-alias-settings-card-fill);",
+      "}",
+      ".dsh-beam-settings-row {",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: space-between;",
+      "  gap: 24px;",
+      "  padding: 16px 0;",
+      "  border-bottom: 0.5px solid var(--dsw-alias-border-l2);",
+      "}",
+      ".dsh-beam-settings-row:last-child { border-bottom: none; }",
+      ".dsh-beam-settings-copy { min-width: 0; }",
+      ".dsh-beam-settings-label {",
+      "  display: block;",
+      "  font-size: 14px;",
+      "  line-height: 20px;",
+      "}",
+      ".dsh-beam-settings-hint {",
+      "  margin-top: 4px;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
+      ".dsh-beam-settings-controls {",
+      "  display: flex;",
+      "  flex: none;",
+      "  align-items: center;",
+      "  gap: 8px;",
+      "}",
+      ".dsh-beam-settings-swatch {",
+      "  width: 32px;",
+      "  height: 32px;",
+      "  padding: 0;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  cursor: pointer;",
+      "  -webkit-appearance: none;",
+      "  appearance: none;",
+      "}",
+      ".dsh-beam-settings-swatch::-webkit-color-swatch-wrapper { padding: 0; }",
+      ".dsh-beam-settings-swatch::-webkit-color-swatch { border: none; border-radius: 6px; }",
+      ".dsh-beam-settings-swatch:disabled { opacity: 0.5; cursor: default; }",
+      ".dsh-beam-settings-hex {",
+      "  box-sizing: border-box;",
+      "  width: 92px;",
+      "  height: 32px;",
+      "  padding: 0 10px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-primary);",
+      "  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;",
+      "  font-size: 12px;",
+      "  outline: none;",
+      "}",
+      ".dsh-beam-settings-hex::placeholder { color: var(--dsw-alias-label-tertiary); }",
+      ".dsh-beam-settings-hex:focus-visible {",
+      "  border-color: var(--dsw-alias-state-business-primary);",
+      "  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent);",
+      "}",
+      ".dsh-beam-settings-hex:disabled { opacity: 0.5; cursor: default; }",
+      ".dsh-beam-settings-reset {",
+      "  height: 32px;",
+      "  padding: 0 10px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  cursor: pointer;",
+      "}",
+      ".dsh-beam-settings-reset:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover); }",
+      ".dsh-beam-settings-reset:disabled { opacity: 0.45; cursor: default; }",
+      ".dsh-beam-settings-error {",
+      "  margin: 0;",
+      "  color: var(--dsw-alias-state-error-primary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
+      ".dsh-beam-settings-muted {",
+      "  margin: 0;",
+      "  color: var(--dsw-alias-label-tertiary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
+      "@media (max-width: 767px) {",
+      "  .dsh-beam-settings-row {",
+      "    flex-direction: column;",
+      "    align-items: stretch;",
+      "    gap: 12px;",
+      "  }",
+      "  .dsh-beam-settings-controls { flex-wrap: wrap; }",
+      "  .dsh-beam-settings-hex { flex: 1 1 90px; min-width: 0; }",
+      "}",
 ].join('\n');
     // Small brand marks shown before the model name (composer trigger, current
     // value and option rows). Paths come from the MIT-licensed @lobehub/icons
@@ -434,6 +608,141 @@ window.__ModuleLoader__.load({
       }
       return lines.join('\n');
     })();
+    const COLOR_STYLE_ATTR = 'data-dsh-composer-beam-colors';
+    const SETTINGS_NS = 'dsh-composer-beam';
+    const SETTINGS_LOCALES = {
+      zh: {
+        title: '输入框流光描边',
+        description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光，更改会立即生效。',
+        previewText: '输入框预览',
+        previewIdle: '空闲',
+        previewBusy: '忙碌',
+        idleLabel: '空闲边框颜色',
+        idleHint: '留空时跟随宿主主题的蓝色。',
+        busyLabel: '忙碌边框颜色',
+        busyHint: '留空时使用默认的蓝紫渐变。',
+        placeholder: '默认',
+        reset: '恢复默认',
+        invalidHex: '请输入 #RRGGBB 格式的颜色。',
+        saveFailed: '保存失败，请稍后重试。',
+        loading: '正在读取设置…',
+        unavailable: '当前配置不可用。',
+        readOnly: '当前配置不可修改。',
+      },
+      en: {
+        title: 'Composer border beam',
+        description: 'Customize the composer border colors; leave a field empty to keep the default blue-violet beam. Changes apply immediately.',
+        previewText: 'Composer preview',
+        previewIdle: 'Idle',
+        previewBusy: 'Busy',
+        idleLabel: 'Idle border color',
+        idleHint: 'Empty follows the host theme blue.',
+        busyLabel: 'Busy border color',
+        busyHint: 'Empty uses the default blue-violet gradient.',
+        placeholder: 'Default',
+        reset: 'Reset to default',
+        invalidHex: 'Enter a color as #RRGGBB.',
+        saveFailed: 'Could not save. Try again.',
+        loading: 'Loading settings…',
+        unavailable: 'This configuration is unavailable.',
+        readOnly: 'This configuration is read-only.',
+      },
+    };
+
+    /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
+    function normalizeHexColor(input) {
+      if (typeof input !== 'string') return '';
+      let value = input.trim().toLowerCase();
+      if (value.startsWith('#')) value = value.slice(1);
+      if (/^[0-9a-f]{3}$/.test(value)) value = value.split('').map(ch => ch + ch).join('');
+      return /^[0-9a-f]{6}$/.test(value) ? '#' + value : '';
+    }
+
+    function hexToRgb(hex) {
+      const value = parseInt(hex.slice(1), 16);
+      return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      if (max === min) return [0, 0, l];
+      const d = max - min;
+      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      let h;
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      return [h * 60, s, l];
+    }
+
+    function hslToHex(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      s = Math.min(1, Math.max(0, s));
+      l = Math.min(1, Math.max(0, l));
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      const toHex = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+      return '#' + toHex(r) + toHex(g) + toHex(b);
+    }
+
+    function shiftColor(hex, hueDelta, saturationScale, lightnessDelta) {
+      const [h, s, l] = rgbToHsl(...hexToRgb(hex));
+      return hslToHex(h + hueDelta, s * saturationScale, l + lightnessDelta / 100);
+    }
+
+    /** Blue-violet-rose offsets measured from the built-in palette; a custom base keeps the same rhythm. */
+    function busyPalette(hex) {
+      const steps = [
+        [0, 1, 0],
+        [13.4, 1, 1.7],
+        [44.5, 1, 1.7],
+        [64.9, 0.72, 0.9],
+        [123.3, 0.72, 3.5],
+        [-8.8, 0.83, 2.9],
+      ];
+      return steps.map(([dh, ss, dl], index) => index === 0 ? hex : shiftColor(hex, dh, ss, dl));
+    }
+
+    function beamColorCss(value) {
+      const idle = normalizeHexColor(value && value.idleColor);
+      const busy = normalizeHexColor(value && value.busyColor);
+      if (idle === '' && busy === '') return '';
+      const declarations = [];
+      if (idle !== '') {
+        declarations.push('--dsh-beam-cool-a: ' + idle + ';');
+        declarations.push('--dsh-beam-cool-b: ' + shiftColor(idle, 13.4, 1, 1.7) + ';');
+      }
+      if (busy !== '') {
+        const palette = busyPalette(busy);
+        for (let index = 0; index < palette.length; index += 1) {
+          declarations.push('--dsh-beam-busy-' + (index + 1) + ': ' + palette[index] + ';');
+        }
+        declarations.push('--dsh-beam-busy-halo-1: ' + palette[1] + ';');
+        declarations.push('--dsh-beam-busy-halo-2: ' + palette[2] + ';');
+        declarations.push('--dsh-beam-busy-halo-3: ' + palette[4] + ';');
+        declarations.push('--dsh-beam-busy-halo-4: ' + palette[0] + ';');
+      }
+      return '[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }';
+    }
+
+    function useFormSnapshot(form) {
+      const [snapshot, setSnapshot] = React.useState(() => form.getSnapshot());
+      React.useEffect(() => {
+        setSnapshot(form.getSnapshot());
+        return form.subscribe(() => setSnapshot(form.getSnapshot()));
+      }, [form]);
+      return snapshot;
+    }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
 
     // Keep the busy (RGB) look up for at least this long once it appears, and
@@ -758,6 +1067,160 @@ window.__ModuleLoader__.load({
           id: 'dsh-composer-beam',
           order: 100,
         }, ComposerBeam));
+
+        ctx.inject(['locale', 'configForms'], (scope) => {
+          const form = scope.configForms.get('dsh-composer-beam');
+          const t = scope.locale.bind(SETTINGS_NS);
+          scope.effect(() => scope.locale.register(SETTINGS_NS, SETTINGS_LOCALES), 'dsh-composer-beam: dictionaries');
+          scope.effect(() => {
+            const style = document.createElement('style');
+            style.setAttribute(COLOR_STYLE_ATTR, '');
+            document.head.appendChild(style);
+            const applyColors = () => {
+              const snapshot = form.getSnapshot();
+              style.textContent = snapshot.status === 'ready' ? beamColorCss(snapshot.value) : '';
+            };
+            const unsubscribe = form.subscribe(applyColors);
+            applyColors();
+            return () => { unsubscribe(); style.remove(); };
+          }, 'dsh-composer-beam: color config');
+
+          function SettingsSection(props) {
+            const tr = typeof props.t === 'function' ? props.t : t;
+            const snapshot = useFormSnapshot(form);
+            const value = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : {};
+            const idle = normalizeHexColor(value.idleColor);
+            const busy = normalizeHexColor(value.busyColor);
+            const [idleDraft, setIdleDraft] = React.useState(idle);
+            const [busyDraft, setBusyDraft] = React.useState(busy);
+            const [failure, setFailure] = React.useState('');
+            const timer = React.useRef(0);
+            const pending = React.useRef(null);
+            React.useEffect(() => { setIdleDraft(idle); }, [idle]);
+            React.useEffect(() => { setBusyDraft(busy); }, [busy]);
+            const clearPending = () => {
+              if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+              pending.current = null;
+            };
+            const writeColor = (field, color) => {
+              setFailure('');
+              try {
+                const result = color === '' ? form.unset(field) : form.set(field, color);
+                Promise.resolve(result).then(ok => { if (!ok) setFailure(tr('saveFailed')); })
+                  .catch(() => setFailure(tr('saveFailed')));
+              } catch (error) { setFailure(tr('saveFailed')); }
+            };
+            const flushPending = () => {
+              if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+              const item = pending.current;
+              pending.current = null;
+              if (item !== null) writeColor(item.field, item.color);
+            };
+            React.useEffect(() => () => flushPending(), []);
+            const queueColor = (field, color) => {
+              pending.current = { field, color };
+              if (timer.current !== 0) window.clearTimeout(timer.current);
+              timer.current = window.setTimeout(() => {
+                timer.current = 0;
+                const item = pending.current;
+                pending.current = null;
+                if (item !== null) writeColor(item.field, item.color);
+              }, 180);
+            };
+            const pickColor = (field, color) => {
+              clearPending();
+              setFailure('');
+              if (field === 'idleColor') setIdleDraft(color); else setBusyDraft(color);
+              queueColor(field, color);
+            };
+            const resetColor = (field) => {
+              clearPending();
+              setFailure('');
+              if (field === 'idleColor') setIdleDraft(''); else setBusyDraft('');
+              writeColor(field, '');
+            };
+            const commitText = (field, draft, current) => {
+              const text = draft.trim();
+              if (text === '') {
+                clearPending();
+                if (current !== '') writeColor(field, '');
+                return;
+              }
+              const hex = normalizeHexColor(text);
+              if (hex === '') { setFailure(tr('invalidHex')); return; }
+              clearPending();
+              if (field === 'idleColor') setIdleDraft(hex); else setBusyDraft(hex);
+              if (hex !== current) writeColor(field, hex);
+            };
+            const ready = snapshot.status === 'ready';
+            const disabled = !ready || !snapshot.writable;
+
+            const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
+              h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
+                h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
+                h('div', { 'data-dsh-composer-beam': '', 'data-state': state, 'aria-hidden': 'true', style },
+                  h('span', { className: 'dsh-beam-cool', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-rgb', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-halo', 'aria-hidden': 'true' }),
+                ),
+              ),
+              h('div', { className: 'dsh-beam-settings-preview-label' }, tr(labelKey)),
+            );
+
+            const renderRow = ({ field, labelKey, hintKey, draft, setDraft, current, fallback }) => h('div', { className: 'dsh-beam-settings-row', key: field },
+              h('div', { className: 'dsh-beam-settings-copy' },
+                h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-' + field }, tr(labelKey)),
+                h('div', { className: 'dsh-beam-settings-hint' }, tr(hintKey)),
+              ),
+              h('div', { className: 'dsh-beam-settings-controls' },
+                h('input', {
+                  type: 'color', className: 'dsh-beam-settings-swatch',
+                  value: current !== '' ? current : fallback,
+                  disabled, 'aria-label': tr(labelKey),
+                  onChange: event => pickColor(field, event.target.value),
+                }),
+                h('input', {
+                  id: 'dsh-beam-settings-' + field, type: 'text', className: 'dsh-beam-settings-hex',
+                  value: draft, placeholder: tr('placeholder'), disabled, spellCheck: false, autoComplete: 'off',
+                  onChange: event => { setFailure(''); setDraft(event.target.value); },
+                  onBlur: () => commitText(field, draft, current),
+                  onKeyDown: event => {
+                    if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
+                    else if (event.key === 'Escape') { event.preventDefault(); setFailure(''); setDraft(current); event.currentTarget.blur(); }
+                  },
+                }),
+                h('button', {
+                  type: 'button', className: 'dsh-beam-settings-reset',
+                  disabled: disabled || current === '', onClick: () => resetColor(field),
+                }, tr('reset')),
+              ),
+            );
+
+            return h('div', { className: 'dsh-beam-settings' },
+              h('h2', { className: 'dsh-beam-settings-title' }, tr('title')),
+              h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
+              h('div', { className: 'dsh-beam-settings-preview-row' },
+                renderPreview('idle', 'previewIdle'),
+                renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
+              ),
+              h('div', { className: 'dsh-beam-settings-card' },
+                renderRow({ field: 'idleColor', labelKey: 'idleLabel', hintKey: 'idleHint', draft: idleDraft, setDraft: setIdleDraft, current: idle, fallback: '#4176e6' }),
+                renderRow({ field: 'busyColor', labelKey: 'busyLabel', hintKey: 'busyHint', draft: busyDraft, setDraft: setBusyDraft, current: busy, fallback: '#86bcff' }),
+              ),
+              failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
+              !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
+              ready && !snapshot.writable ? h('p', { className: 'dsh-beam-settings-muted' }, tr('readOnly')) : null,
+            );
+          }
+
+          scope.effect(() => scope.configForms.whileServed(['dsh-composer-beam'], () => scope.slots.inject('settings.section', () => scope.slots.register({
+            name: 'settings.section',
+            id: 'dsh-composer-beam',
+            order: 80,
+            label: () => t('title'),
+            locale: SETTINGS_NS,
+          }, SettingsSection))), 'dsh-composer-beam: settings page');
+        });
       },
     };
   },

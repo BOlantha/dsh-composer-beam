@@ -1,2 +1,17 @@
 /** Host half of the bundle; the Client module owns the visual decoration. */
-export function apply() {}
+import z from '@deepseek-ai/schemastery'
+
+/** Live appearance preferences; the browser receives these through its synced Config. */
+export const Config = z.object({
+  /** Custom idle border color as #RRGGBB; empty follows the host theme. */
+  idleColor: z.string().default('').volatile(),
+  /** Custom working border color as #RRGGBB; empty keeps the default blue-violet gradient. */
+  busyColor: z.string().default('').volatile(),
+})
+
+/** Register the settings presentation policy; the Client renders the page. */
+export function apply(ctx) {
+  ctx.inject(['settings'], (child) => {
+    child.effect(() => child.settings.configure({ auto: false }, ctx.fiber))
+  })
+}

@@ -17,6 +17,12 @@
 - **聚焦（空闲时）**：每圈 5.5 秒，环不透明度 0.95。
 - **减弱动态效果**：停止扫入与呼吸动画，移除过渡和模糊，光晕减半。
 
+## 自定义颜色
+
+- 在 **设置 → 输入框流光描边** 里可以自定义“空闲边框颜色”和“忙碌边框颜色”，页面提供空闲与忙碌两个实时预览。
+- 留空时保持默认外观：空闲跟随宿主主题的蓝色，忙碌使用原来的蓝紫渐变。
+- 可以用系统取色器或直接输入 `#RRGGBB`；修改立即生效并写入当前配置档，“恢复默认”会清除该项覆盖。
+- 自定义忙碌颜色时，会围绕这个颜色派生同节奏的多色渐变与光晕，保持原本的流动感。
 ## 推理等级
 
 - 模型选择器的推理等级不再是单调的灰色文字：不同档位各有颜色（Off 灰、Low 绿、Medium 蓝、High 紫、XHigh 橙、Max 红），并带一个小圆点（静态、不再呼吸）；文字上叠加一条窄光带，黑色遮罩在 44%–56% 之间完全不透明、两侧渐隐到 38% 与 62%，高光层使用纯亮色；遮罩尺寸为 300%，亮带在循环首尾都完全移出文字之外（左端从文字左缘滑入、右端从右缘滑出），全程匀速无回跳（3.2 秒一轮）；触发器、菜单当前值和选项行统一使用同一套配色；系统开启“减弱动态效果”时不显示光带、只保留静态配色。
@@ -29,7 +35,7 @@
 
 ## 说明
 
-- 纯 Web UI 装饰：不注册工具、服务，不发起网络请求，不保存数据。
+- 纯 Web UI 装饰：不注册工具、服务，不发起网络请求；自定义颜色保存在 DSH 当前配置档的插件配置中，插件不另外收集或上传数据。
 - 使用宿主主题变量（`--dsw-alias-state-business-primary`、`--dsw-alias-trajectory-accent`），空闲环与光晕带字面量回退值，并继承输入框圆角。
 - 每张输入框卡片仅一层光束；插件卸载时全部移除。
 
@@ -39,7 +45,7 @@
 
 ## 安装
 
-- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.2.5/dsh-composer-beam-1.2.5.tgz`
-- 从 GitHub 仓库直接安装：`dsh plugin add github:BOlantha/dsh-composer-beam`（需要本机有构建条件）
+- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.0/dsh-composer-beam-1.3.0.tgz`
+- 从 GitHub 仓库直接安装：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：在 DSH 配置档（Plugins → Add plugin）中把该包目录作为 bundle 安装，或把路径传给 `plugin_manager` 的 `install_bundle`。
-- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.2.5.tgz`。
+- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.3.0.tgz`。
