@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Flowing border-beam highlights and busy-state colors for the DSH message composer.",
   "type": "module",
   "exports": {
@@ -38,7 +38,16 @@
     "dsh-plugin",
     "deepseek-harness",
     "border-beam",
-    "composer"
+    "composer",
+    "model-logo"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BOlantha/dsh-composer-beam.git"
+  },
+  "homepage": "https://github.com/BOlantha/dsh-composer-beam#readme",
+  "bugs": {
+    "url": "https://github.com/BOlantha/dsh-composer-beam/issues"
+  }
 }
