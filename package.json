@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "description": "为 DSH 消息输入框添加流动的边框流光、忙碌状态配色以及模型名前的小品牌图标。",
   "type": "module",
   "exports": {
