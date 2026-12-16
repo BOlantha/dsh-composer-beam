@@ -248,18 +248,27 @@ window.__ModuleLoader__.load({
     function setEffortLevel(node, level) {
       if (level === null) {
         if (node.hasAttribute('data-dsh-effort-level')) node.removeAttribute('data-dsh-effort-level');
-      } else if (node.getAttribute('data-dsh-effort-level') !== level) {
-        node.setAttribute('data-dsh-effort-level', level);
+        if (node.hasAttribute('data-dsh-effort-text')) node.removeAttribute('data-dsh-effort-text');
+        return;
       }
+      if (node.getAttribute('data-dsh-effort-level') !== level) node.setAttribute('data-dsh-effort-level', level);
+      const text = (node.textContent || '').trim();
+      if (node.getAttribute('data-dsh-effort-text') !== text) node.setAttribute('data-dsh-effort-text', text);
     }
     function decorateEfforts() {
       for (const node of document.querySelectorAll('[class*="triggerEffort"]')) {
         setEffortLevel(node, effortLevelOf(node.textContent));
       }
       for (const row of document.querySelectorAll('[data-model-menu] button[role="menuitemradio"]')) {
-        if (row.querySelector('[data-model-id]') !== null) { setEffortLevel(row, null); continue; }
         const label = row.querySelector('[class*="modelName"]');
-        setEffortLevel(row, effortLevelOf((label || row).textContent));
+        if (row.querySelector('[data-model-id]') !== null) {
+          setEffortLevel(row, null);
+          if (label !== null) setEffortLevel(label, null);
+          continue;
+        }
+        const level = effortLevelOf((label || row).textContent);
+        setEffortLevel(row, level);
+        if (label !== null) setEffortLevel(label, level);
       }
       for (const cell of document.querySelectorAll('[data-model-menu] button[class*="cell"]')) {
         const label = cell.querySelector('[class*="cellLabel"]');
@@ -271,40 +280,33 @@ window.__ModuleLoader__.load({
     }
     const effortStyle = (() => {
       const lines = [
-        '@keyframes dsh-effort-flow {',
-        '  0% { background-position: 100% 0; }',
-        '  100% { background-position: 0% 0; }',
+        '@keyframes dsh-effort-sweep {',
+        '  0% { mask-position: 100% 0; -webkit-mask-position: 100% 0; }',
+        '  100% { mask-position: 0% 0; -webkit-mask-position: 0% 0; }',
         '}',
         '@keyframes dsh-effort-dot {',
         '  0%, 100% { opacity: 0.72; }',
         '  50% { opacity: 1; }',
         '}',
         '[data-dsh-effort-level] {',
-        '  --dsh-effort-text: color-mix(in srgb, var(--dsh-effort-hue) 82%, var(--dsw-alias-label-primary, #fff));',
-        '  --dsh-effort-flow: color-mix(in srgb, color-mix(in srgb, var(--dsh-effort-hue) 70%, #fff) 78%, var(--dsw-alias-label-primary, #fff));',
+        '  --dsh-effort-text: color-mix(in srgb, var(--dsh-effort-hue) 74%, var(--dsw-alias-label-primary, #fff));',
+        '  --dsh-effort-hi: color-mix(in srgb, var(--dsh-effort-hue) 8%, var(--dsw-alias-label-shimmer, #fff));',
         '}',
         '[class*="triggerEffort"][data-dsh-effort-level] {',
         '  display: var(--dsh-composer-model-text-display, inline-flex);',
+        '  position: relative;',
         '  align-items: center;',
         '  gap: 4px;',
         '  margin-left: 1px;',
         '  padding: 1px 7px 1px 6px;',
         '  border-radius: 999px;',
         '  border: 1px solid color-mix(in srgb, var(--dsh-effort-hue) 34%, transparent);',
-        '  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--dsh-effort-hue) 14%, transparent);',
-        '  background-color: transparent;',
-        '  background-image: linear-gradient(100deg, var(--dsh-effort-text) 0%, var(--dsh-effort-text) 28%, var(--dsh-effort-flow) 48%, var(--dsh-effort-text) 68%, var(--dsh-effort-text) 100%);',
-        '  background-size: 300% 100%;',
-        '  background-repeat: no-repeat;',
-                '  -webkit-background-clip: text;',
-        '  background-clip: text;',
-        '  color: transparent;',
-        '  -webkit-text-fill-color: transparent;',
+        '  background: color-mix(in srgb, var(--dsh-effort-hue) 14%, transparent);',
+        '  color: var(--dsh-effort-text);',
         '  font-size: 11px;',
         '  font-weight: 600;',
         '  line-height: 16px;',
         '  letter-spacing: 0.02em;',
-        '  animation: dsh-effort-flow 4.2s linear infinite;',
         '}',
         '[class*="triggerEffort"][data-dsh-effort-level]::before {',
         '  content: "";',
@@ -316,20 +318,37 @@ window.__ModuleLoader__.load({
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '  animation: dsh-effort-dot 2.6s ease-in-out infinite;',
         '}',
+        '[class*="triggerEffort"][data-dsh-effort-level]::after {',
+        '  content: attr(data-dsh-effort-text);',
+        '  position: absolute;',
+        '  left: 15px;',
+        '  top: 0;',
+        '  bottom: 0;',
+        '  right: 7px;',
+        '  display: flex;',
+        '  align-items: center;',
+        '  overflow: hidden;',
+        '  pointer-events: none;',
+        '  user-select: none;',
+        '  white-space: nowrap;',
+        '  color: var(--dsh-effort-hi);',
+        '  text-shadow: 0 0 7px color-mix(in srgb, var(--dsh-effort-hue) 45%, transparent);',
+        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  -webkit-mask-size: 300% 100%;',
+        '  mask-size: 300% 100%;',
+        '  -webkit-mask-repeat: no-repeat;',
+        '  mask-repeat: no-repeat;',
+        '  animation: dsh-effort-sweep 1.5s steps(48, end) 0.3s infinite;',
+        '}',
         'button:disabled [class*="triggerEffort"][data-dsh-effort-level] { opacity: 0.55; }',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"] {',
         '  display: inline-flex;',
+        '  position: relative;',
         '  align-items: center;',
         '  gap: 6px;',
-        '  background-image: linear-gradient(100deg, var(--dsh-effort-text) 0%, var(--dsh-effort-text) 28%, var(--dsh-effort-flow) 48%, var(--dsh-effort-text) 68%, var(--dsh-effort-text) 100%);',
-        '  background-size: 300% 100%;',
-        '  background-repeat: no-repeat;',
-        '  -webkit-background-clip: text;',
-        '  background-clip: text;',
-        '  color: transparent;',
-        '  -webkit-text-fill-color: transparent;',
+        '  color: var(--dsh-effort-text);',
         '  font-weight: 500;',
-        '  animation: dsh-effort-flow 4.2s linear infinite;',
         '}',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::before {',
         '  content: "";',
@@ -340,16 +359,33 @@ window.__ModuleLoader__.load({
         '  background: var(--dsh-effort-hue);',
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '}',
+        '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::after {',
+        '  content: attr(data-dsh-effort-text);',
+        '  position: absolute;',
+        '  left: 12px;',
+        '  top: 0;',
+        '  bottom: 0;',
+        '  right: 0;',
+        '  display: flex;',
+        '  align-items: center;',
+        '  overflow: hidden;',
+        '  pointer-events: none;',
+        '  user-select: none;',
+        '  white-space: nowrap;',
+        '  color: var(--dsh-effort-hi);',
+        '  text-shadow: 0 0 7px color-mix(in srgb, var(--dsh-effort-hue) 45%, transparent);',
+        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  -webkit-mask-size: 300% 100%;',
+        '  mask-size: 300% 100%;',
+        '  -webkit-mask-repeat: no-repeat;',
+        '  mask-repeat: no-repeat;',
+        '  animation: dsh-effort-sweep 1.5s steps(48, end) 0.3s infinite;',
+        '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level] {',
-        '  background-image: linear-gradient(100deg, var(--dsh-effort-text) 0%, var(--dsh-effort-text) 28%, var(--dsh-effort-flow) 48%, var(--dsh-effort-text) 68%, var(--dsh-effort-text) 100%);',
-        '  background-size: 300% 100%;',
-        '  background-repeat: no-repeat;',
-        '  -webkit-background-clip: text;',
-        '  background-clip: text;',
-        '  color: transparent;',
-        '  -webkit-text-fill-color: transparent;',
+        '  position: relative;',
+        '  color: var(--dsh-effort-text);',
         '  font-weight: 500;',
-        '  animation: dsh-effort-flow 4.2s linear infinite;',
         '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::before {',
         '  content: "";',
@@ -361,15 +397,28 @@ window.__ModuleLoader__.load({
         '  border-radius: 50%;',
         '  background: var(--dsh-effort-hue);',
         '}',
+        '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::after {',
+        '  content: attr(data-dsh-effort-text);',
+        '  position: absolute;',
+        '  inset: 0;',
+        '  text-align: right;',
+        '  overflow: hidden;',
+        '  pointer-events: none;',
+        '  user-select: none;',
+        '  white-space: nowrap;',
+        '  color: var(--dsh-effort-hi);',
+        '  text-shadow: 0 0 7px color-mix(in srgb, var(--dsh-effort-hue) 45%, transparent);',
+        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  mask-image: linear-gradient(105deg, transparent 0%, #000 40% 60%, transparent 100%);',
+        '  -webkit-mask-size: 300% 100%;',
+        '  mask-size: 300% 100%;',
+        '  -webkit-mask-repeat: no-repeat;',
+        '  mask-repeat: no-repeat;',
+        '  animation: dsh-effort-sweep 1.5s steps(48, end) 0.3s infinite;',
+        '}',
         '@media (prefers-reduced-motion: reduce) {',
-        '  [class*="triggerEffort"][data-dsh-effort-level],',
-        '  [data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"],',
-        '  [data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level] {',
-        '    animation: none;',
-        '    background-image: none;',
-        '    color: var(--dsh-effort-text);',
-        '    -webkit-text-fill-color: currentColor;',
-        '  }',
+        '  [data-dsh-effort-level]::after,',
+        '  [data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::after { display: none; }',
         '  [class*="triggerEffort"][data-dsh-effort-level]::before { animation: none; }',
         '}',
       ];
@@ -691,6 +740,9 @@ window.__ModuleLoader__.load({
             }
             for (const node of document.querySelectorAll('[data-dsh-effort-level]')) {
               node.removeAttribute('data-dsh-effort-level');
+            }
+            for (const node of document.querySelectorAll('[data-dsh-effort-text]')) {
+              node.removeAttribute('data-dsh-effort-text');
             }
           };
         });
