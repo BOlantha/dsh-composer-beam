@@ -39,7 +39,7 @@
 
 ## 安装
 
-- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.2.4/dsh-composer-beam-1.2.4.tgz`
+- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.2.5/dsh-composer-beam-1.2.5.tgz`
 - 从 GitHub 仓库直接安装：`dsh plugin add github:BOlantha/dsh-composer-beam`（需要本机有构建条件）
 - 从本地目录：在 DSH 配置档（Plugins → Add plugin）中把该包目录作为 bundle 安装，或把路径传给 `plugin_manager` 的 `install_bundle`。
-- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.2.4.tgz`。
+- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.2.5.tgz`。

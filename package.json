@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "为 DSH 消息输入框添加流动的边框流光、忙碌状态蓝紫光效、推理等级流光标签与模型品牌小图标。",
   "type": "module",
   "exports": {
