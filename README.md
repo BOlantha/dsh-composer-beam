@@ -11,6 +11,11 @@ Adds a soft flowing border-beam highlight around the DSH message composer card. 
 - **Focus (while idle)**: 5.5 s per lap, ring opacity 0.95.
 - **Reduced motion**: sweep and breathing animations stop, transitions and blur are removed, halo is halved.
 
+## Model logos
+
+- A small monochrome brand mark is drawn before the model name in the composer model picker (trigger, current value and option rows), matched by model/provider id: DeepSeek, Zhipu/GLM, Qwen, Kimi, MiniMax, StepFun, Hunyuan, Doubao, Grok, OpenAI/GPT, Claude/Anthropic, Gemini, Llama/Meta, Mistral, Yi, Spark, Baichuan; unknown models fall back to a small sparkle mark.
+- The marks are inline masked SVGs (no network), follow the host text color, and are removed together with the plugin.
+
 ## Notes
 
 - Pure Web UI decoration: no tools, services, network requests, or stored data.
