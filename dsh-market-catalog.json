@@ -1,0 +1,31 @@
+{
+  "name": "dsh-composer-beam-catalog",
+  "url": "https://github.com/BOlantha/dsh-composer-beam",
+  "source": "https://github.com/BOlantha/dsh-composer-beam",
+  "updated": "2026-12-16",
+  "count": 1,
+  "categories": {
+    "ui": {
+      "en": "UI Enhancements",
+      "zh": "UI 增强"
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-composer-beam",
+      "owner": "BOlantha",
+      "url": "https://github.com/BOlantha/dsh-composer-beam",
+      "page": "https://github.com/BOlantha/dsh-composer-beam",
+      "category": "ui",
+      "description": {
+        "en": "Adds a soft flowing border-beam highlight around the DSH message composer: a calm blue ring at idle, a blue sweep-in at startup, and a multi-hue sweep with a matching inner glow while the model is thinking, streaming, or calling tools, plus a small brand logo before the model name in the composer model picker. Pure decoration; no tools, network, or stored data.",
+        "zh": "给 DSH 消息输入框加一圈柔和流光：空闲为蓝色渐变，启动时从右下角扫入；模型思考、输出或调用工具时扫入多彩渐变并带同色系光晕，结束后反向收回；并在输入框模型选择器的模型名前显示小品牌图标。纯装饰，不注册工具、不联网、不保存数据。"
+      },
+      "npm": null,
+      "version": "1.1.0",
+      "install": "dsh plugin --profile web add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.0/dsh-composer-beam-1.1.0.tgz",
+      "tarball": "https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.1.0/dsh-composer-beam-1.1.0.tgz",
+      "added": "2026-12-16"
+    }
+  ]
+}
