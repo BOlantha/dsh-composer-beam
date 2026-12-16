@@ -225,6 +225,113 @@ window.__ModuleLoader__.load({
         if (node.getAttribute('data-dsh-model-logo') !== key) node.setAttribute('data-dsh-model-logo', key);
       }
     }
+    // Reasoning-effort chip: the host prints the effort name as flat caption
+    // text. A per-level hue with a small dot turns the trigger and the menu
+    // rows into a readable scale without changing any host markup or behaviour.
+    const EFFORT_STYLE_ATTR = 'data-dsh-effort-style';
+    const EFFORT_HUES = {
+      off: '#9aa3ad', default: '#94a3b8', low: '#34d399', medium: '#60a5fa',
+      high: '#a78bfa', xhigh: '#f59e0b', max: '#fb7185',
+    };
+    function effortLevelOf(text) {
+      const s = (text || '').trim().toLowerCase();
+      if (s === '') return null;
+      if (/x-?high|extra[\s-]?high|very[\s-]?high|超高|极高/.test(s)) return 'xhigh';
+      if (/(^|[^a-z])(max|maximum|highest)([^a-z]|$)/.test(s) || /最高|最大/.test(s)) return 'max';
+      if (/(^|[^a-z])high([^a-z]|$)/.test(s) || /(^|[\s(（])高($|[\s)）])/.test(s)) return 'high';
+      if (/(^|[^a-z])(medium|med|balanced)([^a-z]|$)/.test(s) || /中等|中/.test(s)) return 'medium';
+      if (/(^|[^a-z])(low|minimal|min|light)([^a-z]|$)/.test(s) || /低/.test(s)) return 'low';
+      if (/(^|[^a-z])(off|none|disabled)([^a-z]|$)/.test(s) || /关闭|无/.test(s)) return 'off';
+      if (/(^|[^a-z])default([^a-z]|$)/.test(s) || /默认/.test(s)) return 'default';
+      return null;
+    }
+    function setEffortLevel(node, level) {
+      if (level === null) {
+        if (node.hasAttribute('data-dsh-effort-level')) node.removeAttribute('data-dsh-effort-level');
+      } else if (node.getAttribute('data-dsh-effort-level') !== level) {
+        node.setAttribute('data-dsh-effort-level', level);
+      }
+    }
+    function decorateEfforts() {
+      for (const node of document.querySelectorAll('[class*="triggerEffort"]')) {
+        setEffortLevel(node, effortLevelOf(node.textContent));
+      }
+      for (const row of document.querySelectorAll('[data-model-menu] button[role="menuitemradio"]')) {
+        if (row.querySelector('[data-model-id]') !== null) { setEffortLevel(row, null); continue; }
+        const label = row.querySelector('[class*="modelName"]');
+        setEffortLevel(row, effortLevelOf((label || row).textContent));
+      }
+      for (const cell of document.querySelectorAll('[data-model-menu] button[class*="cell"]')) {
+        const label = cell.querySelector('[class*="cellLabel"]');
+        const value = cell.querySelector('[class*="cellValue"]');
+        if (label === null || value === null) continue;
+        const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
+        setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
+      }
+    }
+    const effortStyle = (() => {
+      const lines = [
+        '[class*="triggerEffort"][data-dsh-effort-level] {',
+        '  display: inline-flex;',
+        '  align-items: center;',
+        '  gap: 4px;',
+        '  margin-left: 1px;',
+        '  padding: 1px 7px 1px 6px;',
+        '  border-radius: 999px;',
+        '  border: 1px solid color-mix(in srgb, var(--dsh-effort-hue) 34%, transparent);',
+        '  background: color-mix(in srgb, var(--dsh-effort-hue) 14%, transparent);',
+        '  color: color-mix(in srgb, var(--dsh-effort-hue) 82%, var(--dsw-alias-label-primary, #fff));',
+        '  font-size: 11px;',
+        '  font-weight: 600;',
+        '  line-height: 16px;',
+        '  letter-spacing: 0.02em;',
+        '}',
+        '[class*="triggerEffort"][data-dsh-effort-level]::before {',
+        '  content: "";',
+        '  width: 5px;',
+        '  height: 5px;',
+        '  flex: none;',
+        '  border-radius: 50%;',
+        '  background: var(--dsh-effort-hue);',
+        '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
+        '}',
+        'button:disabled [class*="triggerEffort"][data-dsh-effort-level] { opacity: 0.55; }',
+        '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"] {',
+        '  display: inline-flex;',
+        '  align-items: center;',
+        '  gap: 6px;',
+        '  color: color-mix(in srgb, var(--dsh-effort-hue) 82%, var(--dsw-alias-label-primary, #fff));',
+        '  font-weight: 500;',
+        '}',
+        '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::before {',
+        '  content: "";',
+        '  width: 6px;',
+        '  height: 6px;',
+        '  flex: none;',
+        '  border-radius: 50%;',
+        '  background: var(--dsh-effort-hue);',
+        '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
+        '}',
+        '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level] {',
+        '  color: color-mix(in srgb, var(--dsh-effort-hue) 78%, var(--dsw-alias-label-primary, #fff));',
+        '  font-weight: 500;',
+        '}',
+        '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::before {',
+        '  content: "";',
+        '  display: inline-block;',
+        '  width: 6px;',
+        '  height: 6px;',
+        '  margin-right: 6px;',
+        '  vertical-align: 1px;',
+        '  border-radius: 50%;',
+        '  background: var(--dsh-effort-hue);',
+        '}',
+      ];
+      for (const key of Object.keys(EFFORT_HUES)) {
+        lines.push('[data-dsh-effort-level="' + key + '"] { --dsh-effort-hue: ' + EFFORT_HUES[key] + '; }');
+      }
+      return lines.join('\n');
+    })();
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
 
     // Keep the busy (RGB) look up for at least this long once it appears, and
@@ -508,12 +615,20 @@ window.__ModuleLoader__.load({
           return () => style.remove();
         });
         ctx.effect(() => {
+          const style = document.createElement('style');
+          style.setAttribute(EFFORT_STYLE_ATTR, '');
+          style.textContent = effortStyle;
+          document.head.appendChild(style);
+          return () => style.remove();
+        });
+        ctx.effect(() => {
           let raf = 0;
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); });
           };
           decorateModelLogos();
+          decorateEfforts();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
           if (observer !== null) {
@@ -527,6 +642,9 @@ window.__ModuleLoader__.load({
             if (raf !== 0) cancelAnimationFrame(raf);
             for (const node of document.querySelectorAll('[data-dsh-model-logo]')) {
               node.removeAttribute('data-dsh-model-logo');
+            }
+            for (const node of document.querySelectorAll('[data-dsh-effort-level]')) {
+              node.removeAttribute('data-dsh-effort-level');
             }
           };
         });

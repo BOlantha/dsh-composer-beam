@@ -11,6 +11,10 @@
 - **聚焦（空闲时）**：每圈 5.5 秒，环不透明度 0.95。
 - **减弱动态效果**：停止扫入与呼吸动画，移除过渡和模糊，光晕减半。
 
+## 推理等级
+
+- 模型选择器的推理等级不再是单调的灰色文字：不同档位各有颜色（Off 灰、Low 绿、Medium 蓝、High 紫、XHigh 橙、Max 红），并带一个小圆点；触发器、菜单当前值和选项行统一使用同一套配色。
+
 ## 模型 LOGO
 
 - 在输入框模型选择器的模型名前绘制一个小尺寸单色品牌标志（触发器、当前值与选项行），按模型或供应商 ID 匹配：DeepSeek、智谱/GLM、Qwen、Kimi、MiniMax、StepFun、混元、豆包、Grok、OpenAI/GPT、Claude/Anthropic、Gemini、Llama/Meta、Mistral、Yi、Spark、Baichuan；无法识别的模型回退为小星芒标记。
