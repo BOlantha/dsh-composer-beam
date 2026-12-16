@@ -1,28 +1,29 @@
-# Composer border beam
+# 输入框流光描边
 
-Adds a soft flowing border-beam highlight around the DSH message composer card. Colors are tuned after Gemini's misted "neural expressive" glow; no Gemini brand colors or assets are used.
+为 DSH 消息输入框卡片加上一圈柔和的流动光束描边，配色参考 Gemini 的雾感「neural expressive」光效；不使用 Gemini 的品牌色或素材。
 
-## Behaviour
+## 行为
 
-- **Idle**: a continuous blue gradient ring (9 s per lap, opacity 0.7) with two soft radial glows that breathe gently (opacity 0.3).
-- **Startup**: when the composer first appears in an idle session, the blue ring and glow sweep in clockwise from the bottom-right corner (0.5 s, constant perimeter speed), then settle into the idle look. A session that is already running skips straight to the busy sweep.
-- **Busy** (model thinking, streaming, or calling tools — the session `running` flag): the blue ring stays lit underneath while a soft multi-hue gradient (periwinkle → violet → orchid → rose → peach → mint → sky) sweeps in clockwise from the bottom-right corner and replaces the blue segment by segment, so the border is never blank; a matching colored halo fades in alongside. The lap becomes 3.2 s and the ring reaches opacity 0.95.
-- **Exit**: the busy look stays at least 1.8 s and lingers up to 0.9 s after the session goes idle, bridging short gaps. On exit the state enters `leaving`: the colors stop spinning and the reveal plays backwards along the border toward the bottom-right corner while the blue ring refills segment by segment, then the beam returns to idle. Becoming busy mid-retract lets the retract finish first, then sweeps forward from the origin again.
-- **Focus (while idle)**: 5.5 s per lap, ring opacity 0.95.
-- **Reduced motion**: sweep and breathing animations stop, transitions and blur are removed, halo is halved.
+- **空闲**：持续的蓝色渐变环（每圈 9 秒，不透明度 0.7），配两团柔和径向光晕缓慢呼吸（不透明度 0.3）。
+- **启动**：空闲会话的输入框首次出现时，蓝色环与光晕从右下角顺时针扫入（0.5 秒，沿边框匀速），随后进入空闲状态。已经在运行的会话直接进入忙碌扫入。
+- **忙碌**（模型思考、输出或调用工具，即会话的 `running` 标记）：蓝色环保持点亮，柔和的多彩渐变（长春花蓝 → 紫 → 兰紫 → 玫瑰 → 蜜桃 → 薄荷 → 天蓝）从右下角顺时针扫入，逐段替换蓝色，边框不会出现空白；同色系光晕同时淡入。每圈变为 3.2 秒，环的不透明度升至 0.95。
+- **结束**：忙碌外观至少保持 1.8 秒，会话空闲后再停留最多 0.9 秒以衔接短暂间隔。退出时状态进入 `leaving`：颜色停止旋转，显隐沿边框反向收回至右下角，蓝色环逐段填回，随后恢复空闲。若收回途中再次进入忙碌，先完成收回，再从原点重新扫入。
+- **聚焦（空闲时）**：每圈 5.5 秒，环不透明度 0.95。
+- **减弱动态效果**：停止扫入与呼吸动画，移除过渡和模糊，光晕减半。
 
-## Model logos
+## 模型 LOGO
 
-- A small monochrome brand mark is drawn before the model name in the composer model picker (trigger, current value and option rows), matched by model/provider id: DeepSeek, Zhipu/GLM, Qwen, Kimi, MiniMax, StepFun, Hunyuan, Doubao, Grok, OpenAI/GPT, Claude/Anthropic, Gemini, Llama/Meta, Mistral, Yi, Spark, Baichuan; unknown models fall back to a small sparkle mark.
-- The marks are inline masked SVGs (no network), follow the host text color, and are removed together with the plugin.
+- 在输入框模型选择器的模型名前绘制一个小尺寸单色品牌标志（触发器、当前值与选项行），按模型或供应商 ID 匹配：DeepSeek、智谱/GLM、Qwen、Kimi、MiniMax、StepFun、混元、豆包、Grok、OpenAI/GPT、Claude/Anthropic、Gemini、Llama/Meta、Mistral、Yi、Spark、Baichuan；无法识别的模型回退为小星芒标记。
+- 标志为内联遮罩 SVG，不联网，跟随宿主文字颜色，并随插件一起移除。
+- 图标路径来自 MIT 许可的 @lobehub/icons 静态集与 CC0 的 simple-icons（Gemini），详见代码注释。
 
-## Notes
+## 说明
 
-- Pure Web UI decoration: no tools, services, network requests, or stored data.
-- Uses host theme tokens (`--dsw-alias-state-business-primary`, `--dsw-alias-trajectory-accent`) with literal fallbacks for the idle ring/glow and inherits the composer radius.
-- One beam layer per composer card; everything is removed when the plugin unloads.
+- 纯 Web UI 装饰：不注册工具、服务，不发起网络请求，不保存数据。
+- 使用宿主主题变量（`--dsw-alias-state-business-primary`、`--dsw-alias-trajectory-accent`），空闲环与光晕带字面量回退值，并继承输入框圆角。
+- 每张输入框卡片仅一层光束；插件卸载时全部移除。
 
-## Install
+## 安装
 
-- From a local folder: install this package directory as a bundle in the DSH profile (Plugins → Add plugin), or pass its path to `plugin_manager` `install_bundle`.
-- From the packaged tarball: install `dsh-composer-beam-1.0.0.tgz` the same way.
+- 从本地目录：在 DSH 配置档（Plugins → Add plugin）中把该包目录作为 bundle 安装，或把路径传给 `plugin_manager` 的 `install_bundle`。
+- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.1.2.tgz`。
