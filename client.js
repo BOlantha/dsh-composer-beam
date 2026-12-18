@@ -2386,8 +2386,8 @@ window.__ModuleLoader__.load({
               const sequence = React.useRef(0);
               const latest = React.useRef(null);
               const pointerMoveRef = React.useRef(null);
-              const rawPointerSeenRef = React.useRef(false);
               const rawPointerIdRef = React.useRef(null);
+              const lastPointerXRef = React.useRef(null);
               const Portal = props.useDocumentPortal();
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
@@ -2405,8 +2405,7 @@ window.__ModuleLoader__.load({
                 const onRawPointer = (event) => {
                   if (!draggingRef.current) return;
                   if (rawPointerIdRef.current !== null && event.pointerId !== rawPointerIdRef.current) return;
-                  rawPointerSeenRef.current = true;
-                  if (pointerMoveRef.current) pointerMoveRef.current(event, true);
+                  if (pointerMoveRef.current) pointerMoveRef.current(event);
                 };
                 window.addEventListener('pointerrawupdate', onRawPointer, { passive: true });
                 return () => window.removeEventListener('pointerrawupdate', onRawPointer);
@@ -2725,8 +2724,8 @@ window.__ModuleLoader__.load({
                 const track = trackRef.current;
                 if (!track) return;
                 event.preventDefault();
-                rawPointerSeenRef.current = false;
                 rawPointerIdRef.current = typeof event.pointerId === 'number' ? event.pointerId : null;
+                lastPointerXRef.current = event.clientX;
                 if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.setPointerCapture(event.pointerId); } catch (error) {}
                 }
@@ -2744,9 +2743,10 @@ window.__ModuleLoader__.load({
                 setDraft(index);
                 pending.current = index;
               };
-              const handlePointerMove = (event, fromRaw = false) => {
+              const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
-                if (!fromRaw && rawPointerSeenRef.current) return;
+                if (event.clientX === lastPointerXRef.current) return;
+                lastPointerXRef.current = event.clientX;
                 const ratio = ratioForClientX(event.clientX);
                 dragRatioRef.current = ratio;
                 applyDragVisual(ratio);
@@ -2776,8 +2776,8 @@ window.__ModuleLoader__.load({
                 dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
-                rawPointerSeenRef.current = false;
                 rawPointerIdRef.current = null;
+                lastPointerXRef.current = null;
                 if (pending.current !== null) setDraft(pending.current);
                 setDragging(false);
                 flush();
