@@ -906,7 +906,7 @@ window.__ModuleLoader__.load({
       "[data-queue-dock] > div::after {",
       "  border: 0 !important;",
       "  padding: 1px 1px 0 !important;",
-      "  background-image: linear-gradient(100deg, transparent 0%, transparent 42%, rgba(134, 188, 255, 0.15) 46%, rgba(134, 188, 255, 0.65) 48.5%, #86bcff 49.5%, #e5ddff 50.2%, #f3f5ff 50.6%, #cbb8ff 51.2%, rgba(134, 188, 255, 0.35) 53%, transparent 56%, transparent 100%) !important;",
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 36%, rgba(134, 188, 255, 0.14) 40%, rgba(134, 188, 255, 0.62) 44%, #86bcff 46%, #e5ddff 49%, #f3f5ff 50.5%, #cbb8ff 52%, rgba(134, 188, 255, 0.38) 56%, transparent 62%, transparent 100%) !important;",
       "  background-size: 200% 100%;",
       "  background-repeat: no-repeat;",
       "  background-position: 100% 0;",
