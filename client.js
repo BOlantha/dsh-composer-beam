@@ -1185,13 +1185,24 @@ window.__ModuleLoader__.load({
       if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
     }
+    function userHasGlowField(snapshot, key) {
+      return !!(snapshot && snapshot.user && typeof snapshot.user === 'object'
+        && Object.prototype.hasOwnProperty.call(snapshot.user, key));
+    }
     function readGlowStrength(snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value ? snapshot.value.glowOpacity : undefined;
-      if (snapshot.status === 'ready' && pendingGlowStrength !== null
-        && (stored === pendingGlowStrength || (pendingGlowStrength === 0.3 && stored === undefined))) {
+      const ready = snapshot.status === 'ready';
+      const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+      const stored = value ? value.glowOpacity : undefined;
+      const explicit = userHasGlowField(snapshot, 'glowOpacity');
+      if (ready && pendingGlowStrength !== null && explicit
+        && snapshot.user.glowOpacity === pendingGlowStrength) {
         pendingGlowStrength = null;
       }
       if (pendingGlowStrength !== null) return pendingGlowStrength;
+      if (explicit && typeof stored === 'number') return normalizeGlowStrength(stored);
+      // Compatibility: profiles written while PR #2 had a boolean glow switch.
+      // The resolved 0.3 here is only the schema default, not an explicit value.
+      if (value && value.glow === false) return 0;
       return normalizeGlowStrength(stored);
     }
     function setPendingGlowStrength(value) {
@@ -1214,7 +1225,8 @@ window.__ModuleLoader__.load({
       for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
         const raw = stored ? stored[key] : undefined;
         let pending = pendingGlowGeometry.get(key);
-        if (pending !== undefined && (raw === pending || (pending === GLOW_GEOMETRY_DEFAULTS[key] && raw === undefined))) {
+        if (pending !== undefined && userHasGlowField(snapshot, key)
+          && snapshot.user[key] === pending) {
           pendingGlowGeometry.delete(key);
           pending = undefined;
         }
@@ -1845,6 +1857,30 @@ window.__ModuleLoader__.load({
           const form = scope.configForms.get('dsh-composer-beam');
           const t = scope.locale.bind(SETTINGS_NS);
           scope.effect(() => scope.locale.register(SETTINGS_NS, SETTINGS_LOCALES), 'dsh-composer-beam: dictionaries');
+          scope.effect(() => {
+            let checked = false;
+            let disposed = false;
+            const migrateLegacyGlow = () => {
+              if (checked || disposed) return;
+              const snapshot = form.getSnapshot();
+              if (snapshot.status !== 'ready' || snapshot.writable !== true) return;
+              const value = snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+              if (!value) { checked = true; return; }
+              checked = true;
+              const user = snapshot.user && typeof snapshot.user === 'object' ? snapshot.user : null;
+              if (!user || Object.prototype.hasOwnProperty.call(user, 'glowOpacity') || value.glow !== false) return;
+              const hasNewGeometry = ['glowSideSize', 'glowSideLength', 'glowVerticalSize', 'glowVerticalLength']
+                .some(key => Object.prototype.hasOwnProperty.call(user, key) && typeof user[key] === 'number');
+              // A profile that already moved one of the numeric glow controls
+              // was using the 0.30 default. Persist that so the old false can't
+              // switch its glow back off after this update.
+              if (!hasNewGeometry) return;
+              try { Promise.resolve(form.set('glowOpacity', 0.3)).catch(() => {}); } catch (error) {}
+            };
+            migrateLegacyGlow();
+            const unsubscribeMigration = form.subscribe(migrateLegacyGlow);
+            return () => { disposed = true; if (typeof unsubscribeMigration === 'function') unsubscribeMigration(); };
+          }, 'dsh-composer-beam: legacy glow migration');
           scope.effect(() => {
             const style = document.createElement('style');
             style.setAttribute(COLOR_STYLE_ATTR, '');
