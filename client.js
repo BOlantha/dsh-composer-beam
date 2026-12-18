@@ -1853,26 +1853,34 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           let raf = 0;
           let queueRaf = 0;
+          let queueStart = -1;
           const queuePanels = () => document.querySelectorAll('[data-queue-dock] > div');
           const queueTick = (now) => {
             queueRaf = 0;
             const reduce = typeof window.matchMedia === 'function'
               && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduce) {
+              queueStart = -1;
               for (const panel of queuePanels()) panel.style.removeProperty('--dsh-beam-queue-angle');
               return;
             }
+            if (queueStart < 0) queueStart = now;
+            const elapsed = now - queueStart;
             let active = false;
             for (const panel of queuePanels()) {
               const rect = panel.getBoundingClientRect();
               if (!rect || rect.width <= 0 || rect.height <= 0) continue;
               active = true;
               const total = 2 * (rect.width + rect.height);
-              const distance = ((now % 5000) / 5000) * total;
-              const angle = queueAngleAtPerimeter(distance, rect.width, rect.height);
+              const distance = ((elapsed % 5000) / 5000) * total;
+              // The narrow gradient's brightest core is at ~115deg from its
+              // start. Subtract that so the visible core (not the gradient
+              // origin) is the point that advances uniformly around the border.
+              const angle = (queueAngleAtPerimeter(distance, rect.width, rect.height) - 115 + 360) % 360;
               panel.style.setProperty('--dsh-beam-queue-angle', angle.toFixed(2) + 'deg');
             }
             if (active) queueRaf = requestAnimationFrame(queueTick);
+            else queueStart = -1;
           };
           const syncQueueFlow = () => {
             const present = queuePanels().length > 0;
