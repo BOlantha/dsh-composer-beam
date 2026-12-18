@@ -760,11 +760,16 @@ window.__ModuleLoader__.load({
       "[data-question-key] > section, [data-plan-review-key] > section { --dsh-beam-alert-shadow-base: var(--dsw-elevation-panel, 0 8px 24px rgba(0, 0, 0, 0.22)); }",
       "[data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section {",
       "  box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16);",
-      "  animation: dsh-beam-alert-halo-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;",
+      "  animation: dsh-beam-alert-halo-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both, dsh-beam-alert-pop 600ms cubic-bezier(0.2, 1.15, 0.35, 1) both;",
       "}",
       "@keyframes dsh-beam-alert-halo-in {",
       "  from { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 0 rgba(255, 216, 77, 0), 0 0 0 0 rgba(255, 214, 86, 0), 0 0 0 0 rgba(247, 184, 48, 0); }",
       "  to { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16); }",
+      "}",
+      "@keyframes dsh-beam-alert-pop {",
+      "  0% { zoom: 0.84; opacity: 0.55; }",
+      "  64% { zoom: 1.012; opacity: 1; }",
+      "  100% { zoom: 1; opacity: 1; }",
       "}",
       "[data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after {",
       "  content: \"\";",
@@ -793,6 +798,59 @@ window.__ModuleLoader__.load({
       "  [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after { animation: none; }",
       "}",
 
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:not(:first-child):not(:last-child) { display: none !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child { grid-template-columns: 1fr !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child > * { padding-inline: 6px !important; opacity: 1 !important; visibility: visible !important; }",
+      "@property --dsh-beam-activity-hint-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
+      ".dsh-beam-activity-hint {",
+      "  position: fixed;",
+      "  z-index: 48;",
+      "  box-sizing: border-box;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 5px;",
+      "  max-width: min(320px, calc(100vw - 32px));",
+      "  padding: 2px 8px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));",
+      "  border-radius: 999px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 92%, transparent);",
+      "  color: var(--dsw-alias-label-secondary, #b6b7bd);",
+      "  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);",
+      "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, sans-serif);",
+      "  font-size: 11px;",
+      "  line-height: 16px;",
+      "  white-space: nowrap;",
+      "  pointer-events: none;",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "  backdrop-filter: blur(8px);",
+      "  animation: dsh-beam-activity-hint-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;",
+      "}",
+      "@keyframes dsh-beam-activity-hint-pop {",
+      "  0% { opacity: 0; scale: 0.72; translate: 0 3px; }",
+      "  62% { opacity: 1; scale: 1.06; translate: 0 0; }",
+      "  82% { scale: 0.985; }",
+      "  100% { opacity: 1; scale: 1; translate: 0 0; }",
+      "}",
+      ".dsh-beam-activity-hint::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  z-index: 1;",
+      "  box-sizing: border-box;",
+      "  padding: 1px;",
+      "  border-radius: inherit;",
+      "  background: conic-gradient(from var(--dsh-beam-activity-hint-angle, 0deg), transparent 0deg, transparent 35deg, #86bcff 78deg, #e5ddff 138deg, #ffffff 178deg, #cbb8ff 220deg, #86bcff 265deg, transparent 310deg, transparent 360deg);",
+      "  pointer-events: none;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  animation: dsh-beam-activity-hint-spin 3.8s linear infinite;",
+      "}",
+      "@keyframes dsh-beam-activity-hint-spin { to { --dsh-beam-activity-hint-angle: 360deg; } }",
+      ".dsh-beam-activity-hint-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-label-caption, #8b93a1); }",
+      ".dsh-beam-activity-hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
+      "@media (prefers-reduced-motion: reduce) { .dsh-beam-activity-hint, .dsh-beam-activity-hint::after { animation: none; } }",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -2406,6 +2464,107 @@ window.__ModuleLoader__.load({
                 };
               },
             }, EffortPanel));
+          });
+
+          scope.inject(['sessionPanelActivities'], (activityScope) => {
+            const activityService = activityScope.sessionPanelActivities;
+
+            function ActivityHint(props) {
+              const items = useDirectorySnapshot(activityService.items);
+              const registered = useDirectorySnapshot(activityService.registeredActivities);
+              const [place, setPlace] = React.useState(null);
+              const hintRef = React.useRef(null);
+              const Portal = props.useDocumentPortal();
+              const sessionId = props.sessionId;
+              const parts = [];
+              if (sessionId !== undefined && items && registered) {
+                const bySession = items.get(sessionId);
+                if (bySession) {
+                  for (const activity of registered) {
+                    if (!activity || activity.showOnIsland === false) continue;
+                    const list = bySession.get(activity.id);
+                    if (!list) continue;
+                    let running = 0;
+                    for (const item of list) {
+                      if (item.status === 'running' || item.status === 'attention') running += 1;
+                    }
+                    if (running === 0) continue;
+                    let title = '';
+                    try { title = activity.title(); } catch (error) { title = activity.id; }
+                    parts.push(activity.uncounted === true ? title : title + ' ' + running);
+                  }
+                }
+              }
+              const hintText = parts.join(' · ');
+              const active = hintText !== '';
+              React.useEffect(() => {
+                if (!active) return undefined;
+                const root = document.documentElement;
+                if (!root) return undefined;
+                root.setAttribute('data-dsh-beam-activity-hint', '');
+                return () => { if (root) root.removeAttribute('data-dsh-beam-activity-hint'); };
+              }, [active]);
+              React.useEffect(() => {
+                if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
+                try { return activityService.hold(sessionId); } catch (error) { return undefined; }
+              }, [sessionId]);
+              React.useLayoutEffect(() => {
+                if (!active) { setPlace(null); return undefined; }
+                const update = () => {
+                  const hint = hintRef.current;
+                  if (!hint) return;
+                  let card = null;
+                  for (const item of document.querySelectorAll('[data-composer-card]')) {
+                    const rect = item.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) card = item;
+                  }
+                  if (!card) { setPlace(null); return; }
+                  const rect = card.getBoundingClientRect();
+                  const width = hint.offsetWidth;
+                  const height = hint.offsetHeight;
+                  let left = rect.right - width - 22;
+                  left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+                  setPlace({ left, top: rect.top - height / 2 });
+                };
+                update();
+                window.addEventListener('resize', update);
+                window.addEventListener('scroll', update, true);
+                let observer = null;
+                const cards = document.querySelectorAll('[data-composer-card]');
+                const card = cards[cards.length - 1];
+                if (card && typeof ResizeObserver === 'function') {
+                  observer = new ResizeObserver(update);
+                  observer.observe(card);
+                }
+                return () => {
+                  window.removeEventListener('resize', update);
+                  window.removeEventListener('scroll', update, true);
+                  if (observer !== null) observer.disconnect();
+                };
+              }, [active, hintText]);
+              if (!active) return null;
+              return h(Portal, null,
+                h('div', {
+                  ref: hintRef,
+                  className: 'dsh-beam-activity-hint',
+                  'aria-hidden': 'true',
+                  style: {
+                    visibility: place ? 'visible' : 'hidden',
+                    left: (place ? place.left : -9999) + 'px',
+                    top: (place ? place.top : -9999) + 'px',
+                  },
+                },
+                  h('span', { className: 'dsh-beam-activity-hint-dot' }),
+                  h('span', { className: 'dsh-beam-activity-hint-text' }, hintText),
+                ),
+              );
+            }
+
+            scope.slots.inject('conversation.input.right', () => scope.slots.register({
+              name: 'conversation.input.right',
+              id: 'dsh-composer-beam-activity-hint',
+              order: 20,
+            }, ActivityHint));
           });
         });
       },
