@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "让 DSH 输入框活起来：会呼吸的流光边框、丝滑跟手的推理强度滑轨、模型 Logo、待处理流光、活动提示胶囊与可调光晕。纯前端装饰，不联网、无遥测。",
   "type": "module",
   "exports": {
