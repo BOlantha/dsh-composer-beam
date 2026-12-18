@@ -906,7 +906,7 @@ window.__ModuleLoader__.load({
       "[data-queue-dock] > div::after {",
       "  border: 0 !important;",
       "  padding: 1px 1px 0 !important;",
-      "  background-image: conic-gradient(from var(--dsh-beam-queue-angle, 0deg), transparent 0deg, transparent 48deg, rgba(134, 188, 255, 0.16) 62deg, rgba(134, 188, 255, 0.68) 78deg, #86bcff 94deg, #e5ddff 106deg, #f3f5ff 115deg, #cbb8ff 127deg, rgba(134, 188, 255, 0.34) 140deg, transparent 154deg, transparent 360deg) !important;",
+      "  background-image: conic-gradient(from var(--dsh-beam-queue-angle, -115deg), transparent 0deg, transparent 48deg, rgba(134, 188, 255, 0.16) 62deg, rgba(134, 188, 255, 0.68) 78deg, #86bcff 94deg, #e5ddff 106deg, #f3f5ff 115deg, #cbb8ff 127deg, rgba(134, 188, 255, 0.34) 140deg, transparent 154deg, transparent 360deg) !important;",
       "  background-color: color-mix(in srgb, var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.12)) 85%, transparent) !important;",
       "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
       "  -webkit-mask-composite: xor;",
