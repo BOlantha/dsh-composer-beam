@@ -11,6 +11,11 @@ export const Config = z.object({
   glow: z.boolean().default(true).volatile(),
   /** Glow opacity 0–1. Default 0.3 matches the original soft halo strength. */
   glowOpacity: z.number().min(0).max(1).default(0.3).volatile(),
+  /** Per-axis glow edge strength (%) and inward fade length (px). */
+  glowSideSize: z.number().min(0).max(100).default(60).volatile(),
+  glowSideLength: z.number().min(0).max(48).default(14).volatile(),
+  glowVerticalSize: z.number().min(0).max(100).default(80).volatile(),
+  glowVerticalLength: z.number().min(0).max(48).default(18).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
 })
