@@ -767,6 +767,60 @@ window.__ModuleLoader__.load({
       "  [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after { animation: none; }",
       "}",
 
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:not(:first-child):not(:last-child) { display: none !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child { grid-template-columns: 1fr !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child > * { padding-inline: 6px !important; opacity: 1 !important; visibility: visible !important; }",
+      ".dsh-beam-activity-hint {",
+      "  position: fixed;",
+      "  z-index: 45;",
+      "  box-sizing: border-box;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 5px;",
+      "  max-width: min(320px, calc(100vw - 32px));",
+      "  padding: 2px 8px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));",
+      "  border-radius: 999px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 92%, transparent);",
+      "  color: var(--dsw-alias-label-secondary, #b6b7bd);",
+      "  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);",
+      "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, sans-serif);",
+      "  font-size: 11px;",
+      "  line-height: 16px;",
+      "  white-space: nowrap;",
+      "  pointer-events: none;",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "  backdrop-filter: blur(8px);",
+      "}",
+      ".dsh-beam-activity-hint-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-label-caption, #8b93a1); }",
+      ".dsh-beam-activity-hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:not(:first-child):not(:last-child) { display: none !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child { grid-template-columns: 1fr !important; }",
+      "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:first-child > * { padding-inline: 6px !important; opacity: 1 !important; visibility: visible !important; }",
+      ".dsh-beam-activity-hint {",
+      "  position: fixed;",
+      "  z-index: 48;",
+      "  box-sizing: border-box;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 5px;",
+      "  max-width: min(320px, calc(100vw - 32px));",
+      "  padding: 2px 8px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));",
+      "  border-radius: 999px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 92%, transparent);",
+      "  color: var(--dsw-alias-label-secondary, #b6b7bd);",
+      "  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);",
+      "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, sans-serif);",
+      "  font-size: 11px;",
+      "  line-height: 16px;",
+      "  white-space: nowrap;",
+      "  pointer-events: none;",
+      "  -webkit-backdrop-filter: blur(8px);",
+      "  backdrop-filter: blur(8px);",
+      "}",
+      ".dsh-beam-activity-hint-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-label-caption, #8b93a1); }",
+      ".dsh-beam-activity-hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -2335,6 +2389,107 @@ window.__ModuleLoader__.load({
                 };
               },
             }, EffortPanel));
+          });
+
+          scope.inject(['sessionPanelActivities'], (activityScope) => {
+            const activityService = activityScope.sessionPanelActivities;
+
+            function ActivityHint(props) {
+              const items = useDirectorySnapshot(activityService.items);
+              const registered = useDirectorySnapshot(activityService.registeredActivities);
+              const [place, setPlace] = React.useState(null);
+              const hintRef = React.useRef(null);
+              const Portal = props.useDocumentPortal();
+              const sessionId = props.sessionId;
+              const parts = [];
+              if (sessionId !== undefined && items && registered) {
+                const bySession = items.get(sessionId);
+                if (bySession) {
+                  for (const activity of registered) {
+                    if (!activity || activity.showOnIsland === false) continue;
+                    const list = bySession.get(activity.id);
+                    if (!list) continue;
+                    let running = 0;
+                    for (const item of list) {
+                      if (item.status === 'running' || item.status === 'attention') running += 1;
+                    }
+                    if (running === 0) continue;
+                    let title = '';
+                    try { title = activity.title(); } catch (error) { title = activity.id; }
+                    parts.push(activity.uncounted === true ? title : title + ' ' + running);
+                  }
+                }
+              }
+              const hintText = parts.join(' · ');
+              const active = hintText !== '';
+              React.useEffect(() => {
+                if (!active) return undefined;
+                const root = document.documentElement;
+                if (!root) return undefined;
+                root.setAttribute('data-dsh-beam-activity-hint', '');
+                return () => { if (root) root.removeAttribute('data-dsh-beam-activity-hint'); };
+              }, [active]);
+              React.useEffect(() => {
+                if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
+                try { return activityService.hold(sessionId); } catch (error) { return undefined; }
+              }, [sessionId]);
+              React.useLayoutEffect(() => {
+                if (!active) { setPlace(null); return undefined; }
+                const update = () => {
+                  const hint = hintRef.current;
+                  if (!hint) return;
+                  let card = null;
+                  for (const item of document.querySelectorAll('[data-composer-card]')) {
+                    const rect = item.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) card = item;
+                  }
+                  if (!card) { setPlace(null); return; }
+                  const rect = card.getBoundingClientRect();
+                  const width = hint.offsetWidth;
+                  const height = hint.offsetHeight;
+                  let left = rect.right - width - 22;
+                  left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+                  setPlace({ left, top: rect.top - height / 2 });
+                };
+                update();
+                window.addEventListener('resize', update);
+                window.addEventListener('scroll', update, true);
+                let observer = null;
+                const cards = document.querySelectorAll('[data-composer-card]');
+                const card = cards[cards.length - 1];
+                if (card && typeof ResizeObserver === 'function') {
+                  observer = new ResizeObserver(update);
+                  observer.observe(card);
+                }
+                return () => {
+                  window.removeEventListener('resize', update);
+                  window.removeEventListener('scroll', update, true);
+                  if (observer !== null) observer.disconnect();
+                };
+              }, [active, hintText]);
+              if (!active) return null;
+              return h(Portal, null,
+                h('div', {
+                  ref: hintRef,
+                  className: 'dsh-beam-activity-hint',
+                  'aria-hidden': 'true',
+                  style: {
+                    visibility: place ? 'visible' : 'hidden',
+                    left: (place ? place.left : -9999) + 'px',
+                    top: (place ? place.top : -9999) + 'px',
+                  },
+                },
+                  h('span', { className: 'dsh-beam-activity-hint-dot' }),
+                  h('span', { className: 'dsh-beam-activity-hint-text' }, hintText),
+                ),
+              );
+            }
+
+            scope.slots.inject('conversation.input.right', () => scope.slots.register({
+              name: 'conversation.input.right',
+              id: 'dsh-composer-beam-activity-hint',
+              order: 20,
+            }, ActivityHint));
           });
         });
       },
