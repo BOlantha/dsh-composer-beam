@@ -34,6 +34,21 @@
 - 标志为 13px 内联遮罩 SVG，不联网，跟随宿主文字颜色，并随插件一起移除；未知模型回退到透明度更低的小星芒。
 - 图标路径来自 MIT 许可的 @lobehub/icons 静态集与 CC0 的 simple-icons（Gemini），详见代码注释。
 
+## 推理强度滑块（main 开发中）
+
+- 输入框模型选择器后新增 `● 推理 High ⌄` 入口；模型按钮里重复的等级文字会隐藏。
+- 点击后弹出推理强度面板：当前等级、预算胶囊、说明条、更快/更强、刻度、胶囊轨道、发光拖手与档位标签。
+- 支持拖拽、点击轨道、点击档位标签、方向键 / Home / End；`Shift + 点击`入口可循环切档。
+- 档位来自模型自身的 `reasoning.efforts`，并与宿主模型菜单同步；不支持推理的模型不显示入口。
+- 轨道带 Canvas 星点动效，拖手有跟手、弹性回弹与换档弹跳；系统开启“减弱动态效果”时停止动画。
+- 视觉、预算文案与部分说明参考 MIT 许可的 dsh-claude-slider（Copyright (c) 2026 yicun0316）；不包含它的宠物、皮肤、音效等功能。
+
+## 待处理提示流光（main 开发中）
+
+- 权限审批卡、待回答的问题选择卡、计划待审卡出现时，琥珀金描边会像输入框的空闲→忙碌一样从左往右扫入（约 0.5 秒），外圈柔光在约 0.56 秒内渐亮，随后流光绕边框旋转。
+- 颜色：主色 `#FFD84D`、高光 `#FFF6D1` / `#FFE78A`、暗部 `#F5B53D`，外圈带暖金柔光。
+- 只作视觉提示，不改变卡片布局和操作；启用“减弱动态效果”时保留静态金色描边。
+
 ## 说明
 
 - 纯 Web UI 装饰：不注册工具、服务，不发起网络请求；自定义颜色保存在 DSH 当前配置档的插件配置中，插件不另外收集或上传数据。
@@ -45,6 +60,8 @@
 见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 安装
+
+> 当前 main 分支包含尚未发布的推理滑块与提示流光；下面的 Release 链接仍指向 v1.3.1。
 
 - 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.1/dsh-composer-beam-1.3.1.tgz`
 - 从 GitHub 仓库直接安装：`dsh plugin add github:BOlantha/dsh-composer-beam`

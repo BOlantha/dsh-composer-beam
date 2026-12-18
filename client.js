@@ -388,6 +388,369 @@ window.__ModuleLoader__.load({
       "  .dsh-beam-settings-hex { flex: 1 1 90px; min-width: 0; }",
       "}",
 ].join('\n');
+    // Claude-style slider panel cues and effort budget copy adapted from dsh-claude-slider
+    // (MIT, Copyright (c) 2026 yicun0316).
+    const EFFORT_PANEL_CSS = [
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
+      "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: nowrap !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; }",
+      "[data-composer-card] [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      "[data-composer-card] [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      ".dsh-beam-effort-trigger {",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 5px;",
+      "  height: 28px;",
+      "  padding: 0 10px;",
+      "  box-sizing: border-box;",
+      "  flex: none;",
+      "  border: 0;",
+      "  border-radius: 14px;",
+      "  background: transparent;",
+      "  color: color-mix(in srgb, var(--dsh-beam-effort-hue, var(--dsw-alias-state-business-primary, #4176e6)) 78%, var(--dsw-alias-label-primary, #fff));",
+      "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);",
+      "  font-size: 13px;",
+      "  font-weight: 500;",
+      "  line-height: 18px;",
+      "  white-space: nowrap;",
+      "  cursor: pointer;",
+      "  outline: none;",
+      "  transition: background-color 150ms ease, color 150ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);",
+      "}",
+      "@media (hover: hover) {",
+      "  .dsh-beam-effort-trigger:hover:not(:disabled) {",
+      "    background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.06));",
+      "  }",
+      "}",
+      ".dsh-beam-effort-trigger:active:not(:disabled) { transform: scale(0.96); }",
+      ".dsh-beam-effort-trigger[aria-expanded=\"true\"] {",
+      "  background: color-mix(in srgb, var(--dsh-beam-effort-hue, var(--dsw-alias-state-business-primary, #4176e6)) 12%, transparent);",
+      "}",
+      ".dsh-beam-effort-trigger:focus-visible {",
+      "  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6));",
+      "}",
+      ".dsh-beam-effort-trigger:disabled { opacity: 0.55; cursor: default; }",
+      ".dsh-beam-effort-trigger-dot {",
+      "  position: relative;",
+      "  width: 6px;",
+      "  height: 6px;",
+      "  flex: none;",
+      "  border-radius: 50%;",
+      "  background: var(--dsh-beam-effort-hue, #4176e6);",
+      "  box-shadow: 0 0 5px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, transparent);",
+      "}",
+      ".dsh-beam-effort-trigger-label { color: inherit; opacity: 0.9; }",
+      ".dsh-beam-effort-trigger-value { color: inherit; font-weight: 500; }",
+      ".dsh-beam-effort-trigger-text { position: relative; display: inline-block; white-space: pre; line-height: 18px; }",
+      ".dsh-beam-effort-trigger-text::after {",
+      "  content: attr(data-dsh-effort-text) / \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  display: block;",
+      "  overflow: hidden;",
+      "  line-height: 18px;",
+      "  color: var(--dsw-alias-label-shimmer, #fff);",
+      "  pointer-events: none;",
+      "  user-select: none;",
+      "  white-space: pre;",
+      "  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);",
+      "  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);",
+      "  -webkit-mask-size: 300% 100%;",
+      "  mask-size: 300% 100%;",
+      "  -webkit-mask-repeat: no-repeat;",
+      "  mask-repeat: no-repeat;",
+      "  -webkit-mask-position: 100% 0;",
+      "  mask-position: 100% 0;",
+      "  animation: dsh-beam-effort-trigger-sweep 3.2s linear infinite;",
+      "}",
+      "@keyframes dsh-beam-effort-trigger-sweep {",
+      "  0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }",
+      "  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }",
+      "}",
+      ".dsh-beam-effort-trigger:disabled .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
+      ".dsh-beam-effort-trigger-chevron { width: 12px; height: 12px; flex: none; color: currentColor; opacity: 0.78; transition: transform 120ms ease; }",
+      ".dsh-beam-effort-trigger[aria-expanded=\"true\"] .dsh-beam-effort-trigger-chevron { transform: rotate(180deg); }",
+      ".dsh-beam-effort-panel {",
+      "  position: fixed;",
+      "  z-index: 1000;",
+      "  width: min(316px, calc(100vw - 16px));",
+      "}",
+      ".dsh-beam-effort-panel-inner {",
+      "  box-sizing: border-box;",
+      "  display: flex;",
+      "  flex-direction: column;",
+      "  width: 100%;",
+      "  padding: 12px 14px;",
+      "  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12)) 82%, transparent);",
+      "  border-radius: 18px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 82%, transparent);",
+      "  -webkit-backdrop-filter: blur(18px);",
+      "  backdrop-filter: blur(18px);",
+      "  box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);",
+      "  isolation: isolate;",
+      "  color: var(--dsw-alias-label-primary, #f4f4f5);",
+      "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  animation: dsh-beam-effort-panel-in 190ms cubic-bezier(0.22, 1.22, 0.36, 1);",
+      "}",
+      "@keyframes dsh-beam-effort-panel-in {",
+      "  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.97); }",
+      "  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }",
+      "}",
+      ".dsh-beam-effort-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-shrink: 0; }",
+      ".dsh-beam-effort-panel-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }",
+      ".dsh-beam-effort-panel-title { font-size: 13px; font-weight: 400; color: var(--dsw-alias-label-secondary, #b6b7bd); opacity: 0.9; white-space: nowrap; }",
+      ".dsh-beam-effort-panel-value {",
+      "  min-width: 0;",
+      "  overflow: hidden;",
+      "  color: color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 78%, var(--dsw-alias-label-primary, #fff));",
+      "  font-size: 13px;",
+      "  font-weight: 500;",
+      "  line-height: 20px;",
+      "  text-overflow: ellipsis;",
+      "  white-space: nowrap;",
+      "}",
+      ".dsh-beam-effort-panel-budget {",
+      "  flex: none;",
+      "  padding: 1px 6px;",
+      "  border-radius: 999px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 8%, transparent);",
+      "  color: var(--dsw-alias-label-secondary, #8b93a1);",
+      "  font-family: inherit;",
+      "  font-size: 11px;",
+      "  font-weight: 400;",
+      "  line-height: 16px;",
+      "  white-space: nowrap;",
+      "  opacity: 0.85;",
+      "}",
+      ".dsh-beam-effort-telemetry {",
+      "  display: grid;",
+      "  grid-template-columns: auto minmax(0, 1fr) auto;",
+      "  align-items: center;",
+      "  gap: 7px;",
+      "  min-height: 26px;",
+      "  margin: 0 0 6px;",
+      "  padding: 2px 6px 2px 8px;",
+      "  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12)) 70%, transparent);",
+      "  border-radius: 8px;",
+      "  background: color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 4%, transparent);",
+      "  color: var(--dsw-alias-label-secondary, #c9d2e6);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
+      ".dsh-beam-effort-telemetry-dot {",
+      "  width: 5px;",
+      "  height: 5px;",
+      "  flex: none;",
+      "  border-radius: 50%;",
+      "  background: var(--dsh-beam-effort-hue, #4176e6);",
+      "  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, transparent);",
+      "}",
+      ".dsh-beam-effort-telemetry-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+      ".dsh-beam-effort-depth { display: inline-flex; align-items: flex-end; gap: 3px; height: 12px; }",
+      ".dsh-beam-effort-depth i { width: 4px; border-radius: 2px; background: color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 18%, transparent); }",
+      ".dsh-beam-effort-depth i:nth-child(1) { height: 4px; }",
+      ".dsh-beam-effort-depth i:nth-child(2) { height: 6px; }",
+      ".dsh-beam-effort-depth i:nth-child(3) { height: 9px; }",
+      ".dsh-beam-effort-depth i:nth-child(4) { height: 12px; }",
+      ".dsh-beam-effort-depth i[data-on] { background: var(--dsh-beam-effort-hue, #4176e6); box-shadow: 0 0 5px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 45%, transparent); }",
+      ".dsh-beam-effort-panel-scale {",
+      "  display: flex;",
+      "  justify-content: space-between;",
+      "  margin-bottom: 8px;",
+      "  color: var(--dsw-alias-label-secondary, #b6b7bd);",
+      "  font-size: 11px;",
+      "  font-weight: 400;",
+      "  line-height: 14px;",
+      "  opacity: 0.68;",
+      "}",
+      ".dsh-beam-effort-panel-track {",
+      "  position: relative;",
+      "  height: 30px;",
+      "  border: 1px solid color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 26%, var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.16)));",
+      "  border-radius: 15px;",
+      "  background:",
+      "    radial-gradient(circle at 18% 35%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 60%, transparent) 0 1px, transparent 1.7px),",
+      "    radial-gradient(circle at 37% 68%, color-mix(in srgb, #fff 45%, transparent) 0 1px, transparent 1.5px),",
+      "    radial-gradient(circle at 63% 30%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, transparent) 0 1px, transparent 1.6px),",
+      "    radial-gradient(circle at 83% 62%, color-mix(in srgb, #fff 40%, transparent) 0 1px, transparent 1.5px),",
+      "    color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 11%, var(--dsw-alias-bg-layer-3, #1b1b1f));",
+      "  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);",
+      "  transition: border-color 0.24s ease, box-shadow 0.24s ease;",
+      "  touch-action: none;",
+      "  z-index: 2;",
+      "}",
+      ".dsh-beam-effort-panel-fill {",
+      "  position: absolute;",
+      "  left: 0;",
+      "  top: 0;",
+      "  bottom: 0;",
+      "  max-width: none;",
+      "  border-radius: inherit;",
+      "  background: linear-gradient(90deg, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 16%, transparent), color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 34%, transparent));",
+      "  pointer-events: none;",
+      "  transition: width 120ms ease;",
+      "}",
+      ".dsh-beam-effort-panel-tick {",
+      "  position: absolute;",
+      "  top: 50%;",
+      "  width: 3px;",
+      "  height: 3px;",
+      "  margin: 0;",
+      "  padding: 0;",
+      "  border: 0;",
+      "  border-radius: 50%;",
+      "  transform: translate(-50%, -50%);",
+      "  background: var(--dsw-alias-label-caption, rgba(255, 255, 255, 0.35));",
+      "  opacity: 0.55;",
+      "  pointer-events: none;",
+      "}",
+      ".dsh-beam-effort-panel-tick[data-active] { opacity: 1; }",
+      ".dsh-beam-effort-panel-inner { --dsh-beam-effort-inset: 15px; }",
+      ".dsh-beam-effort-panel-rail { position: absolute; top: 0; bottom: 0; left: var(--dsh-beam-effort-inset, 15px); right: var(--dsh-beam-effort-inset, 15px); pointer-events: none; }",
+      ".dsh-beam-effort-panel-labels { margin-left: var(--dsh-beam-effort-inset, 15px); margin-right: var(--dsh-beam-effort-inset, 15px); }",
+      ".dsh-beam-effort-panel-track { cursor: pointer; outline: none; }",
+      ".dsh-beam-effort-panel-track.is-disabled { cursor: default; opacity: 0.62; }",
+      ".dsh-beam-effort-panel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 0; opacity: 0.92; }",
+      ".dsh-beam-effort-panel-fill { left: calc(0px - var(--dsh-beam-effort-inset, 15px)); z-index: 1; border-radius: 999px; }",
+      ".dsh-beam-effort-panel-tick { z-index: 2; }",
+      ".dsh-beam-effort-panel-inner { background-image: radial-gradient(125% 125% at 100% 0%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 14%, transparent) 0%, transparent 58%); }",
+      ".dsh-beam-effort-panel-track:focus-visible {",
+      "  border-color: color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, transparent);",
+      "  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6));",
+      "}",
+      ".dsh-beam-effort-panel-track.is-dragging {",
+      "  border-color: color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 50%, transparent);",
+      "  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 18px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 24%, transparent);",
+      "}",
+      ".dsh-beam-effort-panel-thumb {",
+      "  position: absolute;",
+      "  top: 50%;",
+      "  width: 28px;",
+      "  height: 28px;",
+      "  z-index: 4;",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  pointer-events: none;",
+      "  transform: translate(-50%, -50%);",
+      "  transition: left 190ms cubic-bezier(0.34, 1.56, 0.64, 1);",
+      "  will-change: left;",
+      "}",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
+      ".dsh-beam-effort-panel-thumb-core {",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  box-sizing: border-box;",
+      "  border: 2px solid color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, var(--dsw-alias-label-primary, #fff));",
+      "  border-radius: 50%;",
+      "  color: #fff;",
+      "  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 38%, #fff) 30%, var(--dsh-beam-effort-hue, #4176e6) 76%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 58%, #000) 100%);",
+      "  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 48%, rgba(255, 255, 255, 0.18)), 0 0 14px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 62%, transparent), 0 3px 9px rgba(0, 0, 0, 0.32);",
+      "  animation: dsh-beam-effort-thumb-pop 230ms cubic-bezier(0.34, 1.56, 0.64, 1);",
+      "  transition: width 140ms cubic-bezier(0.34, 1.56, 0.64, 1), height 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease;",
+      "}",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb-core {",
+      "  width: 30px;",
+      "  height: 30px;",
+      "  animation: none;",
+      "  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, rgba(255, 255, 255, 0.2)), 0 0 22px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 70%, transparent), 0 4px 12px rgba(0, 0, 0, 0.34);",
+      "}",
+      "@keyframes dsh-beam-effort-thumb-pop {",
+      "  0% { transform: scale(0.9); }",
+      "  60% { transform: scale(1.06); }",
+      "  100% { transform: scale(1); }",
+      "}",
+      ".dsh-beam-effort-panel-thumb-icon {",
+      "  display: block;",
+      "  width: 14px;",
+      "  height: 14px;",
+      "  color: #fff;",
+      "  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.32));",
+      "  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);",
+      "}",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb-icon { transform: scale(1.08); }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .dsh-beam-effort-panel-thumb { transition: none; }",
+      "  .dsh-beam-effort-panel-thumb-core { animation: none; transition: none; }",
+      "  .dsh-beam-effort-panel-fill { transition: none; }",
+      "}",
+
+      ".dsh-beam-effort-panel-labels { position: relative; height: 18px; margin-top: 8px; }",
+      ".dsh-beam-effort-panel-level {",
+      "  position: absolute;",
+      "  top: 0;",
+      "  display: block;",
+      "  padding: 0;",
+      "  border: 0;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-tertiary, #8b93a1);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  white-space: nowrap;",
+      "  cursor: pointer;",
+      "  transform: translateX(-50%);",
+      "}",
+      ".dsh-beam-effort-panel-level[data-active] {",
+      "  color: color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 78%, var(--dsw-alias-label-primary, #fff));",
+      "  font-weight: 500;",
+      "}",
+      ".dsh-beam-effort-panel-level:disabled { cursor: default; }",
+      "@media (hover: hover) { .dsh-beam-effort-panel-level:not(:disabled):hover { color: var(--dsw-alias-label-primary, #fff); } }",
+      ".dsh-beam-effort-panel-error { margin: 8px 0 0; color: var(--dsw-alias-state-error-primary, #f87171); font-size: 12px; line-height: 18px; }",
+      "@container (max-width: 560px) { .dsh-beam-effort-trigger-label, .dsh-beam-effort-trigger-text::after { display: none; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  .dsh-beam-effort-panel-inner { animation: none; }",
+      "  .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
+      "}",
+      "@property --dsh-beam-alert-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
+      "[data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section { position: relative; isolation: isolate; }",
+      "[data-approval-key] > div { --dsh-beam-alert-shadow-base: var(--dsw-shadow-lv2, 0 8px 24px rgba(0, 0, 0, 0.22)); }",
+      "[data-question-key] > section, [data-plan-review-key] > section { --dsh-beam-alert-shadow-base: var(--dsw-elevation-panel, 0 8px 24px rgba(0, 0, 0, 0.22)); }",
+      "[data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section {",
+      "  box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16);",
+      "  animation: dsh-beam-alert-halo-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;",
+      "}",
+      "@keyframes dsh-beam-alert-halo-in {",
+      "  from { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 0 rgba(255, 216, 77, 0), 0 0 0 0 rgba(255, 214, 86, 0), 0 0 0 0 rgba(247, 184, 48, 0); }",
+      "  to { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16); }",
+      "}",
+      "[data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  z-index: 30;",
+      "  padding: 1.5px;",
+      "  border-radius: inherit;",
+      "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #f5b53d 0deg, #ffd84d 68deg, #fff6d1 118deg, #ffe78a 166deg, #f8c13f 232deg, #ffd84d 300deg, #f5b53d 360deg);",
+      "  pointer-events: none;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  animation: dsh-beam-alert-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) both, dsh-beam-alert-spin 4.2s linear infinite;",
+      "  opacity: 0.96;",
+      "}",
+      "@keyframes dsh-beam-alert-reveal {",
+      "  from { opacity: 0; clip-path: inset(0 100% 0 0); }",
+      "  28% { opacity: 0.96; }",
+      "  to { opacity: 0.96; clip-path: inset(0 0 0 0); }",
+      "}",
+      "@keyframes dsh-beam-alert-spin { to { --dsh-beam-alert-angle: 360deg; } }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  [data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section { animation: none; }",
+      "  [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after { animation: none; }",
+      "}",
+
+    ].join('\n');
+
     // Small brand marks shown before the model name (composer trigger, current
     // value and option rows). Paths come from the MIT-licensed @lobehub/icons
     // static set and CC0 simple-icons (Gemini); they are masked with currentColor
@@ -646,6 +1009,31 @@ window.__ModuleLoader__.load({
         previewBusy: '忙碌',
         idleLabel: '空闲边框颜色',
         busyLabel: '忙碌边框颜色',
+        effortLabel: '推理强度',
+        effortShort: '推理',
+        effortDefault: '默认',
+        effortFailed: '切换失败，请重试。',
+        effortFaster: '更快',
+        effortSmarter: '更强',
+        effortDescDefault: '遵循提供商默认推理策略',
+        effortDescOff: '极速直出 · 关闭深度思考',
+        effortDescMinimal: '轻量思考 · 极低延迟快速推导',
+        effortDescLow: '快速思考 · 轻度总结与即时问答',
+        effortDescMedium: '平衡推理 · 结构化分析与多步骤构思',
+        effortDescHigh: '深度推理 · 复杂代码编写与数理攻坚',
+        effortDescXhigh: '超强推理 · 复杂工程深度推演',
+        effortDescMax: '极限思考 · 全算力严密长程架构攻坚',
+        effortDescAuto: '按问题难度自动分配思考深度',
+        effortDescFallback: '拖动调整当前模型的推理强度',
+        effortBudgetDefault: '模型默认',
+        effortBudgetOff: '0 Tokens',
+        effortBudgetMinimal: '0.5k ~ 1k Tokens',
+        effortBudgetLow: '1k ~ 4k Tokens',
+        effortBudgetMedium: '4k ~ 8k Tokens',
+        effortBudgetHigh: '8k ~ 16k Tokens',
+        effortBudgetXhigh: '16k ~ 32k Tokens',
+        effortBudgetMax: '32k ~ 64k Tokens',
+        effortBudgetAuto: '自适应 Tokens',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
         placeholder: '默认',
@@ -664,6 +1052,31 @@ window.__ModuleLoader__.load({
         previewBusy: 'Busy',
         idleLabel: 'Idle border color',
         busyLabel: 'Busy border color',
+        effortLabel: 'Reasoning effort',
+        effortShort: 'Effort',
+        effortDefault: 'Default',
+        effortFailed: 'Could not change effort. Try again.',
+        effortFaster: 'Faster',
+        effortSmarter: 'Smarter',
+        effortDescDefault: 'Follow the provider default reasoning policy',
+        effortDescOff: 'Instant answer · thinking off',
+        effortDescMinimal: 'Light reasoning · very low latency',
+        effortDescLow: 'Quick reasoning · brief summaries and quick answers',
+        effortDescMedium: 'Balanced reasoning · structured analysis and multi-step planning',
+        effortDescHigh: 'Deep reasoning · complex code and math',
+        effortDescXhigh: 'Extra-high reasoning · deep engineering work',
+        effortDescMax: 'Maximum reasoning · full-depth long-horizon work',
+        effortDescAuto: 'Adaptive · allocates thinking by difficulty',
+        effortDescFallback: 'Drag to adjust this model’s reasoning effort',
+        effortBudgetDefault: 'Model default',
+        effortBudgetOff: '0 Tokens',
+        effortBudgetMinimal: '0.5k ~ 1k Tokens',
+        effortBudgetLow: '1k ~ 4k Tokens',
+        effortBudgetMedium: '4k ~ 8k Tokens',
+        effortBudgetHigh: '8k ~ 16k Tokens',
+        effortBudgetXhigh: '16k ~ 32k Tokens',
+        effortBudgetMax: '32k ~ 64k Tokens',
+        effortBudgetAuto: 'Auto Tokens',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
         placeholder: 'Default',
@@ -788,6 +1201,19 @@ window.__ModuleLoader__.load({
         setSnapshot(form.getSnapshot());
         return form.subscribe(() => setSnapshot(form.getSnapshot()));
       }, [form]);
+      return snapshot;
+    }
+
+    function useDirectorySnapshot(store) {
+      const [snapshot, setSnapshot] = React.useState(() => store ? store.getSnapshot() : null);
+      React.useEffect(() => {
+        if (!store) {
+          setSnapshot(null);
+          return undefined;
+        }
+        setSnapshot(store.getSnapshot());
+        return store.subscribe(() => setSnapshot(store.getSnapshot()));
+      }, [store]);
       return snapshot;
     }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
@@ -1067,7 +1493,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const style = document.createElement('style');
           style.setAttribute(STYLE_ATTR, '');
-          style.textContent = CSS;
+          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS;
           document.head.appendChild(style);
           return () => style.remove();
         });
@@ -1365,6 +1791,521 @@ window.__ModuleLoader__.load({
             label: () => t('title'),
             locale: SETTINGS_NS,
           }, SettingsSection))), 'dsh-composer-beam: settings page');
+
+          scope.inject(['modelDirectories', 'sessions'], (modelScope) => {
+            const modelDirectories = modelScope.modelDirectories;
+            const sessions = modelScope.sessions;
+            const EFFORT_INFO_KEYS = {
+              default: { desc: 'effortDescDefault', budget: 'effortBudgetDefault' },
+              off: { desc: 'effortDescOff', budget: 'effortBudgetOff' },
+              minimal: { desc: 'effortDescMinimal', budget: 'effortBudgetMinimal' },
+              low: { desc: 'effortDescLow', budget: 'effortBudgetLow' },
+              medium: { desc: 'effortDescMedium', budget: 'effortBudgetMedium' },
+              high: { desc: 'effortDescHigh', budget: 'effortBudgetHigh' },
+              xhigh: { desc: 'effortDescXhigh', budget: 'effortBudgetXhigh' },
+              max: { desc: 'effortDescMax', budget: 'effortBudgetMax' },
+              auto: { desc: 'effortDescAuto', budget: 'effortBudgetAuto' },
+            };
+
+            function effortInfoKey(choice) {
+              if (!choice) return null;
+              if (choice.defaultChoice) return 'default';
+              const id = (choice.id || '').toLowerCase();
+              const hay = ((choice.name || '') + ' ' + id).toLowerCase();
+              if (id === 'none' || id === 'disabled') return 'off';
+              if (id === 'auto') return 'auto';
+              if (/minimal|\bmin\b/.test(hay)) return 'minimal';
+              const level = effortLevelOf(choice.name) || effortLevelOf(choice.id);
+              switch (level) {
+                case 'default': return 'default';
+                case 'off': return 'off';
+                case 'low': return 'low';
+                case 'medium': return 'medium';
+                case 'high': return 'high';
+                case 'xhigh': return 'xhigh';
+                case 'max': return 'max';
+                default: return null;
+              }
+            }
+
+            function sliderChoices(state, tr) {
+              if (!state || !state.current) return null;
+              const current = state.current;
+              const groups = Array.isArray(state.groups) ? state.groups : [];
+              const group = groups.find(entry => entry.id === current.provider);
+              const model = group && Array.isArray(group.models)
+                ? group.models.find(entry => entry.id === current.model) : undefined;
+              const reasoning = model && model.reasoning ? model.reasoning : null;
+              if (!reasoning || !Array.isArray(reasoning.efforts) || reasoning.efforts.length === 0) return null;
+              const hidesOff = current.provider === 'deepseek-account' || current.provider === 'deepseek-official';
+              const offered = hidesOff
+                ? reasoning.efforts.filter(effort => effort.id !== 'off' || effort.id === reasoning.defaultEffort)
+                : reasoning.efforts.slice();
+              const choices = [];
+              let activeIndex = -1;
+              if (reasoning.defaultEffort === undefined) {
+                choices.push({ defaultChoice: true, id: '', name: tr('effortDefault'), description: '' });
+                for (const effort of offered) choices.push({ id: effort.id, name: effort.name, description: effort.description || '' });
+                const target = current.reasoningEffort;
+                activeIndex = target === undefined ? 0 : choices.findIndex(choice => !choice.defaultChoice && choice.id === target);
+              } else {
+                for (const effort of offered) choices.push({ id: effort.id, name: effort.name, description: effort.description || '' });
+                const target = current.reasoningEffort === undefined ? reasoning.defaultEffort : current.reasoningEffort;
+                activeIndex = choices.findIndex(choice => choice.id === target);
+              }
+              if (choices.length < 2 || activeIndex < 0) return null;
+              return { current, choices, activeIndex };
+            }
+
+            function choiceDescription(choice, tr) {
+              if (!choice) return '';
+              const key = effortInfoKey(choice);
+              if (key && EFFORT_INFO_KEYS[key]) return tr(EFFORT_INFO_KEYS[key].desc);
+              return choice.description || tr('effortDescFallback');
+            }
+
+            function EffortPanel(props) {
+              const tr = typeof props.t === 'function' ? props.t : t;
+              const state = useDirectorySnapshot(props.directory);
+              const data = props.available === false ? null : sliderChoices(state, tr);
+              const [open, setOpen] = React.useState(false);
+              const [draft, setDraft] = React.useState(null);
+              const [failed, setFailed] = React.useState(false);
+              const [place, setPlace] = React.useState(null);
+              const [dragging, setDragging] = React.useState(false);
+              const draggingRef = React.useRef(false);
+              const triggerRef = React.useRef(null);
+              const panelRef = React.useRef(null);
+              const trackRef = React.useRef(null);
+              const railRef = React.useRef(null);
+              const canvasRef = React.useRef(null);
+              const timer = React.useRef(0);
+              const pending = React.useRef(null);
+              const sequence = React.useRef(0);
+              const latest = React.useRef(null);
+              const Portal = props.useDocumentPortal();
+              latest.current = { data, select: props.select, locked: props.locked === true };
+              const activeIndex = data ? data.activeIndex : 0;
+              const modelKey = data ? data.current.provider + '/' + data.current.model : '';
+              const hasData = data !== null;
+              const hasPlace = place !== null;
+              React.useEffect(() => {
+                setDraft(null);
+              }, [activeIndex, modelKey]);
+              React.useEffect(() => {
+                if (!hasData && open) setOpen(false);
+              }, [hasData, open]);
+              React.useEffect(() => {
+                if (!failed) return undefined;
+                const id = window.setTimeout(() => setFailed(false), 3200);
+                return () => window.clearTimeout(id);
+              }, [failed]);
+              React.useEffect(() => {
+                if (!open) return undefined;
+                const onPointerDown = (event) => {
+                  const panel = panelRef.current;
+                  const trigger = triggerRef.current;
+                  if (panel && panel.contains(event.target)) return;
+                  if (trigger && trigger.contains(event.target)) return;
+                  setOpen(false);
+                };
+                const onKeyDown = (event) => {
+                  if (event.key !== 'Escape') return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setOpen(false);
+                  if (triggerRef.current) triggerRef.current.focus();
+                };
+                document.addEventListener('pointerdown', onPointerDown, true);
+                document.addEventListener('keydown', onKeyDown, true);
+                return () => {
+                  document.removeEventListener('pointerdown', onPointerDown, true);
+                  document.removeEventListener('keydown', onKeyDown, true);
+                };
+              }, [open]);
+              React.useLayoutEffect(() => {
+                if (!open) {
+                  setPlace(null);
+                  return undefined;
+                }
+                const update = () => {
+                  const trigger = triggerRef.current;
+                  const panel = panelRef.current;
+                  if (!trigger || !panel) return;
+                  const rect = trigger.getBoundingClientRect();
+                  const width = panel.offsetWidth;
+                  const height = panel.offsetHeight;
+                  const viewportWidth = window.innerWidth;
+                  const viewportHeight = window.innerHeight;
+                  let left = rect.right - width;
+                  left = Math.max(8, Math.min(left, viewportWidth - width - 8));
+                  const above = rect.top - height - 8 >= 8;
+                  const top = above
+                    ? rect.top - 8
+                    : Math.min(rect.bottom + 8, Math.max(8, viewportHeight - height - 8));
+                  setPlace({ left, top, above });
+                };
+                update();
+                window.addEventListener('resize', update);
+                window.addEventListener('scroll', update, true);
+                return () => {
+                  window.removeEventListener('resize', update);
+                  window.removeEventListener('scroll', update, true);
+                };
+              }, [open]);
+              React.useEffect(() => {
+                if (!open || !hasPlace) return;
+                if (trackRef.current) trackRef.current.focus({ preventScroll: true });
+              }, [open, hasPlace]);
+              React.useEffect(() => {
+                if (!open || !hasPlace) return undefined;
+                const canvas = canvasRef.current;
+                if (!canvas) return undefined;
+                const context = canvas.getContext('2d');
+                if (!context) return undefined;
+                const reduce = typeof window.matchMedia === 'function'
+                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const width = canvas.clientWidth || 288;
+                const height = canvas.clientHeight || 28;
+                const ratio = window.devicePixelRatio || 1;
+                canvas.width = Math.max(1, Math.round(width * ratio));
+                canvas.height = Math.max(1, Math.round(height * ratio));
+                context.setTransform(ratio, 0, 0, ratio, 0, 0);
+                const stars = [];
+                for (let index = 0; index < 28; index += 1) {
+                  stars.push({
+                    x: Math.random() * width,
+                    y: 3 + Math.random() * (height - 6),
+                    radius: Math.random() < 0.22 ? 1.25 : 0.45 + Math.random() * 0.55,
+                    alpha: 0.3 + Math.random() * 0.55,
+                    phase: Math.random() * Math.PI * 2,
+                    drift: 0.04 + Math.random() * 0.15,
+                    tint: index % 5 === 0 ? '183,160,255' : index % 7 === 0 ? '134,188,255' : '255,255,255',
+                  });
+                }
+                let frame = 0;
+                let alive = true;
+                const draw = (time) => {
+                  if (!alive) return;
+                  context.clearRect(0, 0, width, height);
+                  const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
+                  cool.addColorStop(0, 'rgba(167, 139, 250, 0.20)');
+                  cool.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                  context.fillStyle = cool;
+                  context.fillRect(0, 0, width, height);
+                  const sky = context.createRadialGradient(width * 0.78, height * 0.52, 0, width * 0.78, height * 0.52, width * 0.42);
+                  sky.addColorStop(0, 'rgba(134, 188, 255, 0.16)');
+                  sky.addColorStop(1, 'rgba(134, 188, 255, 0)');
+                  context.fillStyle = sky;
+                  context.fillRect(0, 0, width, height);
+                  for (const star of stars) {
+                    const twinkle = reduce ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
+                    context.beginPath();
+                    context.fillStyle = 'rgba(' + star.tint + ', ' + twinkle.toFixed(3) + ')';
+                    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    context.fill();
+                  }
+                  if (!reduce) {
+                    for (const star of stars) {
+                      star.x += star.drift;
+                      if (star.x > width + 2) star.x = -2;
+                    }
+                    frame = window.requestAnimationFrame(draw);
+                  }
+                };
+                draw(0);
+                return () => {
+                  alive = false;
+                  if (frame !== 0) window.cancelAnimationFrame(frame);
+                };
+              }, [open, hasPlace]);
+              React.useEffect(() => () => {
+                if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                pending.current = null;
+              }, []);
+              if (!data || props.available === false) return null;
+              const choices = data.choices;
+              const shownIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+              const activeChoice = choices[shownIndex] || choices[data.activeIndex];
+              const currentName = activeChoice ? activeChoice.name : '';
+              const currentDescription = choiceDescription(activeChoice, tr);
+              const infoKey = effortInfoKey(activeChoice);
+              const currentBudget = infoKey && EFFORT_INFO_KEYS[infoKey] ? tr(EFFORT_INFO_KEYS[infoKey].budget) : '';
+              const barsLit = choices.length <= 1 ? 0 : Math.round((shownIndex / (choices.length - 1)) * 4);
+              const level = effortLevelOf(currentName) || effortLevelOf(activeChoice ? activeChoice.id : '');
+              const hue = level ? EFFORT_HUES[level] : '#6ea8fe';
+              const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
+              const fillStyleWidth = shownIndex === choices.length - 1
+                ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
+                : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + fillWidth.toFixed(1) + '% + 14px)';
+              const disabled = props.locked === true;
+              const percentFor = (index) => choices.length <= 1 ? 0 : (index / (choices.length - 1)) * 100;
+              const commit = (index) => {
+                const source = latest.current;
+                if (!source || !source.data || source.locked) return;
+                if (index === source.data.activeIndex) { setDraft(null); return; }
+                const choice = source.data.choices[index];
+                if (!choice) return;
+                const current = source.data.current;
+                const selection = { provider: current.provider, model: current.model };
+                if (!choice.defaultChoice) selection.reasoningEffort = choice.id;
+                const token = ++sequence.current;
+                setFailed(false);
+                Promise.resolve(source.select(selection)).then(result => {
+                  if (token !== sequence.current) return;
+                  if (result && result.ok === false) {
+                    setFailed(true);
+                    if (pending.current === null) setDraft(null);
+                  }
+                }).catch(() => {
+                  if (token !== sequence.current) return;
+                  setFailed(true);
+                  if (pending.current === null) setDraft(null);
+                });
+              };
+              const flush = () => {
+                if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                const index = pending.current;
+                pending.current = null;
+                if (index !== null) commit(index);
+              };
+              const choose = (index) => {
+                if (disabled || index < 0 || index >= choices.length) return;
+                if (index === data.activeIndex && draft === null) return;
+                if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                pending.current = null;
+                setFailed(false);
+                setDraft(index);
+                commit(index);
+                if (trackRef.current) trackRef.current.focus({ preventScroll: true });
+              };
+              const scheduleCommit = (index) => {
+                setFailed(false);
+                setDraft(index);
+                pending.current = index;
+                if (timer.current !== 0) window.clearTimeout(timer.current);
+                timer.current = window.setTimeout(() => {
+                  timer.current = 0;
+                  const target = pending.current;
+                  pending.current = null;
+                  if (target !== null) commit(target);
+                }, 130);
+              };
+              const indexForClientX = (clientX) => {
+                const rail = railRef.current || trackRef.current;
+                if (!rail) return shownIndex;
+                const rect = rail.getBoundingClientRect();
+                if (rect.width <= 0) return 0;
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                return Math.round(ratio * (choices.length - 1));
+              };
+              const handlePointerDown = (event) => {
+                if (disabled) return;
+                if (typeof event.button === 'number' && event.button !== 0) return;
+                const track = trackRef.current;
+                if (!track) return;
+                event.preventDefault();
+                if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
+                  try { track.setPointerCapture(event.pointerId); } catch (error) {}
+                }
+                if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                draggingRef.current = true;
+                setDragging(true);
+                setFailed(false);
+                const index = indexForClientX(event.clientX);
+                setDraft(index);
+                pending.current = index;
+              };
+              const handlePointerMove = (event) => {
+                if (!draggingRef.current || disabled) return;
+                const index = indexForClientX(event.clientX);
+                if (pending.current === index) return;
+                setFailed(false);
+                setDraft(index);
+                pending.current = index;
+              };
+              const handlePointerUp = (event) => {
+                if (!draggingRef.current) return;
+                const track = trackRef.current;
+                if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
+                  try { track.releasePointerCapture(event.pointerId); } catch (error) {}
+                }
+                draggingRef.current = false;
+                setDragging(false);
+                flush();
+                if (track) track.focus({ preventScroll: true });
+              };
+              const handleKeyDown = (event) => {
+                if (disabled) return;
+                let next = null;
+                const key = event.key;
+                if (key === 'ArrowLeft' || key === 'ArrowDown') next = shownIndex - 1;
+                else if (key === 'ArrowRight' || key === 'ArrowUp') next = shownIndex + 1;
+                else if (key === 'Home' || key === 'PageDown') next = 0;
+                else if (key === 'End' || key === 'PageUp') next = choices.length - 1;
+                if (next === null) return;
+                event.preventDefault();
+                const clamped = Math.max(0, Math.min(choices.length - 1, next));
+                if (clamped === shownIndex && clamped === data.activeIndex) return;
+                scheduleCommit(clamped);
+              };
+              const toggleOpen = (event) => {
+                if (disabled) return;
+                if (event && event.shiftKey) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  choose((data.activeIndex + 1) % choices.length);
+                  return;
+                }
+                if (open) {
+                  setOpen(false);
+                  setDraft(null);
+                  setFailed(false);
+                  pending.current = null;
+                  if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                } else {
+                  setPlace(null);
+                  setOpen(true);
+                }
+              };
+              const tickKey = (choice, index) => (choice.defaultChoice ? 'default' : choice.id) + ':' + index;
+              const panel = open ? h(Portal, null,
+                h('div', {
+                  ref: panelRef,
+                  className: 'dsh-beam-effort-panel',
+                  role: 'dialog',
+                  'aria-label': tr('effortLabel'),
+                  style: {
+                    visibility: hasPlace ? 'visible' : 'hidden',
+                    left: (hasPlace ? place.left : -9999) + 'px',
+                    top: (hasPlace ? place.top : -9999) + 'px',
+                    transform: hasPlace && place.above ? 'translateY(-100%)' : undefined,
+                    '--dsh-beam-effort-hue': hue,
+                  },
+                },
+                  h('div', { className: 'dsh-beam-effort-panel-inner' },
+                    h('div', { className: 'dsh-beam-effort-panel-head' },
+                      h('div', { className: 'dsh-beam-effort-panel-title-group' },
+                        h('span', { className: 'dsh-beam-effort-panel-title' }, tr('effortLabel')),
+                        h('span', { className: 'dsh-beam-effort-panel-value' }, currentName),
+                        currentBudget !== '' ? h('span', { className: 'dsh-beam-effort-panel-budget' }, currentBudget) : null,
+                      ),
+                    ),
+                    h('div', { className: 'dsh-beam-effort-telemetry' },
+                      h('span', { className: 'dsh-beam-effort-telemetry-dot', 'aria-hidden': 'true' }),
+                      h('span', { className: 'dsh-beam-effort-telemetry-desc' }, currentDescription),
+                      h('span', { className: 'dsh-beam-effort-depth', 'aria-hidden': 'true' },
+                        [0, 1, 2, 3].map(slot => h('i', { key: slot, 'data-on': slot < barsLit ? '' : undefined })),
+                      ),
+                    ),
+                    h('div', { className: 'dsh-beam-effort-panel-scale' },
+                      h('span', null, tr('effortFaster')),
+                      h('span', null, tr('effortSmarter')),
+                    ),
+                    h('div', {
+                      ref: trackRef,
+                      className: 'dsh-beam-effort-panel-track' + (dragging ? ' is-dragging' : '') + (disabled ? ' is-disabled' : ''),
+                      role: 'slider',
+                      tabIndex: disabled ? -1 : 0,
+                      'aria-label': tr('effortLabel'),
+                      'aria-valuemin': 0,
+                      'aria-valuemax': choices.length - 1,
+                      'aria-valuenow': shownIndex,
+                      'aria-valuetext': currentName,
+                      'aria-disabled': disabled ? 'true' : undefined,
+                      onPointerDown: handlePointerDown,
+                      onPointerMove: handlePointerMove,
+                      onPointerUp: handlePointerUp,
+                      onPointerCancel: handlePointerUp,
+                      onKeyDown: handleKeyDown,
+                      onKeyUp: flush,
+                      onBlur: flush,
+                    },
+                      h('canvas', { ref: canvasRef, className: 'dsh-beam-effort-panel-canvas', 'aria-hidden': 'true' }),
+                      h('div', { ref: railRef, className: 'dsh-beam-effort-panel-rail' },
+                        h('div', { className: 'dsh-beam-effort-panel-fill', 'aria-hidden': 'true', style: { width: fillStyleWidth } }),
+                        choices.map((choice, index) => h('span', {
+                          key: tickKey(choice, index),
+                          className: 'dsh-beam-effort-panel-tick',
+                          'aria-hidden': 'true',
+                          style: { left: percentFor(index).toFixed(1) + '%' },
+                          'data-active': index <= shownIndex ? '' : undefined,
+                        })),
+                        h('div', {
+                          className: 'dsh-beam-effort-panel-thumb',
+                          'aria-hidden': 'true',
+                          style: { left: fillWidth.toFixed(1) + '%' },
+                        },
+                          h('span', { key: 'core-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-core' },
+                            h('svg', { className: 'dsh-beam-effort-panel-thumb-icon', viewBox: '0 0 24 24', focusable: 'false' },
+                              h('path', { d: 'M12 2.4c.55 5.2 2.35 7 7.6 7.6-5.25.6-7.05 2.4-7.6 7.6-.55-5.2-2.35-7-7.6-7.6 5.25-.6 7.05-2.4 7.6-7.6Z', fill: 'currentColor' }),
+                              h('path', { d: 'M19.3 16.1c.22 2.05 1.02 2.85 3.1 3.1-2.08.25-2.88 1.05-3.1 3.1-.22-2.05-1.02-2.85-3.1-3.1 2.08-.25 2.88-1.05 3.1-3.1Z', fill: 'currentColor', opacity: 0.8 }),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    h('div', { className: 'dsh-beam-effort-panel-labels' },
+                      choices.map((choice, index) => h('button', {
+                        key: tickKey(choice, index),
+                        type: 'button',
+                        tabIndex: -1,
+                        disabled,
+                        className: 'dsh-beam-effort-panel-level',
+                        'data-active': index === shownIndex ? '' : undefined,
+                        style: { left: percentFor(index).toFixed(1) + '%' },
+                        onClick: () => choose(index),
+                      }, choice.name)),
+                    ),
+                    failed ? h('p', { className: 'dsh-beam-effort-panel-error', role: 'alert' }, tr('effortFailed')) : null,
+                  ),
+                ),
+              ) : null;
+              return h(React.Fragment, null,
+                h('button', {
+                  ref: triggerRef,
+                  type: 'button',
+                  className: 'dsh-beam-effort-trigger',
+                  'data-dsh-beam-effort-trigger': '',
+                  style: { '--dsh-beam-effort-hue': hue },
+                  disabled,
+                  'aria-haspopup': 'dialog',
+                  'aria-expanded': open ? 'true' : 'false',
+                  'aria-label': tr('effortLabel') + ': ' + currentName,
+                  title: tr('effortLabel') + ': ' + currentName,
+                  onClick: toggleOpen,
+                },
+                  h('span', { className: 'dsh-beam-effort-trigger-dot', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-effort-trigger-text', 'data-dsh-effort-text': tr('effortShort') + ' ' + currentName },
+                    h('span', { className: 'dsh-beam-effort-trigger-label', 'aria-hidden': 'true' }, tr('effortShort')),
+                    ' ',
+                    h('span', { className: 'dsh-beam-effort-trigger-value' }, currentName),
+                  ),
+                  h('svg', { className: 'dsh-beam-effort-trigger-chevron', viewBox: '0 0 12 12', 'aria-hidden': 'true' },
+                    h('path', { d: 'M3 4.5l3 3 3-3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+                  ),
+                ),
+                panel,
+              );
+            }
+
+            modelScope.slots.inject('conversation.input.activity', () => modelScope.slots.register({
+              name: 'conversation.input.activity',
+              locale: SETTINGS_NS,
+              inject: (sessionId) => {
+                let address;
+                try { address = sessions.subagentAddress(sessionId); } catch (error) { address = undefined; }
+                let controller = null;
+                try { controller = modelDirectories.directoryFor(sessionId); } catch (error) { controller = null; }
+                if (controller === null) return { available: false };
+                return {
+                  available: address === undefined || address.mode === 'continuable',
+                  directory: controller.store,
+                  select: (selection) => controller.select(selection),
+                };
+              },
+            }, EffortPanel));
+          });
         });
       },
     };
