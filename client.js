@@ -2376,6 +2376,7 @@ window.__ModuleLoader__.load({
               const dragFrameRef = React.useRef(0);
               const fillRef = React.useRef(null);
               const thumbRef = React.useRef(null);
+              const canvasKickRef = React.useRef(null);
               const triggerRef = React.useRef(null);
               const panelRef = React.useRef(null);
               const trackRef = React.useRef(null);
@@ -2488,6 +2489,7 @@ window.__ModuleLoader__.load({
                 let frame = 0;
                 let alive = true;
                 const draw = (time) => {
+                  frame = 0;
                   if (!alive) return;
                   context.clearRect(0, 0, width, height);
                   const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
@@ -2507,7 +2509,7 @@ window.__ModuleLoader__.load({
                     context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
                     context.fill();
                   }
-                  if (!reduce) {
+                  if (!reduce && !draggingRef.current) {
                     for (const star of stars) {
                       star.x += star.drift;
                       if (star.x > width + 2) star.x = -2;
@@ -2515,10 +2517,15 @@ window.__ModuleLoader__.load({
                     frame = window.requestAnimationFrame(draw);
                   }
                 };
+                const kick = () => {
+                  if (alive && !reduce && frame === 0) frame = window.requestAnimationFrame(draw);
+                };
+                canvasKickRef.current = kick;
                 draw(0);
                 return () => {
                   alive = false;
                   if (frame !== 0) window.cancelAnimationFrame(frame);
+                  if (canvasKickRef.current === kick) canvasKickRef.current = null;
                 };
               }, [open, hasPlace]);
               React.useEffect(() => () => {
@@ -2527,6 +2534,15 @@ window.__ModuleLoader__.load({
                 if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
+              }, []);
+              React.useEffect(() => {
+                const invalidateDragRect = () => { dragRectRef.current = null; };
+                window.addEventListener('resize', invalidateDragRect);
+                window.addEventListener('scroll', invalidateDragRect, true);
+                return () => {
+                  window.removeEventListener('resize', invalidateDragRect);
+                  window.removeEventListener('scroll', invalidateDragRect, true);
+                };
               }, []);
               // Publish the current reasoning effort hue so the composer beam can
               // follow it when colorMode is 'thinking'. The fallback is the
@@ -2617,6 +2633,7 @@ window.__ModuleLoader__.load({
               const ratioForClientX = (clientX) => {
                 const rail = railRef.current || trackRef.current;
                 const rect = dragRectRef.current || (rail ? rail.getBoundingClientRect() : null);
+                if (rect && draggingRef.current) dragRectRef.current = rect;
                 if (!rect) return shownIndex / Math.max(1, choices.length - 1);
                 if (rect.width <= 0) return 0;
                 return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
@@ -2682,6 +2699,7 @@ window.__ModuleLoader__.load({
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
+                if (typeof canvasKickRef.current === 'function') canvasKickRef.current();
                 if (pending.current !== null) setDraft(pending.current);
                 setDragging(false);
                 flush();
