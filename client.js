@@ -641,6 +641,23 @@ window.__ModuleLoader__.load({
       "  will-change: left;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
+      ".dsh-beam-effort-panel-thumb-ripple {",
+      "  position: absolute;",
+      "  top: 50%;",
+      "  left: 50%;",
+      "  width: 26px;",
+      "  height: 26px;",
+      "  border: 1.5px solid color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 70%, #fff);",
+      "  border-radius: 50%;",
+      "  transform: translate(-50%, -50%) scale(0.8);",
+      "  pointer-events: none;",
+      "  animation: dsh-beam-effort-thumb-ripple 460ms cubic-bezier(0.22, 1, 0.36, 1) both;",
+      "}",
+      "@keyframes dsh-beam-effort-thumb-ripple {",
+      "  0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.8); }",
+      "  100% { opacity: 0; transform: translate(-50%, -50%) scale(2); }",
+      "}",
+      "@media (prefers-reduced-motion: reduce) { .dsh-beam-effort-panel-thumb-ripple { display: none; } }",
       ".dsh-beam-effort-panel-thumb-core {",
       "  display: flex;",
       "  align-items: center;",
@@ -2110,7 +2127,6 @@ window.__ModuleLoader__.load({
                 }
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 draggingRef.current = true;
-                setDragging(true);
                 setFailed(false);
                 const index = indexForClientX(event.clientX);
                 setDraft(index);
@@ -2119,6 +2135,7 @@ window.__ModuleLoader__.load({
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
                 const index = indexForClientX(event.clientX);
+                if (!dragging && index !== pending.current) setDragging(true);
                 if (pending.current === index) return;
                 setFailed(false);
                 setDraft(index);
@@ -2236,6 +2253,7 @@ window.__ModuleLoader__.load({
                           'aria-hidden': 'true',
                           style: { left: fillWidth.toFixed(1) + '%' },
                         },
+                          dragging ? null : h('span', { key: 'ripple-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-ripple', 'aria-hidden': 'true' }),
                           h('span', { key: 'core-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-core' },
                             h('svg', { className: 'dsh-beam-effort-panel-thumb-icon', viewBox: '0 0 24 24', focusable: 'false' },
                               h('path', { d: 'M12 2.4c.55 5.2 2.35 7 7.6 7.6-5.25.6-7.05 2.4-7.6 7.6-.55-5.2-2.35-7-7.6-7.6 5.25-.6 7.05-2.4 7.6-7.6Z', fill: 'currentColor' }),
