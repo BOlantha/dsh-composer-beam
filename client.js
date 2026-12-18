@@ -2,7 +2,7 @@
 // Registers a tiny anchor in conversation.input.overlay and attaches a
 // pointer-transparent conic-gradient ring to the surrounding composer card.
 // Idle: blue ring + blue breathing halo. Busy (the model is working: thinking,
-// calling tools, generating): RGB rainbow ring + rainbow halo, crossfaded.
+// calling tools, generating): blue-violet ring + matching halo, crossfaded.
 window.__ModuleLoader__.load({
   id: 'dsh-composer-beam',
   factory(require) {
@@ -124,19 +124,12 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-duration: 3.2s;",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-rgb {",
-      "  opacity: 1;",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-cool {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
       "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-rgb,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb {",
       "  opacity: 1;",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
@@ -145,10 +138,7 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb::before { animation-play-state: paused; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"]::after { opacity: 0; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-halo { opacity: var(--dsh-composer-beam-halo-opacity); }",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-cool {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-cool,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"]::after {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
@@ -310,18 +300,14 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-reset:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover); }",
       ".dsh-beam-settings-reset:disabled { opacity: 0.45; cursor: default; }",
-      ".dsh-beam-settings-error {",
-      "  margin: 0;",
-      "  color: var(--dsw-alias-state-error-primary);",
-      "  font-size: 12px;",
-      "  line-height: 18px;",
-      "}",
+      ".dsh-beam-settings-error,",
       ".dsh-beam-settings-muted {",
       "  margin: 0;",
-      "  color: var(--dsw-alias-label-tertiary);",
       "  font-size: 12px;",
       "  line-height: 18px;",
       "}",
+      ".dsh-beam-settings-error { color: var(--dsw-alias-state-error-primary); }",
+      ".dsh-beam-settings-muted { color: var(--dsw-alias-label-tertiary); }",
       "@media (max-width: 767px) {",
       "  .dsh-beam-settings-row {",
       "    flex-direction: column;",
@@ -373,25 +359,29 @@ window.__ModuleLoader__.load({
       lines.push('[data-model-id][data-dsh-model-logo="sparkle"]::before { opacity: 0.6; }');
       return lines.join('\n');
     })();
+    // First match wins; order is significant (deepseek before generic providers).
+    const MODEL_MATCHERS = [
+      ['deepseek', /deepseek/],
+      ['chatglm', /chatglm|zhipu|glm[-\s]?\d|\bglm\b/],
+      ['qwen', /qwen|qwq|tongyi/],
+      ['kimi', /kimi|moonshot/],
+      ['minimax', /minimax|abab/],
+      ['stepfun', /step[-\s]?\d|stepfun/],
+      ['hunyuan', /hunyuan|(^|[^a-z])hy\d/],
+      ['doubao', /doubao|seed[-\s]?\d/],
+      ['grok', /grok/],
+      ['openai', /openai|\bgpt|^o[134]\b/],
+      ['anthropic', /anthropic|claude|sonnet|opus|haiku/],
+      ['gemini', /gemini|gemma/],
+      ['meta', /llama|meta[-\s]?llama|^meta$/],
+      ['mistral', /mistral|mixtral|codestral|devstral/],
+      ['yi', /\byi[-\s]|yi[-\s]?(large|light|vl|chat)/],
+      ['spark', /spark|xunfei/],
+      ['baichuan', /baichuan/],
+    ];
     function modelLogoKey(providerId, modelId, name) {
       const hay = ((modelId || '') + ' ' + (name || '') + ' ' + (providerId || '')).toLowerCase();
-      if (/deepseek/.test(hay)) return 'deepseek';
-      if (/chatglm|zhipu|glm[-\s]?\d|\bglm\b/.test(hay)) return 'chatglm';
-      if (/qwen|qwq|tongyi/.test(hay)) return 'qwen';
-      if (/kimi|moonshot/.test(hay)) return 'kimi';
-      if (/minimax|abab/.test(hay)) return 'minimax';
-      if (/step[-\s]?\d|stepfun/.test(hay)) return 'stepfun';
-      if (/hunyuan|(^|[^a-z])hy\d/.test(hay)) return 'hunyuan';
-      if (/doubao|seed[-\s]?\d/.test(hay)) return 'doubao';
-      if (/grok/.test(hay)) return 'grok';
-      if (/openai|\bgpt|^o[134]\b/.test(hay)) return 'openai';
-      if (/anthropic|claude|sonnet|opus|haiku/.test(hay)) return 'anthropic';
-      if (/gemini|gemma/.test(hay)) return 'gemini';
-      if (/llama|meta[-\s]?llama|^meta$/.test(hay)) return 'meta';
-      if (/mistral|mixtral|codestral|devstral/.test(hay)) return 'mistral';
-      if (/\byi[-\s]|yi[-\s]?(large|light|vl|chat)/.test(hay)) return 'yi';
-      if (/spark|xunfei/.test(hay)) return 'spark';
-      if (/baichuan/.test(hay)) return 'baichuan';
+      for (const [key, pattern] of MODEL_MATCHERS) if (pattern.test(hay)) return key;
       return 'sparkle';
     }
     function decorateModelLogos() {
@@ -456,6 +446,30 @@ window.__ModuleLoader__.load({
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
       }
     }
+    // The sweeping highlight body is identical on all three effort surfaces;
+    // only the inset that keeps it over the text differs per surface.
+    const SWEEP_LAYER = [
+      '  content: attr(data-dsh-effort-text) / "";',
+      '  position: absolute;',
+      '  top: 0;',
+      '  bottom: 0;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  overflow: hidden;',
+      '  pointer-events: none;',
+      '  user-select: none;',
+      '  white-space: nowrap;',
+      '  color: var(--dsh-effort-hi);',
+      '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
+      '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
+      '  -webkit-mask-size: 300% 100%;',
+      '  mask-size: 300% 100%;',
+      '  -webkit-mask-repeat: no-repeat;',
+      '  mask-repeat: no-repeat;',
+      '  -webkit-mask-position: 100% 0;',
+      '  mask-position: 100% 0;',
+      '  animation: dsh-effort-sweep 3.2s linear infinite;',
+    ];
     const effortStyle = (() => {
       const lines = [
         '@keyframes dsh-effort-sweep {',
@@ -492,28 +506,9 @@ window.__ModuleLoader__.load({
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '}',
         '[class*="triggerEffort"][data-dsh-effort-level]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: 15px;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 7px;',
-        '  display: flex;',
-        '  align-items: center;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         'button:disabled [class*="triggerEffort"][data-dsh-effort-level] { opacity: 0.55; }',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"] {',
@@ -534,28 +529,9 @@ window.__ModuleLoader__.load({
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '}',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: 12px;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 0;',
-        '  display: flex;',
-        '  align-items: center;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level] {',
         '  position: relative;',
@@ -573,29 +549,10 @@ window.__ModuleLoader__.load({
         '  background: var(--dsh-effort-hue);',
         '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: auto;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 0;',
-        '  display: flex;',
-        '  align-items: center;',
         '  justify-content: flex-end;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         '@media (prefers-reduced-motion: reduce) {',
         '  [class*="triggerEffort"][data-dsh-effort-level]::after,',
@@ -744,7 +701,12 @@ window.__ModuleLoader__.load({
       return snapshot;
     }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
-
+    /** Every attribute this plugin writes onto host markup, with its selector. */
+    const DECORATIONS = [
+      ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
+      ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
+      ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
+    ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker.
     const MIN_VISIBLE = 1800;
@@ -1050,14 +1012,10 @@ window.__ModuleLoader__.load({
           return () => {
             if (observer !== null) observer.disconnect();
             if (raf !== 0) cancelAnimationFrame(raf);
-            for (const node of document.querySelectorAll('[data-dsh-model-logo]')) {
-              node.removeAttribute('data-dsh-model-logo');
-            }
-            for (const node of document.querySelectorAll('[data-dsh-effort-level]')) {
-              node.removeAttribute('data-dsh-effort-level');
-            }
-            for (const node of document.querySelectorAll('[data-dsh-effort-text]')) {
-              node.removeAttribute('data-dsh-effort-text');
+            // Strip every attribute this plugin added so the host markup returns
+            // to exactly what it looked like before the plugin mounted.
+            for (const [selector, attribute] of DECORATIONS) {
+              for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
             }
           };
         });
@@ -1126,16 +1084,20 @@ window.__ModuleLoader__.load({
                 if (item !== null) writeColor(item.field, item.color);
               }, 180);
             };
+            // Both colour fields behave identically apart from which draft they own.
+            const setDraft = (field, value) => {
+              if (field === 'idleColor') setIdleDraft(value); else setBusyDraft(value);
+            };
             const pickColor = (field, color) => {
               clearPending();
               setFailure('');
-              if (field === 'idleColor') setIdleDraft(color); else setBusyDraft(color);
+              setDraft(field, color);
               queueColor(field, color);
             };
             const resetColor = (field) => {
               clearPending();
               setFailure('');
-              if (field === 'idleColor') setIdleDraft(''); else setBusyDraft('');
+              setDraft(field, '');
               writeColor(field, '');
             };
             const commitText = (field, draft, current) => {
@@ -1148,7 +1110,7 @@ window.__ModuleLoader__.load({
               const hex = normalizeHexColor(text);
               if (hex === '') { setFailure(tr('invalidHex')); return; }
               clearPending();
-              if (field === 'idleColor') setIdleDraft(hex); else setBusyDraft(hex);
+              setDraft(field, hex);
               if (hex !== current) writeColor(field, hex);
             };
             const ready = snapshot.status === 'ready';
