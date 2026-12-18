@@ -2,7 +2,7 @@
 // Registers a tiny anchor in conversation.input.overlay and attaches a
 // pointer-transparent conic-gradient ring to the surrounding composer card.
 // Idle: blue ring + blue breathing halo. Busy (the model is working: thinking,
-// calling tools, generating): RGB rainbow ring + rainbow halo, crossfaded.
+// calling tools, generating): blue-violet ring + matching halo, crossfaded.
 window.__ModuleLoader__.load({
   id: 'dsh-composer-beam',
   factory(require) {
@@ -24,7 +24,7 @@ window.__ModuleLoader__.load({
       "  border-radius: inherit;",
       "  pointer-events: none;",
       "  --dsh-composer-beam-duration: 9s;",
-      "  --dsh-composer-beam-ring-opacity: 0.7;",
+      "  --dsh-composer-beam-ring-opacity: 0.95;",
       "  --dsh-composer-beam-halo-opacity: 0.3;",
       "  --dsh-composer-beam-fade: 700ms;",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
@@ -39,6 +39,24 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-busy-halo-2: #b08fff;",
       "  --dsh-beam-busy-halo-3: #eea9c4;",
       "  --dsh-beam-busy-halo-4: #86bcff;",
+      "  --dsh-beam-cool-stops:",
+      "    var(--dsh-beam-cool-a) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 84%, transparent) 45deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 72%, transparent) 90deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 58%, transparent) 135deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 38%, transparent) 180deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 46%, transparent) 225deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 66%, transparent) 270deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
+      "    var(--dsh-beam-cool-a) 360deg;",
+      "  --dsh-beam-busy-stops:",
+      "    var(--dsh-beam-busy-1) 0deg,",
+      "    var(--dsh-beam-busy-2) 55deg,",
+      "    var(--dsh-beam-busy-3) 115deg,",
+      "    var(--dsh-beam-busy-4) 175deg,",
+      "    var(--dsh-beam-busy-5) 235deg,",
+      "    var(--dsh-beam-busy-6) 300deg,",
+      "    var(--dsh-beam-busy-1) 360deg;",
       "}",
       "[data-dsh-composer-beam] > span {",
       "  position: absolute;",
@@ -62,27 +80,11 @@ window.__ModuleLoader__.load({
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); }",
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
-      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg),",
-      "    var(--dsh-beam-cool-a) 0deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-a) 84%, transparent) 45deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-b) 72%, transparent) 90deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-a) 58%, transparent) 135deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-a) 38%, transparent) 180deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-b) 46%, transparent) 225deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-b) 66%, transparent) 270deg,",
-      "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
-      "    var(--dsh-beam-cool-a) 360deg);",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-rgb { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-rgb::before {",
-      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg),",
-      "    var(--dsh-beam-busy-1) 0deg,",
-      "    var(--dsh-beam-busy-2) 55deg,",
-      "    var(--dsh-beam-busy-3) 115deg,",
-      "    var(--dsh-beam-busy-4) 175deg,",
-      "    var(--dsh-beam-busy-5) 235deg,",
-      "    var(--dsh-beam-busy-6) 300deg,",
-      "    var(--dsh-beam-busy-1) 360deg);",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "}",
       "[data-dsh-composer-beam]::after {",
       "  content: \"\";",
@@ -124,31 +126,21 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-duration: 3.2s;",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-rgb {",
-      "  opacity: 1;",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-cool {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
       "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-rgb,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb {",
-      "  opacity: 1;",
+      "  opacity: var(--dsh-composer-beam-ring-opacity);",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb::before { animation-play-state: paused; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"]::after { opacity: 0; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-halo { opacity: var(--dsh-composer-beam-halo-opacity); }",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-cool {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-cool,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"]::after {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
@@ -251,12 +243,6 @@ window.__ModuleLoader__.load({
       "  font-size: 14px;",
       "  line-height: 20px;",
       "}",
-      ".dsh-beam-settings-hint {",
-      "  margin-top: 4px;",
-      "  color: var(--dsw-alias-label-secondary);",
-      "  font-size: 12px;",
-      "  line-height: 18px;",
-      "}",
       ".dsh-beam-settings-controls {",
       "  display: flex;",
       "  flex: none;",
@@ -275,6 +261,80 @@ window.__ModuleLoader__.load({
       "  appearance: none;",
       "}",
       ".dsh-beam-settings-swatch::-webkit-color-swatch-wrapper { padding: 0; }",
+      ".dsh-beam-settings-slot {",
+      "  position: relative;",
+      "  display: flex;",
+      "}",
+      ".dsh-beam-settings-slot .dsh-beam-settings-remove {",
+      "  position: absolute;",
+      "  top: -6px;",
+      "  right: -6px;",
+      "  opacity: 0;",
+      "  pointer-events: none;",
+      "  transition: opacity 120ms ease;",
+      "}",
+      // Reveal the remove button only while the swatch or the button is hovered,
+      // or when the button itself holds keyboard focus.
+      ".dsh-beam-settings-slot:hover .dsh-beam-settings-remove,",
+      ".dsh-beam-settings-slot:focus-within .dsh-beam-settings-remove {",
+      "  opacity: 1;",
+      "  pointer-events: auto;",
+      "}",
+      ".dsh-beam-settings-colors {",
+      "  display: flex;",
+      "  align-items: center;",
+      "  gap: 8px;",
+      "}",
+      ".dsh-beam-settings-add {",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  box-sizing: border-box;",
+      "  width: 32px;",
+      "  height: 32px;",
+      "  padding: 0;",
+      "  border: 0.5px dashed var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-size: 18px;",
+      "  line-height: 1;",
+      "  cursor: pointer;",
+      "}",
+      ".dsh-beam-settings-add:not(:disabled):hover {",
+      "  border-color: var(--dsw-alias-state-business-primary);",
+      "  color: var(--dsw-alias-state-business-primary);",
+      "  background: var(--dsw-alias-interactive-bg-hover);",
+      "}",
+      ".dsh-beam-settings-add:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-remove {",
+      "  display: flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  width: 18px;",
+      "  height: 18px;",
+      "  padding: 0;",
+      "  border: 0;",
+      "  border-radius: 50%;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-state-error-primary, #e5484d);",
+      "  line-height: 1;",
+      "  cursor: pointer;",
+      "}",
+      ".dsh-beam-settings-remove > svg {",
+      "  width: 13px;",
+      "  height: 13px;",
+      "  fill: none;",
+      "  stroke: currentColor;",
+      "  stroke-width: 1.8;",
+      "  stroke-linecap: round;",
+      "  stroke-linejoin: round;",
+      "}",
+      ".dsh-beam-settings-remove:not(:disabled):hover {",
+      "  color: var(--dsw-alias-state-error-primary, #e5484d);",
+      "  background: var(--dsw-alias-interactive-bg-hover);",
+      "}",
+      ".dsh-beam-settings-remove:disabled { cursor: default; }",
       ".dsh-beam-settings-swatch::-webkit-color-swatch { border: none; border-radius: 6px; }",
       ".dsh-beam-settings-swatch:disabled { opacity: 0.5; cursor: default; }",
       ".dsh-beam-settings-hex {",
@@ -310,18 +370,14 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-reset:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover); }",
       ".dsh-beam-settings-reset:disabled { opacity: 0.45; cursor: default; }",
-      ".dsh-beam-settings-error {",
-      "  margin: 0;",
-      "  color: var(--dsw-alias-state-error-primary);",
-      "  font-size: 12px;",
-      "  line-height: 18px;",
-      "}",
+      ".dsh-beam-settings-error,",
       ".dsh-beam-settings-muted {",
       "  margin: 0;",
-      "  color: var(--dsw-alias-label-tertiary);",
       "  font-size: 12px;",
       "  line-height: 18px;",
       "}",
+      ".dsh-beam-settings-error { color: var(--dsw-alias-state-error-primary); }",
+      ".dsh-beam-settings-muted { color: var(--dsw-alias-label-tertiary); }",
       "@media (max-width: 767px) {",
       "  .dsh-beam-settings-row {",
       "    flex-direction: column;",
@@ -373,25 +429,29 @@ window.__ModuleLoader__.load({
       lines.push('[data-model-id][data-dsh-model-logo="sparkle"]::before { opacity: 0.6; }');
       return lines.join('\n');
     })();
+    // First match wins; order is significant (deepseek before generic providers).
+    const MODEL_MATCHERS = [
+      ['deepseek', /deepseek/],
+      ['chatglm', /chatglm|zhipu|glm[-\s]?\d|\bglm\b/],
+      ['qwen', /qwen|qwq|tongyi/],
+      ['kimi', /kimi|moonshot/],
+      ['minimax', /minimax|abab/],
+      ['stepfun', /step[-\s]?\d|stepfun/],
+      ['hunyuan', /hunyuan|(^|[^a-z])hy\d/],
+      ['doubao', /doubao|seed[-\s]?\d/],
+      ['grok', /grok/],
+      ['openai', /openai|\bgpt|^o[134]\b/],
+      ['anthropic', /anthropic|claude|sonnet|opus|haiku/],
+      ['gemini', /gemini|gemma/],
+      ['meta', /llama|meta[-\s]?llama|^meta$/],
+      ['mistral', /mistral|mixtral|codestral|devstral/],
+      ['yi', /\byi[-\s]|yi[-\s]?(large|light|vl|chat)/],
+      ['spark', /spark|xunfei/],
+      ['baichuan', /baichuan/],
+    ];
     function modelLogoKey(providerId, modelId, name) {
       const hay = ((modelId || '') + ' ' + (name || '') + ' ' + (providerId || '')).toLowerCase();
-      if (/deepseek/.test(hay)) return 'deepseek';
-      if (/chatglm|zhipu|glm[-\s]?\d|\bglm\b/.test(hay)) return 'chatglm';
-      if (/qwen|qwq|tongyi/.test(hay)) return 'qwen';
-      if (/kimi|moonshot/.test(hay)) return 'kimi';
-      if (/minimax|abab/.test(hay)) return 'minimax';
-      if (/step[-\s]?\d|stepfun/.test(hay)) return 'stepfun';
-      if (/hunyuan|(^|[^a-z])hy\d/.test(hay)) return 'hunyuan';
-      if (/doubao|seed[-\s]?\d/.test(hay)) return 'doubao';
-      if (/grok/.test(hay)) return 'grok';
-      if (/openai|\bgpt|^o[134]\b/.test(hay)) return 'openai';
-      if (/anthropic|claude|sonnet|opus|haiku/.test(hay)) return 'anthropic';
-      if (/gemini|gemma/.test(hay)) return 'gemini';
-      if (/llama|meta[-\s]?llama|^meta$/.test(hay)) return 'meta';
-      if (/mistral|mixtral|codestral|devstral/.test(hay)) return 'mistral';
-      if (/\byi[-\s]|yi[-\s]?(large|light|vl|chat)/.test(hay)) return 'yi';
-      if (/spark|xunfei/.test(hay)) return 'spark';
-      if (/baichuan/.test(hay)) return 'baichuan';
+      for (const [key, pattern] of MODEL_MATCHERS) if (pattern.test(hay)) return key;
       return 'sparkle';
     }
     function decorateModelLogos() {
@@ -456,6 +516,30 @@ window.__ModuleLoader__.load({
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
       }
     }
+    // The sweeping highlight body is identical on all three effort surfaces;
+    // only the inset that keeps it over the text differs per surface.
+    const SWEEP_LAYER = [
+      '  content: attr(data-dsh-effort-text) / "";',
+      '  position: absolute;',
+      '  top: 0;',
+      '  bottom: 0;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  overflow: hidden;',
+      '  pointer-events: none;',
+      '  user-select: none;',
+      '  white-space: nowrap;',
+      '  color: var(--dsh-effort-hi);',
+      '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
+      '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
+      '  -webkit-mask-size: 300% 100%;',
+      '  mask-size: 300% 100%;',
+      '  -webkit-mask-repeat: no-repeat;',
+      '  mask-repeat: no-repeat;',
+      '  -webkit-mask-position: 100% 0;',
+      '  mask-position: 100% 0;',
+      '  animation: dsh-effort-sweep 3.2s linear infinite;',
+    ];
     const effortStyle = (() => {
       const lines = [
         '@keyframes dsh-effort-sweep {',
@@ -492,28 +576,9 @@ window.__ModuleLoader__.load({
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '}',
         '[class*="triggerEffort"][data-dsh-effort-level]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: 15px;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 7px;',
-        '  display: flex;',
-        '  align-items: center;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         'button:disabled [class*="triggerEffort"][data-dsh-effort-level] { opacity: 0.55; }',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"] {',
@@ -534,28 +599,9 @@ window.__ModuleLoader__.load({
         '  box-shadow: 0 0 6px color-mix(in srgb, var(--dsh-effort-hue) 70%, transparent);',
         '}',
         '[data-model-menu] button[role="menuitemradio"][data-dsh-effort-level] [class*="modelName"]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: 12px;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 0;',
-        '  display: flex;',
-        '  align-items: center;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level] {',
         '  position: relative;',
@@ -573,29 +619,10 @@ window.__ModuleLoader__.load({
         '  background: var(--dsh-effort-hue);',
         '}',
         '[data-model-menu] button[class*="cell"] [class*="cellValue"][data-dsh-effort-level]::after {',
-        '  content: attr(data-dsh-effort-text) / "";',
-        '  position: absolute;',
         '  left: auto;',
-        '  top: 0;',
-        '  bottom: 0;',
         '  right: 0;',
-        '  display: flex;',
-        '  align-items: center;',
         '  justify-content: flex-end;',
-        '  overflow: hidden;',
-        '  pointer-events: none;',
-        '  user-select: none;',
-        '  white-space: nowrap;',
-        '  color: var(--dsh-effort-hi);',
-        '  -webkit-mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  mask-image: linear-gradient(105deg, transparent 0%, transparent 38%, #000 44% 56%, transparent 62%, transparent 100%);',
-        '  -webkit-mask-size: 300% 100%;',
-        '  mask-size: 300% 100%;',
-        '  -webkit-mask-repeat: no-repeat;',
-        '  mask-repeat: no-repeat;',
-        '  -webkit-mask-position: 100% 0;',
-        '  mask-position: 100% 0;',
-        '  animation: dsh-effort-sweep 3.2s linear infinite;',
+        ...SWEEP_LAYER,
         '}',
         '@media (prefers-reduced-motion: reduce) {',
         '  [class*="triggerEffort"][data-dsh-effort-level]::after,',
@@ -618,12 +645,12 @@ window.__ModuleLoader__.load({
         previewIdle: '空闲',
         previewBusy: '忙碌',
         idleLabel: '空闲边框颜色',
-        idleHint: '留空时跟随宿主主题的蓝色。',
         busyLabel: '忙碌边框颜色',
-        busyHint: '留空时使用默认的蓝紫渐变。',
+        addColor: '添加颜色',
+        removeColor: '移除这个颜色',
         placeholder: '默认',
         reset: '恢复默认',
-        invalidHex: '请输入 #RRGGBB 格式的颜色。',
+        invalidHex: '请输入 #RRGGBB 格式的颜色，多个颜色用逗号分隔。',
         saveFailed: '保存失败，请稍后重试。',
         loading: '正在读取设置…',
         unavailable: '当前配置不可用。',
@@ -636,12 +663,12 @@ window.__ModuleLoader__.load({
         previewIdle: 'Idle',
         previewBusy: 'Busy',
         idleLabel: 'Idle border color',
-        idleHint: 'Empty follows the host theme blue.',
         busyLabel: 'Busy border color',
-        busyHint: 'Empty uses the default blue-violet gradient.',
+        addColor: 'Add a color',
+        removeColor: 'Remove this color',
         placeholder: 'Default',
         reset: 'Reset to default',
-        invalidHex: 'Enter a color as #RRGGBB.',
+        invalidHex: 'Enter colors as #RRGGBB, separated by commas.',
         saveFailed: 'Could not save. Try again.',
         loading: 'Loading settings…',
         unavailable: 'This configuration is unavailable.',
@@ -656,6 +683,38 @@ window.__ModuleLoader__.load({
       if (value.startsWith('#')) value = value.slice(1);
       if (/^[0-9a-f]{3}$/.test(value)) value = value.split('').map(ch => ch + ch).join('');
       return /^[0-9a-f]{6}$/.test(value) ? '#' + value : '';
+    }
+
+    /** Up to MAX_COLORS comma-separated #rrggbb values; invalid entries are dropped. */
+    function parseColorList(input) {
+      if (typeof input !== 'string') return [];
+      const out = [];
+      for (const part of input.split(',')) {
+        const hex = normalizeHexColor(part);
+        if (hex === '') continue;
+        out.push(hex);
+        if (out.length === MAX_COLORS) break;
+      }
+      return out;
+    }
+
+    function joinColorList(list) {
+      return list.filter(hex => hex !== '').slice(0, MAX_COLORS).join(',');
+    }
+
+    /**
+     * Conic ring built from the chosen palette. Each colour owns one contiguous
+     * band and the bands meet directly, so the ring never dips to a translucent
+     * seam between two colours; a single colour simply covers the whole circle.
+     */
+    function ringStops(colors) {
+      const count = colors.length;
+      const stops = [];
+      for (let index = 0; index < count; index += 1) {
+        stops.push(colors[index] + ' ' + ((index * 360) / count).toFixed(2) + 'deg');
+      }
+      stops.push(colors[0] + ' 360deg');
+      return stops.join(', ');
     }
 
     function hexToRgb(hex) {
@@ -700,37 +759,25 @@ window.__ModuleLoader__.load({
       return hslToHex(h + hueDelta, s * saturationScale, l + lightnessDelta / 100);
     }
 
-    /** Blue-violet-rose offsets measured from the built-in palette; a custom base keeps the same rhythm. */
-    function busyPalette(hex) {
-      const steps = [
-        [0, 1, 0],
-        [13.4, 1, 1.7],
-        [44.5, 1, 1.7],
-        [64.9, 0.72, 0.9],
-        [123.3, 0.72, 3.5],
-        [-8.8, 0.83, 2.9],
-      ];
-      return steps.map(([dh, ss, dl], index) => index === 0 ? hex : shiftColor(hex, dh, ss, dl));
-    }
-
     function beamColorCss(value) {
-      const idle = normalizeHexColor(value && value.idleColor);
-      const busy = normalizeHexColor(value && value.busyColor);
-      if (idle === '' && busy === '') return '';
+      const idle = parseColorList(value && value.idleColor);
+      const busy = parseColorList(value && value.busyColor);
+      if (idle.length === 0 && busy.length === 0) return '';
       const declarations = [];
-      if (idle !== '') {
-        declarations.push('--dsh-beam-cool-a: ' + idle + ';');
-        declarations.push('--dsh-beam-cool-b: ' + shiftColor(idle, 13.4, 1, 1.7) + ';');
+      if (idle.length === 1) {
+        // A single idle colour keeps the two-tone ring it has always produced.
+        declarations.push('--dsh-beam-cool-a: ' + idle[0] + ';');
+        declarations.push('--dsh-beam-cool-b: ' + shiftColor(idle[0], 13.4, 1, 1.7) + ';');
+      } else if (idle.length > 1) {
+        declarations.push('--dsh-beam-cool-stops: ' + ringStops(idle) + ';');
       }
-      if (busy !== '') {
-        const palette = busyPalette(busy);
-        for (let index = 0; index < palette.length; index += 1) {
-          declarations.push('--dsh-beam-busy-' + (index + 1) + ': ' + palette[index] + ';');
+      if (busy.length > 0) {
+        // The busy ring shows exactly the chosen colours; one colour is a flat
+        // single hue instead of the derived multi-hue palette.
+        declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
+        for (let index = 0; index < 4; index += 1) {
+          declarations.push('--dsh-beam-busy-halo-' + (index + 1) + ': ' + busy[index % busy.length] + ';');
         }
-        declarations.push('--dsh-beam-busy-halo-1: ' + palette[1] + ';');
-        declarations.push('--dsh-beam-busy-halo-2: ' + palette[2] + ';');
-        declarations.push('--dsh-beam-busy-halo-3: ' + palette[4] + ';');
-        declarations.push('--dsh-beam-busy-halo-4: ' + palette[0] + ';');
       }
       return '[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }';
     }
@@ -744,7 +791,14 @@ window.__ModuleLoader__.load({
       return snapshot;
     }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
-
+    /** Each border accepts at most seven colours. */
+    const MAX_COLORS = 7;
+    /** Every attribute this plugin writes onto host markup, with its selector. */
+    const DECORATIONS = [
+      ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
+      ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
+      ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
+    ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker.
     const MIN_VISIBLE = 1800;
@@ -862,7 +916,6 @@ window.__ModuleLoader__.load({
           const origin = originAngleOf(g);
           const fromP = fromDeg / 360;
           const toP = toDeg / 360;
-          const reverse = toP < fromP;
           let t0 = -1;
           const tick = (ts) => {
             if (token !== reverseToken) { sweepRaf = 0; return; }
@@ -873,7 +926,7 @@ window.__ModuleLoader__.load({
             if (p >= 1) delta = 360;
             else if (p <= 0) delta = 0;
             else {
-              const s = reverse ? c / 2 + p * total : c / 2 + p * total;
+              const s = c / 2 + p * total;
               delta = angleOf(pointAt(s, g.w, g.h, g.r)) - origin;
               delta = (delta % 360 + 360) % 360;
             }
@@ -1051,14 +1104,10 @@ window.__ModuleLoader__.load({
           return () => {
             if (observer !== null) observer.disconnect();
             if (raf !== 0) cancelAnimationFrame(raf);
-            for (const node of document.querySelectorAll('[data-dsh-model-logo]')) {
-              node.removeAttribute('data-dsh-model-logo');
-            }
-            for (const node of document.querySelectorAll('[data-dsh-effort-level]')) {
-              node.removeAttribute('data-dsh-effort-level');
-            }
-            for (const node of document.querySelectorAll('[data-dsh-effort-text]')) {
-              node.removeAttribute('data-dsh-effort-text');
+            // Strip every attribute this plugin added so the host markup returns
+            // to exactly what it looked like before the plugin mounted.
+            for (const [selector, attribute] of DECORATIONS) {
+              for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
             }
           };
         });
@@ -1088,22 +1137,32 @@ window.__ModuleLoader__.load({
           function SettingsSection(props) {
             const tr = typeof props.t === 'function' ? props.t : t;
             const snapshot = useFormSnapshot(form);
-            const value = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : {};
-            const idle = normalizeHexColor(value.idleColor);
-            const busy = normalizeHexColor(value.busyColor);
-            const [idleDraft, setIdleDraft] = React.useState(idle);
-            const [busyDraft, setBusyDraft] = React.useState(busy);
+            const ready = snapshot.status === 'ready';
+            const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : {};
+            const idleList = parseColorList(value.idleColor);
+            const busyList = parseColorList(value.busyColor);
+            const [idleColors, setIdleColors] = React.useState(idleList);
+            const [busyColors, setBusyColors] = React.useState(busyList);
+            const [idleText, setIdleText] = React.useState(joinColorList(idleList));
+            const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
             const timer = React.useRef(0);
             const pending = React.useRef(null);
-            React.useEffect(() => { setIdleDraft(idle); }, [idle]);
-            React.useEffect(() => { setBusyDraft(busy); }, [busy]);
+            // The colour text this component is trying to persist, per field. The
+            // mirror effect below skips a persisted value that is still stale so the
+            // swatches never bounce backwards before the debounced write lands.
+            const intent = React.useRef({ idleColor: null, busyColor: null });
+            // Mirror the persisted value into local state; `intent` decides when that
+            // is safe. Declared before the effects below so the closures see it.
+            const idleKey = ready ? joinColorList(idleList) : null;
+            const busyKey = ready ? joinColorList(busyList) : null;
             const clearPending = () => {
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
               pending.current = null;
             };
             const writeColor = (field, color) => {
               setFailure('');
+              intent.current[field] = color;
               try {
                 const result = color === '' ? form.unset(field) : form.set(field, color);
                 Promise.resolve(result).then(ok => { if (!ok) setFailure(tr('saveFailed')); })
@@ -1127,32 +1186,88 @@ window.__ModuleLoader__.load({
                 if (item !== null) writeColor(item.field, item.color);
               }, 180);
             };
-            const pickColor = (field, color) => {
+            // Both colour fields behave identically apart from which list they own.
+            const readList = (field) => (field === 'idleColor' ? idleColors : busyColors);
+            const setDraft = (field, value) => {
+              if (field === 'idleColor') setIdleText(value); else setBusyText(value);
+            };
+            // Pull the persisted text into the swatches, but never fight a write this
+            // component just started. `queueColor` debounces by 180ms, so the stored
+            // value still holds the previous text for a moment; mirroring it then
+            // would snap the swatches back and forward again, which looks like lag.
+            const mirror = (field, key, current) => {
+              if (key === null) return;
+              if (intent.current[field] !== null) {
+                if (key === intent.current[field]) intent.current[field] = null;
+                else return;
+              }
+              if (key === joinColorList(current)) return;
+              const next = parseColorList(key);
+              if (field === 'idleColor') setIdleColors(next); else setBusyColors(next);
+              setDraft(field, joinColorList(next));
+            };
+            React.useEffect(() => { mirror('idleColor', idleKey, idleColors); }, [idleKey]);
+            React.useEffect(() => { mirror('busyColor', busyKey, busyColors); }, [busyKey]);
+            const applyList = (field, list) => {
+              const joined = joinColorList(list);
+              intent.current[field] = joined;
+              if (field === 'idleColor') setIdleColors(list); else setBusyColors(list);
+              setDraft(field, joined);
+              queueColor(field, joined);
+            };
+            const pickColor = (field, index, color) => {
               clearPending();
               setFailure('');
-              if (field === 'idleColor') setIdleDraft(color); else setBusyDraft(color);
-              queueColor(field, color);
+              const list = readList(field).slice();
+              list[index] = color;
+              applyList(field, list);
+            };
+            const addColor = (field) => {
+              clearPending();
+              setFailure('');
+              const list = readList(field);
+              if (list.length >= MAX_COLORS) return;
+              const seed = list.length > 0 ? shiftColor(list[list.length - 1], 13.4, 1, 1.7) : '#4176e6';
+              applyList(field, list.concat(seed));
+            };
+            const removeColor = (field, index) => {
+              clearPending();
+              setFailure('');
+              const list = readList(field).slice();
+              list.splice(index, 1);
+              if (list.length === 0) {
+                if (field === 'idleColor') setIdleColors([]); else setBusyColors([]);
+                setDraft(field, '');
+                writeColor(field, '');
+                return;
+              }
+              applyList(field, list);
             };
             const resetColor = (field) => {
               clearPending();
               setFailure('');
-              if (field === 'idleColor') setIdleDraft(''); else setBusyDraft('');
+              if (field === 'idleColor') setIdleColors([]); else setBusyColors([]);
+              setDraft(field, '');
               writeColor(field, '');
             };
             const commitText = (field, draft, current) => {
               const text = draft.trim();
               if (text === '') {
                 clearPending();
-                if (current !== '') writeColor(field, '');
+                if (current !== '') {
+                  if (field === 'idleColor') setIdleColors([]); else setBusyColors([]);
+                  writeColor(field, '');
+                }
                 return;
               }
-              const hex = normalizeHexColor(text);
-              if (hex === '') { setFailure(tr('invalidHex')); return; }
+              const list = parseColorList(text);
+              if (list.length === 0) { setFailure(tr('invalidHex')); return; }
+              const joined = joinColorList(list);
               clearPending();
-              if (field === 'idleColor') setIdleDraft(hex); else setBusyDraft(hex);
-              if (hex !== current) writeColor(field, hex);
+              if (field === 'idleColor') setIdleColors(list); else setBusyColors(list);
+              setDraft(field, joined);
+              if (joined !== current) writeColor(field, joined);
             };
-            const ready = snapshot.status === 'ready';
             const disabled = !ready || !snapshot.writable;
 
             const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
@@ -1167,31 +1282,61 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dsh-beam-settings-preview-label' }, tr(labelKey)),
             );
 
-            const renderRow = ({ field, labelKey, hintKey, draft, setDraft, current, fallback }) => h('div', { className: 'dsh-beam-settings-row', key: field },
+            // Colour swatches, then the add button, then the hex field and reset.
+            const renderRow = ({ field, labelKey, text, current, fallback }) => h('div', { className: 'dsh-beam-settings-row', key: field },
               h('div', { className: 'dsh-beam-settings-copy' },
                 h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-' + field }, tr(labelKey)),
-                h('div', { className: 'dsh-beam-settings-hint' }, tr(hintKey)),
               ),
               h('div', { className: 'dsh-beam-settings-controls' },
-                h('input', {
-                  type: 'color', className: 'dsh-beam-settings-swatch',
-                  value: current !== '' ? current : fallback,
-                  disabled, 'aria-label': tr(labelKey),
-                  onChange: event => pickColor(field, event.target.value),
-                }),
+                h('div', { className: 'dsh-beam-settings-colors' },
+                  current.map((color, index) => h('span', {
+                    key: field + '-' + index,
+                    className: 'dsh-beam-settings-slot',
+                  },
+                    h('input', {
+                      type: 'color', className: 'dsh-beam-settings-swatch',
+                      value: color,
+                      disabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
+                      onChange: event => pickColor(field, index, event.target.value),
+                    }),
+                    // One colour is the floor; extra slots can be removed.
+                    current.length > 1 ? h('button', {
+                      type: 'button', className: 'dsh-beam-settings-remove',
+                      disabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
+                      onClick: () => removeColor(field, index),
+                    }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+                      h('path', { d: 'M4 7h16' }),
+                      h('path', { d: 'M10 11v6' }),
+                      h('path', { d: 'M14 11v6' }),
+                      h('path', { d: 'M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12' }),
+                      h('path', { d: 'M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2' }),
+                    )) : null,
+                  )),
+                  current.length < MAX_COLORS ? h('button', {
+                    type: 'button', className: 'dsh-beam-settings-add',
+                    disabled, title: tr('addColor'), 'aria-label': tr('addColor'),
+                    onClick: () => addColor(field),
+                  }, '+') : null,
+                ),
                 h('input', {
                   id: 'dsh-beam-settings-' + field, type: 'text', className: 'dsh-beam-settings-hex',
-                  value: draft, placeholder: tr('placeholder'), disabled, spellCheck: false, autoComplete: 'off',
-                  onChange: event => { setFailure(''); setDraft(event.target.value); },
-                  onBlur: () => commitText(field, draft, current),
+                  value: text, placeholder: current.length > 0 ? joinColorList(current) : fallback,
+                  disabled, spellCheck: false, autoComplete: 'off',
+                  onChange: event => { setFailure(''); setDraft(field, event.target.value); },
+                  onBlur: () => commitText(field, text, joinColorList(current)),
                   onKeyDown: event => {
                     if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
-                    else if (event.key === 'Escape') { event.preventDefault(); setFailure(''); setDraft(current); event.currentTarget.blur(); }
+                    else if (event.key === 'Escape') {
+                      event.preventDefault();
+                      setFailure('');
+                      setDraft(field, joinColorList(readList(field)));
+                      event.currentTarget.blur();
+                    }
                   },
                 }),
                 h('button', {
                   type: 'button', className: 'dsh-beam-settings-reset',
-                  disabled: disabled || current === '', onClick: () => resetColor(field),
+                  disabled: disabled || current.length === 0, onClick: () => resetColor(field),
                 }, tr('reset')),
               ),
             );
@@ -1204,8 +1349,8 @@ window.__ModuleLoader__.load({
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
-                renderRow({ field: 'idleColor', labelKey: 'idleLabel', hintKey: 'idleHint', draft: idleDraft, setDraft: setIdleDraft, current: idle, fallback: '#4176e6' }),
-                renderRow({ field: 'busyColor', labelKey: 'busyLabel', hintKey: 'busyHint', draft: busyDraft, setDraft: setBusyDraft, current: busy, fallback: '#86bcff' }),
+                renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6' }),
+                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff' }),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
