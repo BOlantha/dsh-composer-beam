@@ -2705,9 +2705,14 @@ window.__ModuleLoader__.load({
               const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
               liveHueRef.current = previewHue;
               React.useEffect(() => {
-                const root = document.documentElement;
-                root.style.setProperty('--dsh-beam-thinking-hue', previewHue);
-                return () => { root.style.removeProperty('--dsh-beam-thinking-hue'); };
+                // Keep the hue variable scoped to the actual beam element(s).
+                // Writing it on documentElement invalidates inherited styles for
+                // the entire DSH document on every level switch.
+                const beams = document.querySelectorAll('[data-dsh-composer-beam]');
+                for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', previewHue);
+                return () => {
+                  for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                };
               }, [previewHue]);
               if (!data || props.available === false) return null;
               const choices = data.choices;
@@ -2821,7 +2826,7 @@ window.__ModuleLoader__.load({
                 for (const [labelIndex, label] of labels.entries()) label.toggleAttribute('data-active', labelIndex === index);
                 liveHueRef.current = nextHue;
                 panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
-                document.documentElement.style.setProperty('--dsh-beam-thinking-hue', nextHue);
+                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.setProperty('--dsh-beam-thinking-hue', nextHue);
                 const track = trackRef.current;
                 if (track) {
                   track.setAttribute('aria-valuenow', String(index));

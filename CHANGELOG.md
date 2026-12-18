@@ -2,6 +2,8 @@
 
 ## 未发布（main）
 
+- 切换档位卡顿优化：推理色相变量不再写到 documentElement（那会让整页继承样式失效并重算），改为只写到实际使用它的 `[data-dsh-composer-beam]` 元素；切换推理等级只重绘流光边框层，不再触发全页重算。
+
 - 跟手延迟再减一帧：拖动期间 pointerrawupdate 只更新 dragRatioRef（不绘制、不改 DOM、不触发 React），Canvas rAF 每帧读取最新原始采样；pointermove 仍同时处理并回退，不再出现事件洪水或冻结。
 
 - 审查修复：拖动中的父级重渲染现在按实时拖动档位渲染，不再把文字、色相或预览打回起点；Canvas 宽度变化时重新初始化绘制几何；面板经 Escape/外部点击等任意路径关闭时清理拖动与吸附状态，重新打开不会卡在 is-dragging。
