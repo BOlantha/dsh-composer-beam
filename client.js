@@ -903,8 +903,6 @@ window.__ModuleLoader__.load({
       "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
       "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
       "}",
-      "@property --dsh-beam-queue-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
-      "@keyframes dsh-beam-queue-flow { to { --dsh-beam-queue-angle: 360deg; } }",
       "[data-queue-dock] > div::after {",
       "  border: 0 !important;",
       "  padding: 1px 1px 0 !important;",
@@ -915,11 +913,9 @@ window.__ModuleLoader__.load({
       "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
       "  mask-composite: exclude;",
       "  opacity: 0.72;",
-      "  animation: dsh-beam-queue-flow 5s linear infinite;",
       "  transition: opacity 160ms ease;",
       "}",
       "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
-      "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -1057,6 +1053,25 @@ window.__ModuleLoader__.load({
           if (cell.disabled === true) cell.disabled = false;
         }
       }
+    }
+    // A conic gradient rotates by angle, not by perimeter distance. Convert a
+    // uniform perimeter distance (clockwise from the top edge center) into the
+    // CSS conic angle so wide edges do not make the flow slow down at their
+    // centers. The 5s cycle is driven imperatively from the decoration effect.
+    function queueAngleAtPerimeter(distance, width, height) {
+      const halfW = width / 2;
+      const halfH = height / 2;
+      const total = 2 * (width + height);
+      let s = distance % total;
+      if (s < 0) s += total;
+      let x;
+      let y;
+      if (s < halfW) { x = s; y = -halfH; }
+      else if (s < halfW + height) { x = halfW; y = -halfH + (s - halfW); }
+      else if (s < halfW + height + width) { x = halfW - (s - halfW - height); y = halfH; }
+      else if (s < halfW + height + width + height) { x = -halfW; y = halfH - (s - halfW - height - width); }
+      else { x = -halfW + (s - halfW - height - width - height); y = -halfH; }
+      return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
     }
     // The sweeping highlight body is identical on all three effort surfaces;
     // only the inset that keeps it over the text differs per surface.
@@ -1837,12 +1852,40 @@ window.__ModuleLoader__.load({
         });
         ctx.effect(() => {
           let raf = 0;
+          let queueRaf = 0;
+          const queuePanels = () => document.querySelectorAll('[data-queue-dock] > div');
+          const queueTick = (now) => {
+            queueRaf = 0;
+            const reduce = typeof window.matchMedia === 'function'
+              && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) {
+              for (const panel of queuePanels()) panel.style.removeProperty('--dsh-beam-queue-angle');
+              return;
+            }
+            let active = false;
+            for (const panel of queuePanels()) {
+              const rect = panel.getBoundingClientRect();
+              if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+              active = true;
+              const total = 2 * (rect.width + rect.height);
+              const distance = ((now % 5000) / 5000) * total;
+              const angle = queueAngleAtPerimeter(distance, rect.width, rect.height);
+              panel.style.setProperty('--dsh-beam-queue-angle', angle.toFixed(2) + 'deg');
+            }
+            if (active) queueRaf = requestAnimationFrame(queueTick);
+          };
+          const syncQueueFlow = () => {
+            const present = queuePanels().length > 0;
+            if (!present) return;
+            if (queueRaf === 0) queueRaf = requestAnimationFrame(queueTick);
+          };
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncQueueFlow(); });
           };
           decorateModelLogos();
           decorateEfforts();
+          syncQueueFlow();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
           if (observer !== null) {
@@ -1854,6 +1897,8 @@ window.__ModuleLoader__.load({
           return () => {
             if (observer !== null) observer.disconnect();
             if (raf !== 0) cancelAnimationFrame(raf);
+            if (queueRaf !== 0) { cancelAnimationFrame(queueRaf); queueRaf = 0; }
+            for (const panel of queuePanels()) panel.style.removeProperty('--dsh-beam-queue-angle');
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
             for (const node of document.querySelectorAll('[data-dsh-native-effort-row]')) {
