@@ -903,6 +903,23 @@ window.__ModuleLoader__.load({
       "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
       "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
       "}",
+      "@property --dsh-beam-queue-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
+      "@keyframes dsh-beam-queue-flow { to { --dsh-beam-queue-angle: 360deg; } }",
+      "[data-queue-dock] > div::after {",
+      "  border: 0 !important;",
+      "  padding: 1px 1px 0 !important;",
+      "  background-image: conic-gradient(from var(--dsh-beam-queue-angle, 0deg), transparent 0deg, transparent 55deg, rgba(134, 188, 255, 0.55) 92deg, #86bcff 118deg, #e5ddff 150deg, #ffffff 170deg, #cbb8ff 205deg, rgba(134, 188, 255, 0.42) 252deg, transparent 305deg, transparent 360deg) !important;",
+      "  background-color: color-mix(in srgb, var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.12)) 85%, transparent) !important;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  opacity: 0.72;",
+      "  animation: dsh-beam-queue-flow 7s linear infinite;",
+      "  transition: opacity 160ms ease;",
+      "}",
+      "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
+      "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
