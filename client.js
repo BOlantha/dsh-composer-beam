@@ -2826,22 +2826,14 @@ window.__ModuleLoader__.load({
                 for (const [labelIndex, label] of labels.entries()) label.toggleAttribute('data-active', labelIndex === index);
                 liveHueRef.current = nextHue;
                 panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
+                // The trigger label lives in the composer toolbar. Rewriting its text
+                // mid-drag forces a large composer relayout (~86ms measured), so it
+                // updates with the normal React render on release instead.
                 for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.setProperty('--dsh-beam-thinking-hue', nextHue);
                 const track = trackRef.current;
                 if (track) {
                   track.setAttribute('aria-valuenow', String(index));
                   track.setAttribute('aria-valuetext', choice.name);
-                }
-                const trigger = triggerRef.current;
-                if (trigger) {
-                  trigger.style.setProperty('--dsh-beam-effort-hue', nextHue);
-                  const label = tr('effortLabel') + ': ' + choice.name;
-                  trigger.setAttribute('aria-label', label);
-                  trigger.setAttribute('title', label);
-                  const triggerValue = trigger.querySelector('.dsh-beam-effort-trigger-value');
-                  if (triggerValue) triggerValue.textContent = choice.name;
-                  const triggerText = trigger.querySelector('.dsh-beam-effort-trigger-text');
-                  if (triggerText) triggerText.setAttribute('data-dsh-effort-text', tr('effortShort') + ' ' + choice.name);
                 }
               };
               const indexForRatio = (ratio) => Math.max(0, Math.min(choices.length - 1, Math.round(ratio * (choices.length - 1))));

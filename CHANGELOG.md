@@ -2,6 +2,8 @@
 
 ## 未发布（main）
 
+- 跨档卡顿根治：实测一次 applyLiveChoice 会阻塞约 95ms，其中 85.9ms 来自同步改写输入框旁「推理 High」触发器的文本和色相（引发布局重排）。现在拖动中只实时刷新面板内档位名、预算、说明、强度格和色相；触发器留到松手后的 React 渲染统一更新。同场景复测 8.8ms。
+
 - 切换档位卡顿优化：推理色相变量不再写到 documentElement（那会让整页继承样式失效并重算），改为只写到实际使用它的 `[data-dsh-composer-beam]` 元素；切换推理等级只重绘流光边框层，不再触发全页重算。
 
 - 跟手延迟再减一帧：拖动期间 pointerrawupdate 只更新 dragRatioRef（不绘制、不改 DOM、不触发 React），Canvas rAF 每帧读取最新原始采样；pointermove 仍同时处理并回退，不再出现事件洪水或冻结。
