@@ -2,6 +2,8 @@
 
 ## 未发布（main）
 
+- 修复推理强度滑轨快速拖动卡顿：拖动期间改用 ref + requestAnimationFrame 直接更新拖手与填充、缓存轨道 rect，只在档位变化时触发 React 渲染。
+
 - 旧版 boolean 兼容：`glowOpacity` 未设置时，旧 `glow:false` 仍按 0 处理；已经有新光晕几何设置的老配置会一次性迁移为 `glowOpacity: 0.30`，避免突然失去光晕。
 
 - 模型选择菜单里的原生「推理等级」行已隐藏（输入框推理滑条可调档位）；该行同时设为 disabled，键盘方向键会跳过它。

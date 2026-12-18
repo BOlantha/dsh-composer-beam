@@ -2351,8 +2351,12 @@ window.__ModuleLoader__.load({
               const [failed, setFailed] = React.useState(false);
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
-              const [dragRatio, setDragRatio] = React.useState(null);
               const draggingRef = React.useRef(false);
+              const dragRatioRef = React.useRef(null);
+              const dragRectRef = React.useRef(null);
+              const dragFrameRef = React.useRef(0);
+              const fillRef = React.useRef(null);
+              const thumbRef = React.useRef(null);
               const triggerRef = React.useRef(null);
               const panelRef = React.useRef(null);
               const trackRef = React.useRef(null);
@@ -2501,6 +2505,9 @@ window.__ModuleLoader__.load({
               React.useEffect(() => () => {
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
+                if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
+                dragRatioRef.current = null;
+                dragRectRef.current = null;
               }, []);
               // Publish the current reasoning effort hue so the composer beam can
               // follow it when colorMode is 'thinking'. The fallback is the
@@ -2529,6 +2536,7 @@ window.__ModuleLoader__.load({
               const barsLit = choices.length <= 1 ? 0 : Math.round((shownIndex / (choices.length - 1)) * 4);
               const hue = previewHue;
               const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
+              const dragRatio = dragRatioRef.current;
               const thumbPercent = dragRatio !== null ? dragRatio * 100 : fillWidth;
               const fillAtMax = dragRatio !== null ? dragRatio >= 0.999 : shownIndex === choices.length - 1;
               const fillStyleWidth = fillAtMax
@@ -2589,10 +2597,26 @@ window.__ModuleLoader__.load({
               };
               const ratioForClientX = (clientX) => {
                 const rail = railRef.current || trackRef.current;
-                if (!rail) return shownIndex / Math.max(1, choices.length - 1);
-                const rect = rail.getBoundingClientRect();
+                const rect = dragRectRef.current || (rail ? rail.getBoundingClientRect() : null);
+                if (!rect) return shownIndex / Math.max(1, choices.length - 1);
                 if (rect.width <= 0) return 0;
                 return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+              };
+              const applyDragVisual = (ratio) => {
+                if (thumbRef.current) thumbRef.current.style.left = (ratio * 100).toFixed(1) + '%';
+                if (fillRef.current) {
+                  fillRef.current.style.width = ratio >= 0.999
+                    ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
+                    : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + (ratio * 100).toFixed(1) + '% + 14px)';
+                }
+              };
+              const scheduleDragVisual = () => {
+                if (dragFrameRef.current !== 0) return;
+                dragFrameRef.current = window.requestAnimationFrame(() => {
+                  dragFrameRef.current = 0;
+                  const ratio = dragRatioRef.current;
+                  if (ratio !== null) applyDragVisual(ratio);
+                });
               };
               const indexForRatio = (ratio) => Math.max(0, Math.min(choices.length - 1, Math.round(ratio * (choices.length - 1))));
               const handlePointerDown = (event) => {
@@ -2605,19 +2629,23 @@ window.__ModuleLoader__.load({
                   try { track.setPointerCapture(event.pointerId); } catch (error) {}
                 }
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                const rail = railRef.current || track;
+                dragRectRef.current = rail.getBoundingClientRect();
                 draggingRef.current = true;
+                setDragging(true);
                 setFailed(false);
                 const ratio = ratioForClientX(event.clientX);
+                dragRatioRef.current = ratio;
+                applyDragVisual(ratio);
                 const index = indexForRatio(ratio);
-                setDragRatio(ratio);
                 setDraft(index);
                 pending.current = index;
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
-                if (!dragging) setDragging(true);
                 const ratio = ratioForClientX(event.clientX);
-                setDragRatio(ratio);
+                dragRatioRef.current = ratio;
+                scheduleDragVisual();
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
                 setFailed(false);
@@ -2630,9 +2658,11 @@ window.__ModuleLoader__.load({
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.releasePointerCapture(event.pointerId); } catch (error) {}
                 }
+                if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
+                dragRatioRef.current = null;
+                dragRectRef.current = null;
                 draggingRef.current = false;
                 setDragging(false);
-                setDragRatio(null);
                 flush();
                 if (track) track.focus({ preventScroll: true });
               };
@@ -2663,8 +2693,10 @@ window.__ModuleLoader__.load({
                   setDraft(null);
                   setFailed(false);
                   draggingRef.current = false;
+                  dragRatioRef.current = null;
+                  dragRectRef.current = null;
+                  if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
                   setDragging(false);
-                  setDragRatio(null);
                   pending.current = null;
                   if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 } else {
@@ -2727,7 +2759,7 @@ window.__ModuleLoader__.load({
                     },
                       h('canvas', { ref: canvasRef, className: 'dsh-beam-effort-panel-canvas', 'aria-hidden': 'true' }),
                       h('div', { ref: railRef, className: 'dsh-beam-effort-panel-rail' },
-                        h('div', { className: 'dsh-beam-effort-panel-fill', 'aria-hidden': 'true', style: { width: fillStyleWidth } }),
+                        h('div', { ref: fillRef, className: 'dsh-beam-effort-panel-fill', 'aria-hidden': 'true', style: { width: fillStyleWidth } }),
                         choices.map((choice, index) => h('span', {
                           key: tickKey(choice, index),
                           className: 'dsh-beam-effort-panel-tick',
@@ -2736,6 +2768,7 @@ window.__ModuleLoader__.load({
                           'data-active': index <= shownIndex ? '' : undefined,
                         })),
                         h('div', {
+                          ref: thumbRef,
                           className: 'dsh-beam-effort-panel-thumb',
                           'aria-hidden': 'true',
                           style: { left: thumbPercent.toFixed(1) + '%' },
