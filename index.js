@@ -7,6 +7,8 @@ export const Config = z.object({
   idleColor: z.string().default('').volatile(),
   /** Custom working border color as #RRGGBB; empty keeps the default blue-violet gradient. */
   busyColor: z.string().default('').volatile(),
+  /** Draw the soft inward glow that follows the border beam. */
+  glow: z.boolean().default(true).volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */
