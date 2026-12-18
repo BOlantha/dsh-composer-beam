@@ -22,7 +22,8 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-duration: 9s;",
       "  --dsh-composer-beam-busy-duration: 3.2s;",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
-      "  --dsh-composer-beam-glow-opacity: 0.8;",
+      "  --dsh-composer-beam-glow-strength: 0.3;",
+      "  --dsh-composer-beam-glow-opacity: var(--dsh-composer-beam-glow-strength);",
       "  --dsh-composer-beam-glow-fade: 24px;",
       "  --dsh-composer-beam-fade: 700ms;",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
@@ -151,7 +152,7 @@ window.__ModuleLoader__.load({
       "  opacity: var(--dsh-composer-beam-glow-opacity);",
       "}",
       "@media (prefers-reduced-motion: reduce) {",
-      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: 0.4; }",
+      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
       "  [data-dsh-composer-beam] > span::before { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
@@ -396,6 +397,9 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-switch[aria-checked=\"true\"]::after { transform: translateX(16px); }",
       ".dsh-beam-settings-switch:disabled { opacity: 0.45; cursor: default; }",
+      ".dsh-beam-settings-glow-range { flex: 0 1 200px; width: 200px; min-width: 120px; height: 24px; margin: 0; accent-color: var(--dsw-alias-state-business-primary, #4176e6); cursor: pointer; }",
+      ".dsh-beam-settings-glow-range:disabled { opacity: 0.45; cursor: default; }",
+      ".dsh-beam-settings-glow-value { flex: none; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }",
       ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-copy,",
       ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-controls { opacity: 0.45; }",
       ".dsh-beam-settings-segment {",
@@ -1144,6 +1148,24 @@ window.__ModuleLoader__.load({
       pendingColorMode = mode;
       for (const listener of colorModeListeners) listener();
     }
+    // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
+    // strength (0.3); the legacy boolean `glow` switch is no longer read.
+    let pendingGlowStrength = null;
+    function normalizeGlowStrength(value) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
+      return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
+    }
+    function readGlowStrength(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.glowOpacity === pendingGlowStrength) {
+        pendingGlowStrength = null;
+      }
+      if (pendingGlowStrength !== null) return pendingGlowStrength;
+      return normalizeGlowStrength(snapshot.status === 'ready' && snapshot.value ? snapshot.value.glowOpacity : undefined);
+    }
+    function setPendingGlowStrength(value) {
+      pendingGlowStrength = value;
+      for (const listener of colorModeListeners) listener();
+    }
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
@@ -1178,7 +1200,7 @@ window.__ModuleLoader__.load({
         effortBudgetXhigh: '16k ~ 32k Tokens',
         effortBudgetMax: '32k ~ 64k Tokens',
         effortBudgetAuto: '自适应 Tokens',
-        glowLabel: '光晕',
+        glowLabel: '光晕强度',
         colorModeLabel: '边框配色',
         colorModeThinking: '与思考颜色一样',
         colorModeCustom: '自定义',
@@ -1225,7 +1247,7 @@ window.__ModuleLoader__.load({
         effortBudgetXhigh: '16k ~ 32k Tokens',
         effortBudgetMax: '32k ~ 64k Tokens',
         effortBudgetAuto: 'Auto Tokens',
-        glowLabel: 'Glow',
+        glowLabel: 'Glow strength',
         colorModeLabel: 'Border colors',
         colorModeThinking: 'Match thinking color',
         colorModeCustom: 'Custom',
@@ -1327,9 +1349,9 @@ window.__ModuleLoader__.load({
     function beamColorCss(value) {
       const idle = parseColorList(value && value.idleColor);
       const busy = parseColorList(value && value.busyColor);
-      const glow = !(value && value.glow === false);
+      const glowStrength = normalizeGlowStrength(value && value.glowOpacity);
       const thinking = !!(value && value.colorMode === 'thinking');
-      if (idle.length === 0 && busy.length === 0 && glow && !thinking) return '';
+      if (idle.length === 0 && busy.length === 0 && !thinking && glowStrength === 0.3) return '';
       const parts = [];
       if (thinking) {
         // Follow the reasoning-effort hue published on <html> by EffortPanel.
@@ -1365,10 +1387,11 @@ window.__ModuleLoader__.load({
         }
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }');
       }
-      if (!glow) {
-        // Off: hide the glow element outright for every state, including the
-        // previews in the settings page (which are also data-composer-card).
+      if (glowStrength <= 0) {
+        // Zero hides the glow completely; the ring is untouched.
         parts.push('[data-dsh-composer-beam] > .dsh-beam-glow { display: none; }');
+      } else if (glowStrength !== 0.3) {
+        parts.push('[data-dsh-composer-beam] { --dsh-composer-beam-glow-strength: ' + glowStrength + '; }');
       }
       return parts.join(' ');
     }
@@ -1743,6 +1766,7 @@ window.__ModuleLoader__.load({
               if (snapshot.status !== 'ready') { style.textContent = ''; return; }
               const effective = Object.assign({}, snapshot.value, {
                 colorMode: readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom',
+                glowOpacity: readGlowStrength(snapshot),
               });
               style.textContent = beamColorCss(effective);
             };
@@ -1887,16 +1911,27 @@ window.__ModuleLoader__.load({
               if (joined !== current) writeColor(field, joined);
             };
             const disabled = !ready || !snapshot.writable;
-            // The switch reflects the persisted value; an absent key means the
-            // schema default (on), matching Config.glow's default.
-            const glowOn = value.glow !== false;
-            const setGlow = (next) => {
+            // Numeric glow strength; absent means the original soft-halo value.
+            const glowStrength = readGlowStrength(snapshot);
+            const setGlowStrength = (next) => {
               setFailure('');
+              const clamped = normalizeGlowStrength(next);
+              setPendingGlowStrength(clamped);
               try {
-                const result = form.set('glow', next ? true : false);
-                Promise.resolve(result).then(ok => { if (!ok) setFailure(tr('saveFailed')); })
-                  .catch(() => setFailure(tr('saveFailed')));
-              } catch (error) { setFailure(tr('saveFailed')); }
+                const result = form.set('glowOpacity', clamped);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) {
+                    if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
+                    setFailure(tr('saveFailed'));
+                  }
+                }).catch(() => {
+                  if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
+                  setFailure(tr('saveFailed'));
+                });
+              } catch (error) {
+                if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
+                setFailure(tr('saveFailed'));
+              }
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -2040,17 +2075,19 @@ window.__ModuleLoader__.load({
                 renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: !customMode }),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
-                    h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow' }, tr('glowLabel')),
+                    h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow-opacity' }, tr('glowLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
-                    h('button', {
-                      id: 'dsh-beam-settings-glow', type: 'button', role: 'switch',
-                      className: 'dsh-beam-settings-switch',
-                      'aria-checked': glowOn ? 'true' : 'false',
-                      'aria-label': tr('glowLabel'),
+                    h('input', {
+                      id: 'dsh-beam-settings-glow-opacity', type: 'range', min: 0, max: 1, step: 0.05,
+                      className: 'dsh-beam-settings-glow-range',
+                      value: glowStrength,
                       disabled,
-                      onClick: () => setGlow(!glowOn),
+                      'aria-label': tr('glowLabel'),
+                      'aria-valuetext': glowStrength.toFixed(2),
+                      onChange: (event) => setGlowStrength(Number(event.target.value)),
                     }),
+                    h('output', { htmlFor: 'dsh-beam-settings-glow-opacity', className: 'dsh-beam-settings-glow-value' }, glowStrength.toFixed(2)),
                   ),
                 ),
               ),

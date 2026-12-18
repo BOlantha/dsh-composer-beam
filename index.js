@@ -7,8 +7,10 @@ export const Config = z.object({
   idleColor: z.string().default('').volatile(),
   /** Custom working border color as #RRGGBB; empty keeps the default blue-violet gradient. */
   busyColor: z.string().default('').volatile(),
-  /** Draw the soft inward glow that follows the border beam. */
+  /** Legacy on/off glow flag kept so profiles written by PR #2 stay valid; the UI now uses glowOpacity. */
   glow: z.boolean().default(true).volatile(),
+  /** Glow opacity 0–1. Default 0.3 matches the original soft halo strength. */
+  glowOpacity: z.number().min(0).max(1).default(0.3).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
 })
