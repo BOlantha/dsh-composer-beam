@@ -2373,6 +2373,7 @@ window.__ModuleLoader__.load({
               const [failed, setFailed] = React.useState(false);
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
+              const [canvasSizeVersion, setCanvasSizeVersion] = React.useState(0);
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
@@ -2380,8 +2381,6 @@ window.__ModuleLoader__.load({
               const settleTimerRef = React.useRef(0);
               const canvasWakeRef = React.useRef(null);
               const liveHueRef = React.useRef('#6ea8fe');
-              const fillRef = React.useRef(null);
-              const thumbRef = React.useRef(null);
               const triggerRef = React.useRef(null);
               const panelRef = React.useRef(null);
               const trackRef = React.useRef(null);
@@ -2403,6 +2402,18 @@ window.__ModuleLoader__.load({
               React.useEffect(() => {
                 if (!hasData && open) setOpen(false);
               }, [hasData, open]);
+              React.useEffect(() => {
+                if (open) return;
+                // Escape or an outside click can close the panel in the middle
+                // of a drag/settle. Reset that state no matter which path closed
+                // it so reopening never lands in a stuck is-dragging state.
+                draggingRef.current = false;
+                dragRatioRef.current = null;
+                dragRectRef.current = null;
+                settlingRef.current = null;
+                if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
+                setDragging(false);
+              }, [open]);
               React.useEffect(() => {
                 if (!failed) return undefined;
                 const id = window.setTimeout(() => setFailed(false), 3200);
@@ -2623,6 +2634,17 @@ window.__ModuleLoader__.load({
                   if (frame !== 0) window.cancelAnimationFrame(frame);
                   if (canvasWakeRef.current === wake) canvasWakeRef.current = null;
                 };
+              }, [open, hasPlace, canvasSizeVersion]);
+              React.useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!open || !hasPlace || !canvas || typeof ResizeObserver !== 'function') return undefined;
+                let lastWidth = canvas.clientWidth;
+                const observer = new ResizeObserver(() => {
+                  const nextWidth = canvas.clientWidth;
+                  if (nextWidth !== lastWidth) { lastWidth = nextWidth; setCanvasSizeVersion(value => value + 1); }
+                });
+                observer.observe(canvas);
+                return () => observer.disconnect();
               }, [open, hasPlace]);
               React.useEffect(() => () => {
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
@@ -2644,9 +2666,15 @@ window.__ModuleLoader__.load({
               // Publish the current reasoning effort hue so the composer beam can
               // follow it when colorMode is 'thinking'. The fallback is the
               // slider's own default blue for models without a reasoning level.
-              const previewIndex = draft !== null && draft >= 0 && data && draft < data.choices.length
-                ? draft
-                : (data ? data.activeIndex : 0);
+              // A parent rerender can happen mid-drag (streaming, directory
+              // updates). In that case React must render the same level that
+              // the direct DOM updates are showing, not the drag-start draft.
+              const liveDragIndex = draggingRef.current && pending.current !== null ? pending.current : null;
+              const previewIndex = liveDragIndex !== null && data && liveDragIndex >= 0 && liveDragIndex < data.choices.length
+                ? liveDragIndex
+                : draft !== null && draft >= 0 && data && draft < data.choices.length
+                  ? draft
+                  : (data ? data.activeIndex : 0);
               const previewChoice = data ? (data.choices[previewIndex] || data.choices[data.activeIndex]) : null;
               const previewLevel = previewChoice
                 ? (effortLevelOf(previewChoice.name) || effortLevelOf(previewChoice.id))
@@ -2660,7 +2688,9 @@ window.__ModuleLoader__.load({
               }, [previewHue]);
               if (!data || props.available === false) return null;
               const choices = data.choices;
-              const shownIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+              const shownIndex = liveDragIndex !== null && liveDragIndex >= 0 && liveDragIndex < choices.length
+                ? liveDragIndex
+                : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
               const activeChoice = choices[shownIndex] || choices[data.activeIndex];
               const currentName = activeChoice ? activeChoice.name : '';
               const currentDescription = choiceDescription(activeChoice, tr);
@@ -2949,7 +2979,7 @@ window.__ModuleLoader__.load({
                     },
                       h('canvas', { ref: canvasRef, className: 'dsh-beam-effort-panel-canvas', 'aria-hidden': 'true' }),
                       h('div', { ref: railRef, className: 'dsh-beam-effort-panel-rail' },
-                        h('div', { ref: fillRef, className: 'dsh-beam-effort-panel-fill', 'aria-hidden': 'true', style: { width: fillStyleWidth } }),
+                        h('div', { className: 'dsh-beam-effort-panel-fill', 'aria-hidden': 'true', style: { width: fillStyleWidth } }),
                         choices.map((choice, index) => h('span', {
                           key: tickKey(choice, index),
                           className: 'dsh-beam-effort-panel-tick',
@@ -2958,7 +2988,6 @@ window.__ModuleLoader__.load({
                           'data-active': index <= shownIndex ? '' : undefined,
                         })),
                         h('div', {
-                          ref: thumbRef,
                           className: 'dsh-beam-effort-panel-thumb',
                           'aria-hidden': 'true',
                           style: { left: thumbPercent.toFixed(1) + '%' },
