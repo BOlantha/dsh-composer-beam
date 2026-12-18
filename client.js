@@ -695,12 +695,15 @@ window.__ModuleLoader__.load({
       "  align-items: center;",
       "  justify-content: center;",
       "  pointer-events: none;",
-      "  transform: translate(-50%, -50%) translateZ(0);",
+      "  transform: translate(-50%, -50%);",
       "  transition: left 190ms cubic-bezier(0.34, 1.56, 0.64, 1);",
-      "  will-change: transform, translate;",
+      "  will-change: left;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-fill { transition: none; }",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-fill,",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-tick,",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { opacity: 0; }",
       ".dsh-beam-effort-panel-thumb-ripple {",
       "  position: absolute;",
       "  top: 50%;",
@@ -2372,8 +2375,11 @@ window.__ModuleLoader__.load({
               const [dragging, setDragging] = React.useState(false);
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
-              const dragBaseRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
+              const settlingRef = React.useRef(null);
+              const settleTimerRef = React.useRef(0);
+              const canvasWakeRef = React.useRef(null);
+              const liveHueRef = React.useRef('#6ea8fe');
               const fillRef = React.useRef(null);
               const thumbRef = React.useRef(null);
               const triggerRef = React.useRef(null);
@@ -2493,11 +2499,40 @@ window.__ModuleLoader__.load({
                 const sky = context.createRadialGradient(width * 0.78, height * 0.52, 0, width * 0.78, height * 0.52, width * 0.42);
                 sky.addColorStop(0, 'rgba(134, 188, 255, 0.16)');
                 sky.addColorStop(1, 'rgba(134, 188, 255, 0)');
+                const rgbOf = (hex) => {
+                  let h = String(hex || '').replace('#', '').trim();
+                  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+                  if (!/^[0-9a-f]{6}$/i.test(h)) h = '6ea8fe';
+                  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+                };
+                const rgba = (hex, alpha) => {
+                  const c = rgbOf(hex);
+                  return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + alpha + ')';
+                };
+                const blend = (hex, target, amount) => {
+                  const a = rgbOf(hex); const b = rgbOf(target);
+                  return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * amount)).join(', ') + ')';
+                };
+                const STAR_PATH = typeof Path2D === 'function'
+                  ? new Path2D('M12 2.4c.55 5.2 2.35 7 7.6 7.6-5.25.6-7.05 2.4-7.6 7.6-.55-5.2-2.35-7-7.6-7.6 5.25-.6 7.05-2.4 7.6-7.6Z')
+                  : null;
+                const SMALL_STAR_PATH = typeof Path2D === 'function'
+                  ? new Path2D('M19.3 16.1c.22 2.05 1.02 2.85 3.1 3.1-2.08.25-2.88 1.05-3.1 3.1-.22-2.05-1.02-2.85-3.1-3.1 2.08-.25 2.88-1.05 3.1-3.1Z')
+                  : null;
                 let frame = 0;
                 let alive = true;
                 const draw = (time) => {
                   frame = 0;
                   if (!alive) return;
+                  const draggingNow = draggingRef.current && dragRatioRef.current !== null;
+                  let ratioOnCanvas = draggingNow ? dragRatioRef.current : null;
+                  const settle = draggingNow ? null : settlingRef.current;
+                  if (settle) {
+                    const t = Math.max(0, Math.min(1, (time - settle.start) / 190));
+                    const u = t - 1;
+                    const eased = 1 + 2.70158 * u * u * u + 1.70158 * u * u;
+                    ratioOnCanvas = Math.max(0, Math.min(1, settle.from + (settle.to - settle.from) * eased));
+                  }
                   context.clearRect(0, 0, width, height);
                   context.fillStyle = cool;
                   context.fillRect(0, 0, width, height);
@@ -2510,26 +2545,92 @@ window.__ModuleLoader__.load({
                     context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
                     context.fill();
                   }
+                  // The dragged thumb is drawn here instead of moving DOM nodes.
+                  // This mirrors dsh-claude-slider's single-rAF canvas approach.
+                  if (ratioOnCanvas !== null) {
+                    const hueNow = liveHueRef.current || '#6ea8fe';
+                    const inset = 15;
+                    const span = Math.max(1, width - inset * 2);
+                    const x = inset + ratioOnCanvas * span;
+                    const cy = height / 2;
+                    const fillW = Math.max(0, Math.min(width, x + 14));
+                    if (fillW > 0) {
+                      const fg = context.createLinearGradient(0, 0, width, 0);
+                      fg.addColorStop(0, rgba(hueNow, 0.14));
+                      fg.addColorStop(1, rgba(hueNow, 0.34));
+                      context.fillStyle = fg;
+                      context.beginPath();
+                      if (typeof context.roundRect === 'function') context.roundRect(0, 0, fillW, height, Math.min(height / 2, fillW / 2));
+                      else context.rect(0, 0, fillW, height);
+                      context.fill();
+                    }
+                    const currentData = latest.current && latest.current.data;
+                    const tickCount = currentData && currentData.choices ? currentData.choices.length : 0;
+                    if (tickCount > 1) {
+                      const activeIndex = draggingNow ? pending.current : settle.index;
+                      for (let i = 0; i < tickCount; i += 1) {
+                        context.beginPath();
+                        context.fillStyle = activeIndex !== null && i <= activeIndex ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.32)';
+                        context.arc(inset + (i / (tickCount - 1)) * span, cy, 1.5, 0, Math.PI * 2);
+                        context.fill();
+                      }
+                    }
+                    const glow = context.createRadialGradient(x, cy, 4, x, cy, 30);
+                    glow.addColorStop(0, rgba(hueNow, 0.48));
+                    glow.addColorStop(0.62, rgba(hueNow, 0.23));
+                    glow.addColorStop(1, rgba(hueNow, 0));
+                    context.fillStyle = glow;
+                    context.beginPath();
+                    context.arc(x, cy, 30, 0, Math.PI * 2);
+                    context.fill();
+                    const orb = context.createRadialGradient(x - 5, cy - 6, 0, x, cy, 16);
+                    orb.addColorStop(0, '#ffffff');
+                    orb.addColorStop(0.28, blend(hueNow, '#ffffff', 0.65));
+                    orb.addColorStop(0.78, hueNow);
+                    orb.addColorStop(1, blend(hueNow, '#000000', 0.4));
+                    context.beginPath();
+                    context.arc(x, cy, 15, 0, Math.PI * 2);
+                    context.fillStyle = orb;
+                    context.fill();
+                    context.lineWidth = 2;
+                    context.strokeStyle = 'rgba(255,255,255,0.55)';
+                    context.stroke();
+                    if (STAR_PATH) {
+                      context.save();
+                      context.translate(x - 7, cy - 7);
+                      context.scale(14 / 24, 14 / 24);
+                      context.fillStyle = '#ffffff';
+                      context.fill(STAR_PATH);
+                      if (SMALL_STAR_PATH) { context.globalAlpha = 0.8; context.fill(SMALL_STAR_PATH); }
+                      context.restore();
+                    }
+                  }
                   if (!reduce) {
                     for (const star of stars) {
                       star.x += star.drift;
                       if (star.x > width + 2) star.x = -2;
                     }
-                    frame = window.requestAnimationFrame(draw);
                   }
+                  if (!reduce || draggingRef.current || settlingRef.current) frame = window.requestAnimationFrame(draw);
                 };
+                const wake = () => {
+                  if (alive && frame === 0 && !document.hidden) frame = window.requestAnimationFrame(draw);
+                };
+                canvasWakeRef.current = wake;
                 draw(0);
                 return () => {
                   alive = false;
                   if (frame !== 0) window.cancelAnimationFrame(frame);
+                  if (canvasWakeRef.current === wake) canvasWakeRef.current = null;
                 };
               }, [open, hasPlace]);
               React.useEffect(() => () => {
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
                 dragRatioRef.current = null;
-                dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
+                settlingRef.current = null;
+                if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
               }, []);
               React.useEffect(() => {
                 const invalidateDragRect = () => { dragRectRef.current = null; };
@@ -2551,6 +2652,7 @@ window.__ModuleLoader__.load({
                 ? (effortLevelOf(previewChoice.name) || effortLevelOf(previewChoice.id))
                 : null;
               const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
+              liveHueRef.current = previewHue;
               React.useEffect(() => {
                 const root = document.documentElement;
                 root.style.setProperty('--dsh-beam-thinking-hue', previewHue);
@@ -2569,10 +2671,9 @@ window.__ModuleLoader__.load({
               const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
               const dragRatio = dragRatioRef.current;
               const dragPercent = dragRatio !== null ? dragRatio * 100 : null;
-              // While dragging, the thumb stays at its drag-start left%; a
-              // translate offset handles the rest of the movement (GPU-friendly,
-              // no layout pass per pointer event).
-              const thumbPercent = dragPercent !== null ? (dragBaseRatioRef.current ?? dragRatio) * 100 : fillWidth;
+              // The dragged thumb/fill are drawn on the track canvas; these DOM
+              // values only matter for the non-drag state and the final handoff.
+              const thumbPercent = dragPercent !== null ? dragPercent : fillWidth;
               const fillPercent = dragPercent !== null ? dragPercent : fillWidth;
               const fillAtMax = dragRatio !== null ? dragRatio >= 0.999 : shownIndex === choices.length - 1;
               const fillStyleWidth = fillAtMax
@@ -2639,23 +2740,6 @@ window.__ModuleLoader__.load({
                 if (rect.width <= 0) return 0;
                 return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
               };
-              const applyDragVisual = (ratio) => {
-                if (thumbRef.current) {
-                  const width = dragRectRef.current ? dragRectRef.current.width : 0;
-                  const base = dragBaseRatioRef.current;
-                  if (base !== null && width > 0) {
-                    thumbRef.current.style.left = (base * 100).toFixed(1) + '%';
-                    thumbRef.current.style.translate = ((ratio - base) * width).toFixed(2) + 'px 0px';
-                  } else {
-                    thumbRef.current.style.left = (ratio * 100).toFixed(1) + '%';
-                  }
-                }
-                if (fillRef.current) {
-                  fillRef.current.style.width = ratio >= 0.999
-                    ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
-                    : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + (ratio * 100).toFixed(1) + '% + 14px)';
-                }
-              };
               // Reflect the nearest level while the pointer is moving. These are
               // the same nodes React renders, updated in place so a fast drag
               // does not schedule a reconcile per pointer event.
@@ -2682,6 +2766,7 @@ window.__ModuleLoader__.load({
                 for (const [tickIndex, tick] of ticks.entries()) tick.toggleAttribute('data-active', tickIndex <= index);
                 const labels = panel.querySelectorAll('.dsh-beam-effort-panel-level');
                 for (const [labelIndex, label] of labels.entries()) label.toggleAttribute('data-active', labelIndex === index);
+                liveHueRef.current = nextHue;
                 panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
                 document.documentElement.style.setProperty('--dsh-beam-thinking-hue', nextHue);
                 const track = trackRef.current;
@@ -2712,28 +2797,29 @@ window.__ModuleLoader__.load({
                   try { track.setPointerCapture(event.pointerId); } catch (error) {}
                 }
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
+                settlingRef.current = null;
                 const rail = railRef.current || track;
                 dragRectRef.current = rail.getBoundingClientRect();
                 draggingRef.current = true;
                 setDragging(true);
                 setFailed(false);
                 const ratio = ratioForClientX(event.clientX);
-                dragBaseRatioRef.current = ratio;
                 dragRatioRef.current = ratio;
-                applyDragVisual(ratio);
                 const index = indexForRatio(ratio);
                 setDraft(index);
                 pending.current = index;
+                if (typeof canvasWakeRef.current === 'function') canvasWakeRef.current();
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
                 const ratio = ratioForClientX(event.clientX);
                 dragRatioRef.current = ratio;
-                applyDragVisual(ratio);
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
-                // No React re-render during the drag: write the thumb/fill styles
-                // synchronously and update readout nodes at level crossings.
+                // No React re-render during the drag: the Canvas loop reads
+                // dragRatioRef on the next frame, and the readout nodes update
+                // in place whenever the pointer crosses a level.
                 pending.current = index;
                 applyLiveChoice(index);
               };
@@ -2743,21 +2829,30 @@ window.__ModuleLoader__.load({
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.releasePointerCapture(event.pointerId); } catch (error) {}
                 }
-                // Bake the current visual position, then let React set the final
-                // level so the existing left transition still animates the snap.
                 const finishRatio = dragRatioRef.current;
-                if (thumbRef.current && finishRatio !== null) {
-                  thumbRef.current.style.left = (finishRatio * 100).toFixed(1) + '%';
-                  thumbRef.current.style.removeProperty('translate');
-                  void thumbRef.current.offsetWidth;
-                }
+                const targetIndex = pending.current !== null ? pending.current : shownIndex;
+                const targetRatio = choices.length <= 1 ? 0 : targetIndex / (choices.length - 1);
+                const reduceMotion = typeof window.matchMedia === 'function'
+                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 dragRatioRef.current = null;
-                dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
                 if (pending.current !== null) setDraft(pending.current);
-                setDragging(false);
                 flush();
+                if (!reduceMotion && finishRatio !== null && choices.length > 1) {
+                  const settle = { start: performance.now(), from: finishRatio, to: targetRatio, index: targetIndex };
+                  settlingRef.current = settle;
+                  if (settleTimerRef.current !== 0) window.clearTimeout(settleTimerRef.current);
+                  settleTimerRef.current = window.setTimeout(() => {
+                    settleTimerRef.current = 0;
+                    if (settlingRef.current !== settle) return;
+                    settlingRef.current = null;
+                    setDragging(false);
+                  }, 195);
+                } else {
+                  settlingRef.current = null;
+                  setDragging(false);
+                }
                 if (track) track.focus({ preventScroll: true });
               };
               const handleKeyDown = (event) => {
@@ -2788,8 +2883,9 @@ window.__ModuleLoader__.load({
                   setFailed(false);
                   draggingRef.current = false;
                   dragRatioRef.current = null;
-                  dragBaseRatioRef.current = null;
                   dragRectRef.current = null;
+                  settlingRef.current = null;
+                  if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
                   setDragging(false);
                   pending.current = null;
                   if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
