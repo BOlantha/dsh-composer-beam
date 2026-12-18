@@ -641,6 +641,7 @@ window.__ModuleLoader__.load({
       "  will-change: left;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
+      ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-fill { transition: none; }",
       ".dsh-beam-effort-panel-thumb-ripple {",
       "  position: absolute;",
       "  top: 50%;",
@@ -1890,6 +1891,7 @@ window.__ModuleLoader__.load({
               const [failed, setFailed] = React.useState(false);
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
+              const [dragRatio, setDragRatio] = React.useState(null);
               const draggingRef = React.useRef(false);
               const triggerRef = React.useRef(null);
               const panelRef = React.useRef(null);
@@ -2052,9 +2054,11 @@ window.__ModuleLoader__.load({
               const level = effortLevelOf(currentName) || effortLevelOf(activeChoice ? activeChoice.id : '');
               const hue = level ? EFFORT_HUES[level] : '#6ea8fe';
               const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
-              const fillStyleWidth = shownIndex === choices.length - 1
+              const thumbPercent = dragRatio !== null ? dragRatio * 100 : fillWidth;
+              const fillAtMax = dragRatio !== null ? dragRatio >= 0.999 : shownIndex === choices.length - 1;
+              const fillStyleWidth = fillAtMax
                 ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
-                : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + fillWidth.toFixed(1) + '% + 14px)';
+                : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + thumbPercent.toFixed(1) + '% + 14px)';
               const disabled = props.locked === true;
               const percentFor = (index) => choices.length <= 1 ? 0 : (index / (choices.length - 1)) * 100;
               const commit = (index) => {
@@ -2108,14 +2112,14 @@ window.__ModuleLoader__.load({
                   if (target !== null) commit(target);
                 }, 130);
               };
-              const indexForClientX = (clientX) => {
+              const ratioForClientX = (clientX) => {
                 const rail = railRef.current || trackRef.current;
-                if (!rail) return shownIndex;
+                if (!rail) return shownIndex / Math.max(1, choices.length - 1);
                 const rect = rail.getBoundingClientRect();
                 if (rect.width <= 0) return 0;
-                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-                return Math.round(ratio * (choices.length - 1));
+                return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
               };
+              const indexForRatio = (ratio) => Math.max(0, Math.min(choices.length - 1, Math.round(ratio * (choices.length - 1))));
               const handlePointerDown = (event) => {
                 if (disabled) return;
                 if (typeof event.button === 'number' && event.button !== 0) return;
@@ -2128,14 +2132,18 @@ window.__ModuleLoader__.load({
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 draggingRef.current = true;
                 setFailed(false);
-                const index = indexForClientX(event.clientX);
+                const ratio = ratioForClientX(event.clientX);
+                const index = indexForRatio(ratio);
+                setDragRatio(ratio);
                 setDraft(index);
                 pending.current = index;
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
-                const index = indexForClientX(event.clientX);
-                if (!dragging && index !== pending.current) setDragging(true);
+                if (!dragging) setDragging(true);
+                const ratio = ratioForClientX(event.clientX);
+                setDragRatio(ratio);
+                const index = indexForRatio(ratio);
                 if (pending.current === index) return;
                 setFailed(false);
                 setDraft(index);
@@ -2149,6 +2157,7 @@ window.__ModuleLoader__.load({
                 }
                 draggingRef.current = false;
                 setDragging(false);
+                setDragRatio(null);
                 flush();
                 if (track) track.focus({ preventScroll: true });
               };
@@ -2178,6 +2187,9 @@ window.__ModuleLoader__.load({
                   setOpen(false);
                   setDraft(null);
                   setFailed(false);
+                  draggingRef.current = false;
+                  setDragging(false);
+                  setDragRatio(null);
                   pending.current = null;
                   if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 } else {
@@ -2251,7 +2263,7 @@ window.__ModuleLoader__.load({
                         h('div', {
                           className: 'dsh-beam-effort-panel-thumb',
                           'aria-hidden': 'true',
-                          style: { left: fillWidth.toFixed(1) + '%' },
+                          style: { left: thumbPercent.toFixed(1) + '%' },
                         },
                           dragging ? null : h('span', { key: 'ripple-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-ripple', 'aria-hidden': 'true' }),
                           h('span', { key: 'core-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-core' },
