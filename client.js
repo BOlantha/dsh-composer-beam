@@ -82,10 +82,8 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
-      // Inward glow: the ring's own gradient, blurred and edge-masked so it is
-      // brightest at the border and dissolves before reaching the text. A
-      // rotating 4-lobe opacity wave makes the dark parts dimmer and the bright
-      // parts brighter along the moving gradient. There
+      // Inward glow: the ring's own gradient, blurred and masked so it is
+      // brightest at the border and dissolves before reaching the text. There
       // is one glow layer per ring, each with that ring's fixed spin duration,
       // so it stays phase-locked with its ring. State changes only cross-fade
       // opacity; they never touch animation-duration (which made the highlight
@@ -111,8 +109,8 @@ window.__ModuleLoader__.load({
       "  box-sizing: border-box;",
       "  border-radius: inherit;",
       "  padding: 0;",
-      "  -webkit-mask: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), rgba(0, 0, 0, 0.12) 0deg, #000 45deg, rgba(0, 0, 0, 0.12) 90deg, #000 135deg, rgba(0, 0, 0, 0.12) 180deg, #000 225deg, rgba(0, 0, 0, 0.12) 270deg, #000 315deg, rgba(0, 0, 0, 0.12) 360deg);",
-      "  mask: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), rgba(0, 0, 0, 0.12) 0deg, #000 45deg, rgba(0, 0, 0, 0.12) 90deg, #000 135deg, rgba(0, 0, 0, 0.12) 180deg, #000 225deg, rgba(0, 0, 0, 0.12) 270deg, #000 315deg, rgba(0, 0, 0, 0.12) 360deg);",
+      "  -webkit-mask: none;",
+      "  mask: none;",
       "  filter: blur(14px);",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow-idle::before {",
