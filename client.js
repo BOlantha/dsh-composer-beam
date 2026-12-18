@@ -2381,6 +2381,8 @@ window.__ModuleLoader__.load({
               const settleTimerRef = React.useRef(0);
               const canvasWakeRef = React.useRef(null);
               const liveHueRef = React.useRef('#6ea8fe');
+              const lastRawMoveAtRef = React.useRef(0);
+              const dragPointerIdRef = React.useRef(null);
               const triggerRef = React.useRef(null);
               const panelRef = React.useRef(null);
               const trackRef = React.useRef(null);
@@ -2408,12 +2410,33 @@ window.__ModuleLoader__.load({
                 // of a drag/settle. Reset that state no matter which path closed
                 // it so reopening never lands in a stuck is-dragging state.
                 draggingRef.current = false;
+                dragPointerIdRef.current = null;
+                lastRawMoveAtRef.current = 0;
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 settlingRef.current = null;
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
                 setDragging(false);
               }, [open]);
+              // pointermove is coalesced to the frame rate, so the rAF draw can
+              // consume a ratio that is already one frame old. pointerrawupdate
+              // feeds the SAME dragRatioRef with the mouse's raw samples, but
+              // never draws or updates DOM per event: the Canvas rAF still does
+              // all rendering once per frame. pointermove remains the fallback.
+              React.useEffect(() => {
+                if (typeof window === 'undefined' || !('onpointerrawupdate' in window)) return undefined;
+                const onRawPointer = (event) => {
+                  if (!draggingRef.current || dragRatioRef.current === null) return;
+                  if (dragPointerIdRef.current !== null && event.pointerId !== dragPointerIdRef.current) return;
+                  const rect = dragRectRef.current || (railRef.current ? railRef.current.getBoundingClientRect() : null);
+                  if (!rect || rect.width <= 0) return;
+                  dragRectRef.current = rect;
+                  dragRatioRef.current = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+                  lastRawMoveAtRef.current = performance.now();
+                };
+                window.addEventListener('pointerrawupdate', onRawPointer, { passive: true });
+                return () => window.removeEventListener('pointerrawupdate', onRawPointer);
+              }, []);
               React.useEffect(() => {
                 if (!failed) return undefined;
                 const id = window.setTimeout(() => setFailed(false), 3200);
@@ -2832,6 +2855,8 @@ window.__ModuleLoader__.load({
                 const rail = railRef.current || track;
                 dragRectRef.current = rail.getBoundingClientRect();
                 draggingRef.current = true;
+                dragPointerIdRef.current = typeof event.pointerId === 'number' ? event.pointerId : null;
+                lastRawMoveAtRef.current = 0;
                 setDragging(true);
                 setFailed(false);
                 const ratio = ratioForClientX(event.clientX);
@@ -2843,8 +2868,9 @@ window.__ModuleLoader__.load({
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
-                const ratio = ratioForClientX(event.clientX);
-                dragRatioRef.current = ratio;
+                const rawFresh = performance.now() - lastRawMoveAtRef.current < 60;
+                const ratio = rawFresh && dragRatioRef.current !== null ? dragRatioRef.current : ratioForClientX(event.clientX);
+                if (!rawFresh) dragRatioRef.current = ratio;
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
                 // No React re-render during the drag: the Canvas loop reads
@@ -2867,6 +2893,8 @@ window.__ModuleLoader__.load({
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
+                dragPointerIdRef.current = null;
+                lastRawMoveAtRef.current = 0;
                 if (pending.current !== null) setDraft(pending.current);
                 flush();
                 if (!reduceMotion && finishRatio !== null && choices.length > 1) {
