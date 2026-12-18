@@ -9,6 +9,8 @@ export const Config = z.object({
   busyColor: z.string().default('').volatile(),
   /** Draw the soft inward glow that follows the border beam. */
   glow: z.boolean().default(true).volatile(),
+  /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
+  colorMode: z.string().default('custom').volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */

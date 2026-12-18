@@ -396,6 +396,32 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-switch[aria-checked=\"true\"]::after { transform: translateX(16px); }",
       ".dsh-beam-settings-switch:disabled { opacity: 0.45; cursor: default; }",
+      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-copy,",
+      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-controls { opacity: 0.45; }",
+      ".dsh-beam-settings-segment {",
+      "  display: inline-flex;",
+      "  padding: 2px;",
+      "  gap: 2px;",
+      "  border-radius: 10px;",
+      "  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.06));",
+      "}",
+      ".dsh-beam-settings-segment-button {",
+      "  height: 28px;",
+      "  padding: 0 12px;",
+      "  border: 0;",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  cursor: pointer;",
+      "}",
+      ".dsh-beam-settings-segment-button.is-active {",
+      "  background: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  color: #fff;",
+      "}",
+      ".dsh-beam-settings-segment-button:disabled { opacity: 0.45; cursor: default; }",
       ".dsh-beam-settings-error,",
       ".dsh-beam-settings-muted {",
       "  margin: 0;",
@@ -1102,6 +1128,22 @@ window.__ModuleLoader__.load({
     })();
     const COLOR_STYLE_ATTR = 'data-dsh-composer-beam-colors';
     const SETTINGS_NS = 'dsh-composer-beam';
+    // Optimistic colorMode: the settings page flips the CSS and its own
+    // segmented control immediately on click; the persisted snapshot catches
+    // up asynchronously. Cleared once the stored value matches, or on failure.
+    let pendingColorMode = null;
+    const colorModeListeners = new Set();
+    function readColorMode(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === pendingColorMode) {
+        pendingColorMode = null;
+      }
+      if (pendingColorMode !== null) return pendingColorMode;
+      return snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === 'thinking' ? 'thinking' : 'custom';
+    }
+    function setPendingColorMode(mode) {
+      pendingColorMode = mode;
+      for (const listener of colorModeListeners) listener();
+    }
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
@@ -1137,6 +1179,9 @@ window.__ModuleLoader__.load({
         effortBudgetMax: '32k ~ 64k Tokens',
         effortBudgetAuto: '自适应 Tokens',
         glowLabel: '光晕',
+        colorModeLabel: '边框配色',
+        colorModeThinking: '与思考颜色一样',
+        colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
         placeholder: '默认',
@@ -1181,6 +1226,9 @@ window.__ModuleLoader__.load({
         effortBudgetMax: '32k ~ 64k Tokens',
         effortBudgetAuto: 'Auto Tokens',
         glowLabel: 'Glow',
+        colorModeLabel: 'Border colors',
+        colorModeThinking: 'Match thinking color',
+        colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
         placeholder: 'Default',
@@ -1280,9 +1328,28 @@ window.__ModuleLoader__.load({
       const idle = parseColorList(value && value.idleColor);
       const busy = parseColorList(value && value.busyColor);
       const glow = !(value && value.glow === false);
-      if (idle.length === 0 && busy.length === 0 && glow) return '';
+      const thinking = !!(value && value.colorMode === 'thinking');
+      if (idle.length === 0 && busy.length === 0 && glow && !thinking) return '';
       const parts = [];
-      if (idle.length > 0 || busy.length > 0) {
+      if (thinking) {
+        // Follow the reasoning-effort hue published on <html> by EffortPanel.
+        // The fallback is the slider's own default blue for models without
+        // reasoning levels.
+        const hue = 'var(--dsh-beam-thinking-hue, #6ea8fe)';
+        const busyStops = [
+          hue + ' 0deg',
+          'color-mix(in srgb, ' + hue + ' 80%, #fff) 55deg',
+          'color-mix(in srgb, ' + hue + ' 62%, transparent) 115deg',
+          'color-mix(in srgb, ' + hue + ' 46%, transparent) 175deg',
+          'color-mix(in srgb, ' + hue + ' 36%, transparent) 235deg',
+          'color-mix(in srgb, ' + hue + ' 62%, transparent) 300deg',
+          hue + ' 360deg',
+        ].join(', ');
+        parts.push('[data-composer-card] [data-dsh-composer-beam] { '
+          + '--dsh-beam-cool-a: ' + hue + '; '
+          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
+          + '--dsh-beam-busy-stops: ' + busyStops + '; }');
+      } else if (idle.length > 0 || busy.length > 0) {
         const declarations = [];
         if (idle.length === 1) {
           // A single idle colour keeps the two-tone ring it has always produced.
@@ -1673,11 +1740,16 @@ window.__ModuleLoader__.load({
             document.head.appendChild(style);
             const applyColors = () => {
               const snapshot = form.getSnapshot();
-              style.textContent = snapshot.status === 'ready' ? beamColorCss(snapshot.value) : '';
+              if (snapshot.status !== 'ready') { style.textContent = ''; return; }
+              const effective = Object.assign({}, snapshot.value, {
+                colorMode: readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom',
+              });
+              style.textContent = beamColorCss(effective);
             };
             const unsubscribe = form.subscribe(applyColors);
+            colorModeListeners.add(applyColors);
             applyColors();
-            return () => { unsubscribe(); style.remove(); };
+            return () => { unsubscribe(); colorModeListeners.delete(applyColors); style.remove(); };
           }, 'dsh-composer-beam: color config');
 
           function SettingsSection(props) {
@@ -1826,6 +1898,38 @@ window.__ModuleLoader__.load({
                   .catch(() => setFailure(tr('saveFailed')));
               } catch (error) { setFailure(tr('saveFailed')); }
             };
+            // 'custom' uses the two colour rows; 'thinking' follows the
+            // reasoning effort hue and disables those rows.
+            const colorMode = readColorMode(snapshot);
+            const customMode = colorMode === 'custom';
+            // Re-render when the optimistic mode is set elsewhere (the CSS
+            // style element and this component share the same pending state).
+            const [, bumpColorMode] = React.useState(0);
+            React.useEffect(() => {
+              const listener = () => bumpColorMode(n => n + 1);
+              colorModeListeners.add(listener);
+              return () => { colorModeListeners.delete(listener); };
+            }, []);
+            const setColorMode = (next) => {
+              setFailure('');
+              const mode = next === 'thinking' ? 'thinking' : 'custom';
+              setPendingColorMode(mode);
+              try {
+                const result = form.set('colorMode', mode);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) {
+                    if (pendingColorMode === mode) setPendingColorMode(null);
+                    setFailure(tr('saveFailed'));
+                  }
+                }).catch(() => {
+                  if (pendingColorMode === mode) setPendingColorMode(null);
+                  setFailure(tr('saveFailed'));
+                });
+              } catch (error) {
+                if (pendingColorMode === mode) setPendingColorMode(null);
+                setFailure(tr('saveFailed'));
+              }
+            };
 
             const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
@@ -1841,7 +1945,9 @@ window.__ModuleLoader__.load({
             );
 
             // Colour swatches, then the add button, then the hex field and reset.
-            const renderRow = ({ field, labelKey, text, current, fallback }) => h('div', { className: 'dsh-beam-settings-row', key: field },
+            const renderRow = ({ field, labelKey, text, current, fallback, rowDisabled }) => h('div', {
+              className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: field,
+            },
               h('div', { className: 'dsh-beam-settings-copy' },
                 h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-' + field }, tr(labelKey)),
               ),
@@ -1854,13 +1960,13 @@ window.__ModuleLoader__.load({
                     h('input', {
                       type: 'color', className: 'dsh-beam-settings-swatch',
                       value: color,
-                      disabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
+                      disabled: disabled || rowDisabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
                       onChange: event => pickColor(field, index, event.target.value),
                     }),
                     // One colour is the floor; extra slots can be removed.
                     current.length > 1 ? h('button', {
                       type: 'button', className: 'dsh-beam-settings-remove',
-                      disabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
+                      disabled: disabled || rowDisabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
                       onClick: () => removeColor(field, index),
                     }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
                       h('path', { d: 'M4 7h16' }),
@@ -1872,14 +1978,14 @@ window.__ModuleLoader__.load({
                   )),
                   current.length < MAX_COLORS ? h('button', {
                     type: 'button', className: 'dsh-beam-settings-add',
-                    disabled, title: tr('addColor'), 'aria-label': tr('addColor'),
+                    disabled: disabled || rowDisabled, title: tr('addColor'), 'aria-label': tr('addColor'),
                     onClick: () => addColor(field),
                   }, '+') : null,
                 ),
                 h('input', {
                   id: 'dsh-beam-settings-' + field, type: 'text', className: 'dsh-beam-settings-hex',
                   value: text, placeholder: current.length > 0 ? joinColorList(current) : fallback,
-                  disabled, spellCheck: false, autoComplete: 'off',
+                  disabled: disabled || rowDisabled, spellCheck: false, autoComplete: 'off',
                   onChange: event => { setFailure(''); setDraft(field, event.target.value); },
                   onBlur: () => commitText(field, text, joinColorList(current)),
                   onKeyDown: event => {
@@ -1894,7 +2000,7 @@ window.__ModuleLoader__.load({
                 }),
                 h('button', {
                   type: 'button', className: 'dsh-beam-settings-reset',
-                  disabled: disabled || current.length === 0, onClick: () => resetColor(field),
+                  disabled: disabled || rowDisabled || current.length === 0, onClick: () => resetColor(field),
                 }, tr('reset')),
               ),
             );
@@ -1907,8 +2013,31 @@ window.__ModuleLoader__.load({
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
-                renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6' }),
-                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff' }),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('colorModeLabel') },
+                      h('button', {
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (colorMode === 'thinking' ? ' is-active' : ''),
+                        'aria-checked': colorMode === 'thinking' ? 'true' : 'false',
+                        disabled,
+                        onClick: () => setColorMode('thinking'),
+                      }, tr('colorModeThinking')),
+                      h('button', {
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (customMode ? ' is-active' : ''),
+                        'aria-checked': customMode ? 'true' : 'false',
+                        disabled,
+                        onClick: () => setColorMode('custom'),
+                      }, tr('colorModeCustom')),
+                    ),
+                  ),
+                ),
+                renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: !customMode }),
+                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: !customMode }),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow' }, tr('glowLabel')),
@@ -2171,6 +2300,22 @@ window.__ModuleLoader__.load({
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
               }, []);
+              // Publish the current reasoning effort hue so the composer beam can
+              // follow it when colorMode is 'thinking'. The fallback is the
+              // slider's own default blue for models without a reasoning level.
+              const previewIndex = draft !== null && draft >= 0 && data && draft < data.choices.length
+                ? draft
+                : (data ? data.activeIndex : 0);
+              const previewChoice = data ? (data.choices[previewIndex] || data.choices[data.activeIndex]) : null;
+              const previewLevel = previewChoice
+                ? (effortLevelOf(previewChoice.name) || effortLevelOf(previewChoice.id))
+                : null;
+              const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
+              React.useEffect(() => {
+                const root = document.documentElement;
+                root.style.setProperty('--dsh-beam-thinking-hue', previewHue);
+                return () => { root.style.removeProperty('--dsh-beam-thinking-hue'); };
+              }, [previewHue]);
               if (!data || props.available === false) return null;
               const choices = data.choices;
               const shownIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
@@ -2180,8 +2325,7 @@ window.__ModuleLoader__.load({
               const infoKey = effortInfoKey(activeChoice);
               const currentBudget = infoKey && EFFORT_INFO_KEYS[infoKey] ? tr(EFFORT_INFO_KEYS[infoKey].budget) : '';
               const barsLit = choices.length <= 1 ? 0 : Math.round((shownIndex / (choices.length - 1)) * 4);
-              const level = effortLevelOf(currentName) || effortLevelOf(activeChoice ? activeChoice.id : '');
-              const hue = level ? EFFORT_HUES[level] : '#6ea8fe';
+              const hue = previewHue;
               const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
               const thumbPercent = dragRatio !== null ? dragRatio * 100 : fillWidth;
               const fillAtMax = dragRatio !== null ? dragRatio >= 0.999 : shownIndex === choices.length - 1;
