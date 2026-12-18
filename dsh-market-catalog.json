@@ -2,7 +2,7 @@
   "name": "dsh-composer-beam-catalog",
   "url": "https://github.com/BOlantha/dsh-composer-beam",
   "source": "https://github.com/BOlantha/dsh-composer-beam",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "count": 1,
   "categories": {
     "ui": {
@@ -18,13 +18,13 @@
       "page": "https://github.com/BOlantha/dsh-composer-beam",
       "category": "ui",
       "description": {
-        "en": "Adds a soft flowing border-beam highlight around the DSH message composer: a calm blue ring at idle, a blue sweep-in at startup, and a gentle blue-to-violet sweep with a matching glow while the model is thinking, streaming, or calling tools; colors the reasoning-effort chip with a left-to-right shimmer and shows small brand logos before model names. A settings page lets you customize the idle and busy border colors, keeping the default look when left empty. Pure decoration; no tools, network, or telemetry.",
-        "zh": "给 DSH 消息输入框加一圈柔和流光：空闲为蓝色渐变，启动时从右下角扫入；模型思考、输出或调用工具时扫入柔和的蓝紫渐变并带同色系光晕，结束后反向收回；推理等级显示为带流光的分档彩色小标签，输入框模型选择器在模型名前显示小品牌图标；设置页可自定义空闲与忙碌边框颜色，留空保持默认外观。纯装饰，不注册工具、不联网、不上传数据。"
+        "en": "Adds a soft flowing border-beam highlight around the DSH message composer: a calm blue ring at idle, a blue sweep-in at startup, and a gentle blue-to-violet sweep with a matching glow while the model is thinking, streaming, or calling tools; colors the reasoning-effort chip with a left-to-right shimmer and shows small brand logos before model names. A settings page lets you customize one to seven idle border colors and one to seven busy border colors (comma-separated HEX), keeping the default look when empty. Pure decoration; no tools, network, or telemetry.",
+        "zh": "给 DSH 消息输入框加一圈柔和流光：空闲为蓝色渐变，启动时从右下角扫入；模型思考、输出或调用工具时扫入柔和的蓝紫渐变并带同色系光晕，结束后反向收回；推理等级显示为带流光的分档彩色小标签，输入框模型选择器在模型名前显示小品牌图标；设置页可自定义空闲与忙碌边框各 1–7 个颜色（逗号分隔 HEX），留空保持默认外观。纯装饰，不注册工具、不联网、不上传数据。"
       },
       "npm": null,
-      "version": "1.3.0",
-      "install": "dsh plugin --profile web add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.0/dsh-composer-beam-1.3.0.tgz",
-      "tarball": "https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.0/dsh-composer-beam-1.3.0.tgz",
+      "version": "1.3.1",
+      "install": "dsh plugin --profile web add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.1/dsh-composer-beam-1.3.1.tgz",
+      "tarball": "https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.1/dsh-composer-beam-1.3.1.tgz",
       "added": "2026-12-16"
     }
   ]

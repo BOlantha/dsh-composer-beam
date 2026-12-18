@@ -21,8 +21,9 @@
 
 - 在 **设置 → 输入框流光描边** 里可以自定义“空闲边框颜色”和“忙碌边框颜色”，页面提供空闲与忙碌两个实时预览。
 - 留空时保持默认外观：空闲跟随宿主主题的蓝色，忙碌使用原来的蓝紫渐变。
-- 可以用系统取色器或直接输入 `#RRGGBB`；修改立即生效并写入当前配置档，“恢复默认”会清除该项覆盖。
-- 自定义忙碌颜色时，会围绕这个颜色派生同节奏的多色渐变与光晕，保持原本的流动感。
+- 空闲和忙碌各支持 **1–7 个颜色**：设置页点 `+` 追加色块，悬停色块右上角可以删除（至少保留 1 个）；也可以用逗号分隔的 `#RRGGBB` 直接输入多个颜色。
+- 修改立即生效并写入当前配置档，“恢复默认”会清除该项覆盖。
+- 自定义颜色只使用你选的颜色：单色忙碌边框为整圈同色，多色时均分整圈，光晕颜色也会跟随；默认的蓝紫外观在留空时保持不变。
 ## 推理等级
 
 - 模型选择器的推理等级不再是单调的灰色文字：不同档位各有颜色（Off 灰、Low 绿、Medium 蓝、High 紫、XHigh 橙、Max 红），并带一个小圆点（静态、不再呼吸）；文字上叠加一条窄光带，黑色遮罩在 44%–56% 之间完全不透明、两侧渐隐到 38% 与 62%，高光层使用纯亮色；遮罩尺寸为 300%，亮带在循环首尾都完全移出文字之外（左端从文字左缘滑入、右端从右缘滑出），全程匀速无回跳（3.2 秒一轮）；触发器、菜单当前值和选项行统一使用同一套配色；系统开启“减弱动态效果”时不显示光带、只保留静态配色。
@@ -45,7 +46,7 @@
 
 ## 安装
 
-- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.0/dsh-composer-beam-1.3.0.tgz`
+- 从 GitHub Release（推荐，免构建）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.3.1/dsh-composer-beam-1.3.1.tgz`
 - 从 GitHub 仓库直接安装：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：在 DSH 配置档（Plugins → Add plugin）中把该包目录作为 bundle 安装，或把路径传给 `plugin_manager` 的 `install_bundle`。
-- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.3.0.tgz`。
+- 从打包压缩包：同样方式安装 `dsh-composer-beam-1.3.1.tgz`。
