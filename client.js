@@ -24,6 +24,8 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "  --dsh-composer-beam-glow-strength: 0.3;",
       "  --dsh-composer-beam-glow-opacity: var(--dsh-composer-beam-glow-strength);",
+      "  --dsh-composer-beam-glow-fade: 24px;",
+      "  --dsh-composer-beam-glow-fade-x: 16px;",
       "  --dsh-composer-beam-fade: 700ms;",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
       "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
@@ -90,34 +92,38 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-glow {",
       "  opacity: 0;",
       "  overflow: hidden;",
+      "  -webkit-mask-image:",
+      "    linear-gradient(to right, rgba(0, 0, 0, 0.65) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
+      "    linear-gradient(to left, rgba(0, 0, 0, 0.65) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
+      "    linear-gradient(to bottom, #000 0, transparent var(--dsh-composer-beam-glow-fade)),",
+      "    linear-gradient(to top, #000 0, transparent var(--dsh-composer-beam-glow-fade));",
+      "  mask-image:",
+      "    linear-gradient(to right, rgba(0, 0, 0, 0.65) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
+      "    linear-gradient(to left, rgba(0, 0, 0, 0.65) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
+      "    linear-gradient(to bottom, #000 0, transparent var(--dsh-composer-beam-glow-fade)),",
+      "    linear-gradient(to top, #000 0, transparent var(--dsh-composer-beam-glow-fade));",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-glow > .dsh-beam-glow-core {",
-      "  position: absolute;",
-      "  inset: 0;",
-      "  border-radius: inherit;",
-      "  pointer-events: none;",
-      "  filter: blur(14px);",
-      "}",
-      "[data-dsh-composer-beam] > .dsh-beam-glow > .dsh-beam-glow-core::before {",
+      "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
       "  content: \"\";",
       "  position: absolute;",
-      "  inset: 0;",
+      "  inset: -24px;",
       "  box-sizing: border-box;",
       "  border-radius: inherit;",
-      "  padding: 1.5px;",
-      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
-      "  -webkit-mask-composite: xor;",
-      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
-      "  mask-composite: exclude;",
-      "  animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;",
+      "  padding: 0;",
+      "  -webkit-mask: none;",
+      "  mask: none;",
+      "  filter: blur(14px);",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-glow-idle > .dsh-beam-glow-core::before {",
+      "[data-dsh-composer-beam] > .dsh-beam-glow-idle::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-glow-busy > .dsh-beam-glow-core::before {",
+      "[data-dsh-composer-beam] > .dsh-beam-glow-busy::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
+      // Focus must not change --dsh-composer-beam-duration: a running animation
+      // recomputes its progress against the new duration, so the ring visibly
+      // jumps to a different angle every time the composer gains or loses focus.
       "[data-composer-card]:focus-within [data-dsh-composer-beam] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
@@ -149,7 +155,7 @@ window.__ModuleLoader__.load({
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
-      "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] .dsh-beam-glow-core::before { animation: none; }",
+      "  [data-dsh-composer-beam] > span::before { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
       "}",
       ".dsh-beam-settings {",
@@ -1478,12 +1484,6 @@ window.__ModuleLoader__.load({
         const glowBusy = document.createElement('span');
         glowBusy.className = 'dsh-beam-glow dsh-beam-glow-busy';
         glowBusy.setAttribute('aria-hidden', 'true');
-        for (const glow of [glowIdle, glowBusy]) {
-          const core = document.createElement('span');
-          core.className = 'dsh-beam-glow-core';
-          core.setAttribute('aria-hidden', 'true');
-          glow.appendChild(core);
-        }
         beam.appendChild(glowIdle);
         beam.appendChild(glowBusy);
         beam.appendChild(cool);
@@ -1992,12 +1992,8 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
                 h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
                 h('div', { 'data-dsh-composer-beam': '', 'data-state': state, 'aria-hidden': 'true', style },
-                  h('span', { className: 'dsh-beam-glow dsh-beam-glow-idle', 'aria-hidden': 'true' },
-                    h('span', { className: 'dsh-beam-glow-core', 'aria-hidden': 'true' }),
-                  ),
-                  h('span', { className: 'dsh-beam-glow dsh-beam-glow-busy', 'aria-hidden': 'true' },
-                    h('span', { className: 'dsh-beam-glow-core', 'aria-hidden': 'true' }),
-                  ),
+                  h('span', { className: 'dsh-beam-glow dsh-beam-glow-idle', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-glow dsh-beam-glow-busy', 'aria-hidden': 'true' }),
                   h('span', { className: 'dsh-beam-cool', 'aria-hidden': 'true' }),
                   h('span', { className: 'dsh-beam-rgb', 'aria-hidden': 'true' }),
                 ),
