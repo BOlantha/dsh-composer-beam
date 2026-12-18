@@ -2640,6 +2640,51 @@ window.__ModuleLoader__.load({
                     : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + (ratio * 100).toFixed(1) + '% + 14px)';
                 }
               };
+              // Reflect the nearest level while the pointer is moving. These are
+              // the same nodes React renders, updated in place so a fast drag
+              // does not schedule a reconcile per pointer event.
+              const applyLiveChoice = (index) => {
+                const panel = panelRef.current;
+                const choice = choices[index];
+                if (!panel || !choice) return;
+                const nextHue = EFFORT_HUES[effortLevelOf(choice.name) || effortLevelOf(choice.id)] || '#6ea8fe';
+                const nameEl = panel.querySelector('.dsh-beam-effort-panel-value');
+                if (nameEl) nameEl.textContent = choice.name;
+                const descEl = panel.querySelector('.dsh-beam-effort-telemetry-desc');
+                if (descEl) descEl.textContent = choiceDescription(choice, tr);
+                const budgetEl = panel.querySelector('.dsh-beam-effort-panel-budget');
+                if (budgetEl) {
+                  const key = effortInfoKey(choice);
+                  const nextBudget = key && EFFORT_INFO_KEYS[key] ? tr(EFFORT_INFO_KEYS[key].budget) : '';
+                  budgetEl.textContent = nextBudget;
+                  budgetEl.hidden = nextBudget === '';
+                }
+                const lit = choices.length <= 1 ? 0 : Math.round((index / (choices.length - 1)) * 4);
+                const bars = panel.querySelectorAll('.dsh-beam-effort-depth > i');
+                for (const [slot, bar] of bars.entries()) bar.toggleAttribute('data-on', slot < lit);
+                const ticks = panel.querySelectorAll('.dsh-beam-effort-panel-tick');
+                for (const [tickIndex, tick] of ticks.entries()) tick.toggleAttribute('data-active', tickIndex <= index);
+                const labels = panel.querySelectorAll('.dsh-beam-effort-panel-level');
+                for (const [labelIndex, label] of labels.entries()) label.toggleAttribute('data-active', labelIndex === index);
+                panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
+                document.documentElement.style.setProperty('--dsh-beam-thinking-hue', nextHue);
+                const track = trackRef.current;
+                if (track) {
+                  track.setAttribute('aria-valuenow', String(index));
+                  track.setAttribute('aria-valuetext', choice.name);
+                }
+                const trigger = triggerRef.current;
+                if (trigger) {
+                  trigger.style.setProperty('--dsh-beam-effort-hue', nextHue);
+                  const label = tr('effortLabel') + ': ' + choice.name;
+                  trigger.setAttribute('aria-label', label);
+                  trigger.setAttribute('title', label);
+                  const triggerValue = trigger.querySelector('.dsh-beam-effort-trigger-value');
+                  if (triggerValue) triggerValue.textContent = choice.name;
+                  const triggerText = trigger.querySelector('.dsh-beam-effort-trigger-text');
+                  if (triggerText) triggerText.setAttribute('data-dsh-effort-text', tr('effortShort') + ' ' + choice.name);
+                }
+              };
               const scheduleDragVisual = () => {
                 if (dragFrameRef.current !== 0) return;
                 dragFrameRef.current = window.requestAnimationFrame(() => {
@@ -2678,10 +2723,10 @@ window.__ModuleLoader__.load({
                 scheduleDragVisual();
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
-                // No React state during the drag: the rAF visual update keeps
-                // the thumb and fill under the pointer. The label/budget and
-                // selected value update once on release.
+                // No React re-render during the drag: the rAF updates the thumb
+                // and fill; the readout nodes update in place at level crossings.
                 pending.current = index;
+                applyLiveChoice(index);
               };
               const handlePointerUp = (event) => {
                 if (!draggingRef.current) return;
