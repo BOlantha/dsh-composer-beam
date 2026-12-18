@@ -697,7 +697,7 @@ window.__ModuleLoader__.load({
       "  pointer-events: none;",
       "  transform: translate(-50%, -50%);",
       "  transition: left 190ms cubic-bezier(0.34, 1.56, 0.64, 1);",
-      "  will-change: left;",
+      "  will-change: translate;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-fill { transition: none; }",
@@ -2372,6 +2372,7 @@ window.__ModuleLoader__.load({
               const [dragging, setDragging] = React.useState(false);
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
+              const dragBaseRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
               const fillRef = React.useRef(null);
               const thumbRef = React.useRef(null);
@@ -2527,6 +2528,7 @@ window.__ModuleLoader__.load({
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
                 dragRatioRef.current = null;
+                dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
               }, []);
               React.useEffect(() => {
@@ -2566,11 +2568,16 @@ window.__ModuleLoader__.load({
               const hue = previewHue;
               const fillWidth = choices.length <= 1 ? 0 : (shownIndex / (choices.length - 1)) * 100;
               const dragRatio = dragRatioRef.current;
-              const thumbPercent = dragRatio !== null ? dragRatio * 100 : fillWidth;
+              const dragPercent = dragRatio !== null ? dragRatio * 100 : null;
+              // While dragging, the thumb stays at its drag-start left%; a
+              // translate offset handles the rest of the movement (GPU-friendly,
+              // no layout pass per pointer event).
+              const thumbPercent = dragPercent !== null ? (dragBaseRatioRef.current ?? dragRatio) * 100 : fillWidth;
+              const fillPercent = dragPercent !== null ? dragPercent : fillWidth;
               const fillAtMax = dragRatio !== null ? dragRatio >= 0.999 : shownIndex === choices.length - 1;
               const fillStyleWidth = fillAtMax
                 ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
-                : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + thumbPercent.toFixed(1) + '% + 14px)';
+                : 'calc(var(--dsh-beam-effort-inset, 15px) + ' + fillPercent.toFixed(1) + '% + 14px)';
               const disabled = props.locked === true;
               const percentFor = (index) => choices.length <= 1 ? 0 : (index / (choices.length - 1)) * 100;
               const commit = (index) => {
@@ -2633,7 +2640,16 @@ window.__ModuleLoader__.load({
                 return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
               };
               const applyDragVisual = (ratio) => {
-                if (thumbRef.current) thumbRef.current.style.left = (ratio * 100).toFixed(1) + '%';
+                if (thumbRef.current) {
+                  const width = dragRectRef.current ? dragRectRef.current.width : 0;
+                  const base = dragBaseRatioRef.current;
+                  if (base !== null && width > 0) {
+                    thumbRef.current.style.left = (base * 100).toFixed(1) + '%';
+                    thumbRef.current.style.translate = ((ratio - base) * width).toFixed(2) + 'px 0px';
+                  } else {
+                    thumbRef.current.style.left = (ratio * 100).toFixed(1) + '%';
+                  }
+                }
                 if (fillRef.current) {
                   fillRef.current.style.width = ratio >= 0.999
                     ? 'calc(100% + var(--dsh-beam-effort-inset, 15px) + var(--dsh-beam-effort-inset, 15px))'
@@ -2702,6 +2718,7 @@ window.__ModuleLoader__.load({
                 setDragging(true);
                 setFailed(false);
                 const ratio = ratioForClientX(event.clientX);
+                dragBaseRatioRef.current = ratio;
                 dragRatioRef.current = ratio;
                 applyDragVisual(ratio);
                 const index = indexForRatio(ratio);
@@ -2726,7 +2743,16 @@ window.__ModuleLoader__.load({
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.releasePointerCapture(event.pointerId); } catch (error) {}
                 }
+                // Bake the current visual position, then let React set the final
+                // level so the existing left transition still animates the snap.
+                const finishRatio = dragRatioRef.current;
+                if (thumbRef.current && finishRatio !== null) {
+                  thumbRef.current.style.left = (finishRatio * 100).toFixed(1) + '%';
+                  thumbRef.current.style.removeProperty('translate');
+                  void thumbRef.current.offsetWidth;
+                }
                 dragRatioRef.current = null;
+                dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
                 if (pending.current !== null) setDraft(pending.current);
@@ -2762,6 +2788,7 @@ window.__ModuleLoader__.load({
                   setFailed(false);
                   draggingRef.current = false;
                   dragRatioRef.current = null;
+                  dragBaseRatioRef.current = null;
                   dragRectRef.current = null;
                   setDragging(false);
                   pending.current = null;
