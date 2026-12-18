@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Composer border beam",
-    "description": "Wake up the DSH composer with a living border: calm blue at idle, a blue-violet sweep while the model is working, and a matching glow. It also adds a Claude-style reasoning-effort panel with a starfield rail and springy drag, colored effort labels, model brand marks, amber glow for pending approvals/questions, a clickable activity pill, a frosted-glass composer, and tunable glow geometry. Settings let you choose 1–7 idle/busy colors, follow reasoning hues, and adjust side and top/bottom glow size and length. Pure Web UI decoration: no tools, network requests, or telemetry."
+    "description": "Wake up the DSH composer with a living border: calm blue at idle, a blue-violet sweep while the model is working, and a matching glow. It also adds a smooth, responsive, Claude-style reasoning-effort panel with a Canvas-drawn starfield rail, live drag readouts and a springy release, colored effort labels, model brand marks, amber glow for pending approvals/questions, a clickable activity pill, a frosted-glass composer, and tunable glow geometry. Settings let you choose 1–7 idle/busy colors, follow reasoning hues, and adjust side and top/bottom glow size and length. Pure Web UI decoration: no tools, network requests, or telemetry."
   }
 }
