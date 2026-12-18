@@ -917,7 +917,7 @@ window.__ModuleLoader__.load({
       "  mask-composite: exclude;",
       "  opacity: 0.72;",
       "  transition: opacity 160ms ease;",
-      "  animation: dsh-beam-queue-sweep 5s linear infinite;",
+      "  animation: dsh-beam-queue-sweep 5s linear infinite alternate;",
       "}",
       "@keyframes dsh-beam-queue-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }",
       "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
