@@ -862,7 +862,6 @@ window.__ModuleLoader__.load({
           const origin = originAngleOf(g);
           const fromP = fromDeg / 360;
           const toP = toDeg / 360;
-          const reverse = toP < fromP;
           let t0 = -1;
           const tick = (ts) => {
             if (token !== reverseToken) { sweepRaf = 0; return; }
@@ -873,7 +872,7 @@ window.__ModuleLoader__.load({
             if (p >= 1) delta = 360;
             else if (p <= 0) delta = 0;
             else {
-              const s = reverse ? c / 2 + p * total : c / 2 + p * total;
+              const s = c / 2 + p * total;
               delta = angleOf(pointAt(s, g.w, g.h, g.r)) - origin;
               delta = (delta % 360 + 360) % 360;
             }
