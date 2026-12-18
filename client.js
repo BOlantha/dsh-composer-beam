@@ -24,7 +24,7 @@ window.__ModuleLoader__.load({
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "  --dsh-composer-beam-glow-strength: 0.3;",
       "  --dsh-composer-beam-glow-opacity: var(--dsh-composer-beam-glow-strength);",
-      "  --dsh-composer-beam-glow-fade: 24px;",
+      "  --dsh-composer-beam-glow-fade: 22px;",
       "  --dsh-composer-beam-glow-fade-x: 14px;",
       "  --dsh-composer-beam-fade: 700ms;",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
