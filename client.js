@@ -2648,8 +2648,9 @@ window.__ModuleLoader__.load({
                 scheduleDragVisual();
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
-                setFailed(false);
-                setDraft(index);
+                // No React state during the drag: the rAF visual update keeps
+                // the thumb and fill under the pointer. The label/budget and
+                // selected value update once on release.
                 pending.current = index;
               };
               const handlePointerUp = (event) => {
@@ -2662,6 +2663,7 @@ window.__ModuleLoader__.load({
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
+                if (pending.current !== null) setDraft(pending.current);
                 setDragging(false);
                 flush();
                 if (track) track.focus({ preventScroll: true });
