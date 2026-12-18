@@ -695,9 +695,9 @@ window.__ModuleLoader__.load({
       "  align-items: center;",
       "  justify-content: center;",
       "  pointer-events: none;",
-      "  transform: translate(-50%, -50%);",
+      "  transform: translate(-50%, -50%) translateZ(0);",
       "  transition: left 190ms cubic-bezier(0.34, 1.56, 0.64, 1);",
-      "  will-change: translate;",
+      "  will-change: transform, translate;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb { transition: none; }",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-fill { transition: none; }",
@@ -2385,9 +2385,6 @@ window.__ModuleLoader__.load({
               const pending = React.useRef(null);
               const sequence = React.useRef(0);
               const latest = React.useRef(null);
-              const pointerMoveRef = React.useRef(null);
-              const rawPointerIdRef = React.useRef(null);
-              const lastPointerXRef = React.useRef(null);
               const Portal = props.useDocumentPortal();
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
@@ -2397,19 +2394,6 @@ window.__ModuleLoader__.load({
               React.useEffect(() => {
                 setDraft(null);
               }, [activeIndex, modelKey]);
-              // Browsers coalesce pointermove to one event per animation frame.
-              // pointerrawupdate delivers the mouse's higher-rate samples while
-              // dragging; pointermove remains as the fallback for other engines.
-              React.useEffect(() => {
-                if (typeof window === 'undefined' || !('onpointerrawupdate' in window)) return undefined;
-                const onRawPointer = (event) => {
-                  if (!draggingRef.current) return;
-                  if (rawPointerIdRef.current !== null && event.pointerId !== rawPointerIdRef.current) return;
-                  if (pointerMoveRef.current) pointerMoveRef.current(event);
-                };
-                window.addEventListener('pointerrawupdate', onRawPointer, { passive: true });
-                return () => window.removeEventListener('pointerrawupdate', onRawPointer);
-              }, []);
               React.useEffect(() => {
                 if (!hasData && open) setOpen(false);
               }, [hasData, open]);
@@ -2724,8 +2708,6 @@ window.__ModuleLoader__.load({
                 const track = trackRef.current;
                 if (!track) return;
                 event.preventDefault();
-                rawPointerIdRef.current = typeof event.pointerId === 'number' ? event.pointerId : null;
-                lastPointerXRef.current = event.clientX;
                 if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.setPointerCapture(event.pointerId); } catch (error) {}
                 }
@@ -2745,8 +2727,6 @@ window.__ModuleLoader__.load({
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
-                if (event.clientX === lastPointerXRef.current) return;
-                lastPointerXRef.current = event.clientX;
                 const ratio = ratioForClientX(event.clientX);
                 dragRatioRef.current = ratio;
                 applyDragVisual(ratio);
@@ -2757,7 +2737,6 @@ window.__ModuleLoader__.load({
                 pending.current = index;
                 applyLiveChoice(index);
               };
-              pointerMoveRef.current = handlePointerMove;
               const handlePointerUp = (event) => {
                 if (!draggingRef.current) return;
                 const track = trackRef.current;
@@ -2776,8 +2755,6 @@ window.__ModuleLoader__.load({
                 dragBaseRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
-                rawPointerIdRef.current = null;
-                lastPointerXRef.current = null;
                 if (pending.current !== null) setDraft(pending.current);
                 setDragging(false);
                 flush();
