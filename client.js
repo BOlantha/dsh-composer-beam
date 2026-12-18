@@ -849,8 +849,12 @@ window.__ModuleLoader__.load({
       "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, sans-serif);",
       "  font-size: 11px;",
       "  line-height: 16px;",
+      "  margin: 0;",
       "  white-space: nowrap;",
-      "  pointer-events: none;",
+      "  appearance: none;",
+      "  -webkit-appearance: none;",
+      "  cursor: pointer;",
+      "  outline: none;",
       "  -webkit-backdrop-filter: blur(8px);",
       "  backdrop-filter: blur(8px);",
       "  animation: dsh-beam-activity-hint-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;",
@@ -878,6 +882,8 @@ window.__ModuleLoader__.load({
       "  animation: dsh-beam-activity-hint-spin 3.8s linear infinite;",
       "}",
       "@keyframes dsh-beam-activity-hint-spin { to { --dsh-beam-activity-hint-angle: 360deg; } }",
+      "@media (hover: hover) { .dsh-beam-activity-hint:hover { background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 100%, transparent); border-color: var(--dsw-alias-border-l3, rgba(255, 255, 255, 0.24)); } }",
+      ".dsh-beam-activity-hint:focus-visible { box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)), 0 2px 8px rgba(0, 0, 0, 0.22); }",
       ".dsh-beam-activity-hint-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-label-caption, #8b93a1); }",
       ".dsh-beam-activity-hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
       "@media (prefers-reduced-motion: reduce) { .dsh-beam-activity-hint, .dsh-beam-activity-hint::after { animation: none; } }",
@@ -2726,11 +2732,25 @@ window.__ModuleLoader__.load({
                 };
               }, [active, hintText]);
               if (!active) return null;
+              const openSessionPanel = () => {
+                let toggle = null;
+                for (const candidate of document.querySelectorAll('[data-session-panel-toggle]')) {
+                  const rect = candidate.getBoundingClientRect();
+                  if (rect.width > 0 && rect.height > 0) toggle = candidate;
+                }
+                if (toggle) toggle.click();
+              };
               return h(Portal, null,
-                h('div', {
+                h('button', {
                   ref: hintRef,
+                  type: 'button',
                   className: 'dsh-beam-activity-hint',
-                  'aria-hidden': 'true',
+                  title: hintText,
+                  'aria-label': hintText,
+                  onClick: (event) => {
+                    event.stopPropagation();
+                    openSessionPanel();
+                  },
                   style: {
                     visibility: place ? 'visible' : 'hidden',
                     left: (place ? place.left : -9999) + 'px',
