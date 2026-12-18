@@ -1156,11 +1156,13 @@ window.__ModuleLoader__.load({
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
     }
     function readGlowStrength(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.glowOpacity === pendingGlowStrength) {
+      const stored = snapshot.status === 'ready' && snapshot.value ? snapshot.value.glowOpacity : undefined;
+      if (snapshot.status === 'ready' && pendingGlowStrength !== null
+        && (stored === pendingGlowStrength || (pendingGlowStrength === 0.3 && stored === undefined))) {
         pendingGlowStrength = null;
       }
       if (pendingGlowStrength !== null) return pendingGlowStrength;
-      return normalizeGlowStrength(snapshot.status === 'ready' && snapshot.value ? snapshot.value.glowOpacity : undefined);
+      return normalizeGlowStrength(stored);
     }
     function setPendingGlowStrength(value) {
       pendingGlowStrength = value;
