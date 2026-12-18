@@ -2373,7 +2373,6 @@ window.__ModuleLoader__.load({
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
-              const dragFrameRef = React.useRef(0);
               const fillRef = React.useRef(null);
               const thumbRef = React.useRef(null);
               const triggerRef = React.useRef(null);
@@ -2485,20 +2484,22 @@ window.__ModuleLoader__.load({
                     tint: index % 5 === 0 ? '183,160,255' : index % 7 === 0 ? '134,188,255' : '255,255,255',
                   });
                 }
+                // These two ambient gradients are constant for the panel's lifetime;
+                // keep them out of the per-frame draw to avoid rebuilding them at 60fps.
+                const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
+                cool.addColorStop(0, 'rgba(167, 139, 250, 0.20)');
+                cool.addColorStop(1, 'rgba(167, 139, 250, 0)');
+                const sky = context.createRadialGradient(width * 0.78, height * 0.52, 0, width * 0.78, height * 0.52, width * 0.42);
+                sky.addColorStop(0, 'rgba(134, 188, 255, 0.16)');
+                sky.addColorStop(1, 'rgba(134, 188, 255, 0)');
                 let frame = 0;
                 let alive = true;
                 const draw = (time) => {
                   frame = 0;
                   if (!alive) return;
                   context.clearRect(0, 0, width, height);
-                  const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
-                  cool.addColorStop(0, 'rgba(167, 139, 250, 0.20)');
-                  cool.addColorStop(1, 'rgba(167, 139, 250, 0)');
                   context.fillStyle = cool;
                   context.fillRect(0, 0, width, height);
-                  const sky = context.createRadialGradient(width * 0.78, height * 0.52, 0, width * 0.78, height * 0.52, width * 0.42);
-                  sky.addColorStop(0, 'rgba(134, 188, 255, 0.16)');
-                  sky.addColorStop(1, 'rgba(134, 188, 255, 0)');
                   context.fillStyle = sky;
                   context.fillRect(0, 0, width, height);
                   for (const star of stars) {
@@ -2525,7 +2526,6 @@ window.__ModuleLoader__.load({
               React.useEffect(() => () => {
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
-                if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
               }, []);
@@ -2685,14 +2685,6 @@ window.__ModuleLoader__.load({
                   if (triggerText) triggerText.setAttribute('data-dsh-effort-text', tr('effortShort') + ' ' + choice.name);
                 }
               };
-              const scheduleDragVisual = () => {
-                if (dragFrameRef.current !== 0) return;
-                dragFrameRef.current = window.requestAnimationFrame(() => {
-                  dragFrameRef.current = 0;
-                  const ratio = dragRatioRef.current;
-                  if (ratio !== null) applyDragVisual(ratio);
-                });
-              };
               const indexForRatio = (ratio) => Math.max(0, Math.min(choices.length - 1, Math.round(ratio * (choices.length - 1))));
               const handlePointerDown = (event) => {
                 if (disabled) return;
@@ -2720,11 +2712,11 @@ window.__ModuleLoader__.load({
                 if (!draggingRef.current || disabled) return;
                 const ratio = ratioForClientX(event.clientX);
                 dragRatioRef.current = ratio;
-                scheduleDragVisual();
+                applyDragVisual(ratio);
                 const index = indexForRatio(ratio);
                 if (pending.current === index) return;
-                // No React re-render during the drag: the rAF updates the thumb
-                // and fill; the readout nodes update in place at level crossings.
+                // No React re-render during the drag: write the thumb/fill styles
+                // synchronously and update readout nodes at level crossings.
                 pending.current = index;
                 applyLiveChoice(index);
               };
@@ -2734,7 +2726,6 @@ window.__ModuleLoader__.load({
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.releasePointerCapture(event.pointerId); } catch (error) {}
                 }
-                if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
@@ -2772,7 +2763,6 @@ window.__ModuleLoader__.load({
                   draggingRef.current = false;
                   dragRatioRef.current = null;
                   dragRectRef.current = null;
-                  if (dragFrameRef.current !== 0) { window.cancelAnimationFrame(dragFrameRef.current); dragFrameRef.current = 0; }
                   setDragging(false);
                   pending.current = null;
                   if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
