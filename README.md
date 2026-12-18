@@ -63,6 +63,11 @@
 - 使用宿主主题变量（`--dsw-alias-state-business-primary`、`--dsw-alias-trajectory-accent`），空闲环与光晕带字面量回退值，并继承输入框圆角。
 - 每张输入框卡片仅一层光束；插件卸载时全部移除。
 
+## 毛玻璃输入框（试验）
+
+- 输入框卡片使用半透明主题底色 + `backdrop-filter: blur(18px) saturate(140%)` + 顶部细高光，边框流光仍绘制在最上层。
+- 通过 `@supports` 对不支持背景模糊的环境回退为原来的不透明底色。
+
 ## 更新记录
 
 见 [CHANGELOG.md](CHANGELOG.md)。

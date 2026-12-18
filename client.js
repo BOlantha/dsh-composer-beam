@@ -887,6 +887,16 @@ window.__ModuleLoader__.load({
       ".dsh-beam-activity-hint-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--dsw-alias-label-caption, #8b93a1); }",
       ".dsh-beam-activity-hint-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
       "@media (prefers-reduced-motion: reduce) { .dsh-beam-activity-hint, .dsh-beam-activity-hint::after { animation: none; } }",
+      "/* Experimental frosted-charcoal glass composer: the beam stays on top, the input surface lets the chat show through. */",
+      "[data-composer-card] {",
+      "  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 36%), color-mix(in srgb, var(--dsw-specific-input-major) 78%, transparent) !important;",
+      "  -webkit-backdrop-filter: blur(18px) saturate(140%);",
+      "  backdrop-filter: blur(18px) saturate(140%);",
+      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-border-l2) 55%, transparent) !important;",
+      "}",
+      "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
+      "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
+      "}",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
