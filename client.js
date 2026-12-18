@@ -935,6 +935,7 @@ window.__ModuleLoader__.load({
         // a logo inset there pushes the name into an ellipsis. Options rows keep it.
         '[data-model-menu] [class*="cellValue"] [data-model-id][data-dsh-model-logo] { padding-left: 0; }',
         '[data-model-menu] [class*="cellValue"] [data-model-id][data-dsh-model-logo]::before { display: none; }',
+        '[data-model-menu] button[data-dsh-native-effort-row] { display: none !important; }',
       ];
       for (const key of Object.keys(MODEL_LOGOS)) {
         const entry = MODEL_LOGOS[key];
@@ -1031,6 +1032,13 @@ window.__ModuleLoader__.load({
         if (label === null || value === null) continue;
         const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
+        if (isEffort) {
+          if (!cell.hasAttribute('data-dsh-native-effort-row')) cell.setAttribute('data-dsh-native-effort-row', '');
+          if (cell.disabled !== true) cell.disabled = true;
+        } else if (cell.hasAttribute('data-dsh-native-effort-row')) {
+          cell.removeAttribute('data-dsh-native-effort-row');
+          if (cell.disabled === true) cell.disabled = false;
+        }
       }
     }
     // The sweeping highlight body is identical on all three effort surfaces;
@@ -1500,6 +1508,7 @@ window.__ModuleLoader__.load({
     const DECORATIONS = [
       ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
       ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
+      ['[data-dsh-native-effort-row]', 'data-dsh-native-effort-row'],
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
     ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
@@ -1818,6 +1827,9 @@ window.__ModuleLoader__.load({
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
+            for (const node of document.querySelectorAll('[data-dsh-native-effort-row]')) {
+              if (node.disabled === true) node.disabled = false;
+            }
             for (const [selector, attribute] of DECORATIONS) {
               for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
             }
