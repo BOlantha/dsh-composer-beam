@@ -906,7 +906,7 @@ window.__ModuleLoader__.load({
       "[data-queue-dock] > div::after {",
       "  border: 0 !important;",
       "  padding: 1px 1px 0 !important;",
-      "  background-image: conic-gradient(from var(--dsh-beam-queue-angle, -115deg), transparent 0deg, transparent 48deg, rgba(134, 188, 255, 0.16) 62deg, rgba(134, 188, 255, 0.68) 78deg, #86bcff 94deg, #e5ddff 106deg, #f3f5ff 115deg, #cbb8ff 127deg, rgba(134, 188, 255, 0.34) 140deg, transparent 154deg, transparent 360deg) !important;",
+      "  background-image: conic-gradient(from var(--dsh-beam-queue-angle, -119deg), transparent 0deg, transparent 94deg, rgba(134, 188, 255, 0.15) 101deg, rgba(134, 188, 255, 0.65) 109deg, #86bcff 114deg, #e5ddff 118deg, #f3f5ff 120deg, #cbb8ff 124deg, rgba(134, 188, 255, 0.4) 130deg, transparent 139deg, transparent 360deg) !important;",
       "  background-color: color-mix(in srgb, var(--dsw-alias-border-l1, rgba(255, 255, 255, 0.12)) 85%, transparent) !important;",
       "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
       "  -webkit-mask-composite: xor;",
@@ -1873,10 +1873,10 @@ window.__ModuleLoader__.load({
               active = true;
               const total = 2 * (rect.width + rect.height);
               const distance = ((elapsed % 5000) / 5000) * total;
-              // The narrow gradient's brightest core is at ~115deg from its
+              // The narrow gradient's brightest core is at ~119deg from its
               // start. Subtract that so the visible core (not the gradient
               // origin) is the point that advances uniformly around the border.
-              const angle = (queueAngleAtPerimeter(distance, rect.width, rect.height) - 115 + 360) % 360;
+              const angle = (queueAngleAtPerimeter(distance, rect.width, rect.height) - 119 + 360) % 360;
               panel.style.setProperty('--dsh-beam-queue-angle', angle.toFixed(2) + 'deg');
             }
             if (active) queueRaf = requestAnimationFrame(queueTick);
