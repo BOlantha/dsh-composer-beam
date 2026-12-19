@@ -1087,6 +1087,37 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-reduced-motion] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none; }",
     ].join('\n');
 
+    // Flowing border for the session's todo strip (collapsed or expanded). It
+    // uses the same blue-violet sweep language as the queue dock.
+    const TODO_GLOW_CSS = [
+      '[data-testid="todo-panel"] { position: relative; isolation: isolate; }',
+      '[data-testid="todo-panel"]::after {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 0;',
+      '  z-index: 5;',
+      '  padding: 1.5px;',
+      '  border-radius: inherit;',
+      '  pointer-events: none;',
+      '  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(134, 188, 255, 0.14) 16%, rgba(134, 188, 255, 0.62) 20%, #86bcff 22%, #e5ddff 25%, #f3f5ff 26.5%, #cbb8ff 28%, rgba(134, 188, 255, 0.38) 32%, transparent 38%, transparent 62%, rgba(134, 188, 255, 0.14) 66%, rgba(134, 188, 255, 0.62) 70%, #86bcff 72%, #e5ddff 75%, #f3f5ff 76.5%, #cbb8ff 78%, rgba(134, 188, 255, 0.38) 82%, transparent 88%, transparent 100%);',
+      '  background-size: 200% 100%;',
+      '  background-repeat: repeat-x;',
+      '  background-position: 200% 0;',
+      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
+      '  -webkit-mask-composite: xor;',
+      '  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
+      '  mask-composite: exclude;',
+      '  opacity: 0.86;',
+      '  animation: dsh-beam-todo-sweep 7s linear infinite;',
+      '}',
+      '@keyframes dsh-beam-todo-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }',
+      '@media (hover: hover) { [data-testid="todo-panel"]:hover::after { opacity: 1; } }',
+      '@media (prefers-reduced-motion: reduce) { [data-testid="todo-panel"]::after { animation: none; background-position: 50% 0; } }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"]::after { animation: none; background-position: 50% 0; }',
+      'body:not([data-ds-dark-theme]) [data-testid="todo-panel"]::after { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }',
+      '@media (forced-colors: active) { [data-testid="todo-panel"]::after { display: none !important; } }',
+    ].join('\n');
+
     // Small brand marks shown before the model name (composer trigger, current
     // value and option rows). Paths come from the MIT-licensed @lobehub/icons
     // static set and CC0 simple-icons (Gemini); they are masked with currentColor
@@ -2276,7 +2307,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const style = document.createElement('style');
           style.setAttribute(STYLE_ATTR, '');
-          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MODEL_ACCENT_CSS;
+          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
           document.head.appendChild(style);
           return () => style.remove();
         });
