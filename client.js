@@ -1202,25 +1202,90 @@ window.__ModuleLoader__.load({
     })();
     const COLOR_STYLE_ATTR = 'data-dsh-composer-beam-colors';
     const SETTINGS_NS = 'dsh-composer-beam';
-    // Optimistic colorMode: the settings page flips the CSS and its own
-    // segmented control immediately on click; the persisted snapshot catches
-    // up asynchronously. Cleared once the stored value matches, or on failure.
-    let pendingColorMode = null;
-    const colorModeListeners = new Set();
-    function readColorMode(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === pendingColorMode) {
-        pendingColorMode = null;
+    // Optimistic settings: a control shows the value the user just chose
+    // immediately, while the persisted snapshot catches up asynchronously.
+    // A pending entry stays visible until its newest write is acknowledged
+    // AND the snapshot settled on that value. A stale snapshot (the value
+    // stored before the click, or an earlier queued write landing) must never
+    // clear it, otherwise rapid switching makes the segmented buttons and
+    // sliders bounce back to the old value and then jump to the new one once
+    // the write queue drains.
+    const pendingFields = new Map();
+    const optimisticListeners = new Set();
+    function publishOptimistic() {
+      for (const listener of optimisticListeners) listener();
+    }
+    // Visible value of a field: the optimistic one while its write is in
+    // flight or the snapshot has not caught up yet, otherwise the stored one.
+    // Records the snapshot revision first seen after the write was
+    // acknowledged, so a host-normalised or externally changed value wins
+    // once the snapshot actually moves on.
+    function readPendingField(field, snapshot, settled) {
+      const entry = pendingFields.get(field);
+      if (!entry) return null;
+      if (entry.acknowledged && snapshot && snapshot.status === 'ready') {
+        if (settled(snapshot, entry.value)) {
+          pendingFields.delete(field);
+          return null;
+        }
+        if (entry.ackRevision === undefined) entry.ackRevision = snapshot.revision;
+        else if (snapshot.revision !== entry.ackRevision) {
+          pendingFields.delete(field);
+          return null;
+        }
       }
-      if (pendingColorMode !== null) return pendingColorMode;
+      return entry;
+    }
+    // Write one or more fields optimistically. `write` must return the form's
+    // promise (true = saved, false = rejected). A rejected or failed newest
+    // write rolls its fields back to the snapshot. Resolves to false only when
+    // this call's failure actually rolled back at least one field, so callers
+    // can report it without blaming a failure that a newer click superseded.
+    function writeOptimistic(updates, write) {
+      const entries = updates.map(update => ({
+        field: update.field,
+        entry: { value: update.value, acknowledged: false },
+      }));
+      for (const { field, entry } of entries) pendingFields.set(field, entry);
+      publishOptimistic();
+      let result;
+      try {
+        result = write();
+      } catch (error) {
+        result = Promise.reject(error);
+      }
+      const settle = (ok) => {
+        if (ok) {
+          let retained = false;
+          for (const { field, entry } of entries) {
+            if (pendingFields.get(field) !== entry) continue;
+            entry.acknowledged = true;
+            entry.ackRevision = undefined;
+            retained = true;
+          }
+          if (retained) publishOptimistic();
+          return true;
+        }
+        let rolledBack = false;
+        for (const { field, entry } of entries) {
+          if (pendingFields.get(field) !== entry) continue;
+          pendingFields.delete(field);
+          rolledBack = true;
+        }
+        if (rolledBack) publishOptimistic();
+        return !rolledBack;
+      };
+      return Promise.resolve(result).then(settle, () => settle(false));
+    }
+    function storedColorMode(snapshot) {
       return snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === 'thinking' ? 'thinking' : 'custom';
     }
-    function setPendingColorMode(mode) {
-      pendingColorMode = mode;
-      for (const listener of colorModeListeners) listener();
+    function readColorMode(snapshot) {
+      const pending = readPendingField('colorMode', snapshot, (s, value) => storedColorMode(s) === value);
+      return pending ? pending.value : storedColorMode(snapshot);
     }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
-    let pendingGlowStrength = null;
     function normalizeGlowStrength(value) {
       if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
@@ -1229,63 +1294,45 @@ window.__ModuleLoader__.load({
       return !!(snapshot && snapshot.user && typeof snapshot.user === 'object'
         && Object.prototype.hasOwnProperty.call(snapshot.user, key));
     }
-    function readGlowStrength(snapshot) {
+    function storedGlowStrength(snapshot) {
       const ready = snapshot.status === 'ready';
       const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const stored = value ? value.glowOpacity : undefined;
       const explicit = userHasGlowField(snapshot, 'glowOpacity');
-      if (ready && pendingGlowStrength !== null && explicit
-        && snapshot.user.glowOpacity === pendingGlowStrength) {
-        pendingGlowStrength = null;
-      }
-      if (pendingGlowStrength !== null) return pendingGlowStrength;
       if (explicit && typeof stored === 'number') return normalizeGlowStrength(stored);
       // Compatibility: profiles written while PR #2 had a boolean glow switch.
       // The resolved 0.3 here is only the schema default, not an explicit value.
       if (value && value.glow === false) return 0;
       return normalizeGlowStrength(stored);
     }
-    function setPendingGlowStrength(value) {
-      pendingGlowStrength = value;
-      for (const listener of colorModeListeners) listener();
+    function readGlowStrength(snapshot) {
+      const pending = readPendingField('glowOpacity', snapshot, (s, value) => storedGlowStrength(s) === value);
+      return pending ? pending.value : storedGlowStrength(snapshot);
     }
     // Per-axis glow geometry: deliberate defaults are the values the user liked.
     const GLOW_GEOMETRY_DEFAULTS = { glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18 };
     const GLOW_GEOMETRY_RANGES = { glowSideSize: [0, 100], glowSideLength: [0, 48], glowVerticalSize: [0, 100], glowVerticalLength: [0, 48] };
-    const pendingGlowGeometry = new Map();
     function normalizeGlowGeometry(key, value) {
       const fallback = GLOW_GEOMETRY_DEFAULTS[key];
       if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
       const range = GLOW_GEOMETRY_RANGES[key];
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
-    function readGlowGeometry(snapshot) {
+    function storedGlowGeometry(key, snapshot) {
       const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+      return normalizeGlowGeometry(key, stored ? stored[key] : undefined);
+    }
+    function readGlowGeometry(snapshot) {
       const out = {};
       for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
-        const raw = stored ? stored[key] : undefined;
-        let pending = pendingGlowGeometry.get(key);
-        if (pending !== undefined && userHasGlowField(snapshot, key)
-          && snapshot.user[key] === pending) {
-          pendingGlowGeometry.delete(key);
-          pending = undefined;
-        }
-        out[key] = pending !== undefined ? pending : normalizeGlowGeometry(key, raw);
+        const pending = readPendingField(key, snapshot, (s, value) => storedGlowGeometry(key, s) === value);
+        out[key] = pending ? pending.value : storedGlowGeometry(key, snapshot);
       }
       return out;
-    }
-    function setPendingGlowGeometry(key, value) {
-      pendingGlowGeometry.set(key, value);
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingGlowGeometry(key, value) {
-      if (pendingGlowGeometry.get(key) === value) pendingGlowGeometry.delete(key);
-      for (const listener of colorModeListeners) listener();
     }
     // Glow geometry may be tuned per axis ('separate', the default and the
     // legacy behaviour) or with one shared size and length ('linked'). Only an
     // explicit stored 'linked' switches to the combined sliders.
-    let pendingGlowGeometryMode = null;
     const GLOW_SIZE_KEYS = ['glowSideSize', 'glowVerticalSize'];
     const GLOW_LENGTH_KEYS = ['glowSideLength', 'glowVerticalLength'];
     function storedGlowGeometryMode(snapshot) {
@@ -1293,19 +1340,9 @@ window.__ModuleLoader__.load({
         && snapshot.value.glowGeometryMode === 'linked' ? 'linked' : 'separate';
     }
     function readGlowGeometryMode(snapshot) {
-      if (pendingGlowGeometryMode !== null && snapshot.status === 'ready'
-        && userHasGlowField(snapshot, 'glowGeometryMode')
-        && snapshot.user.glowGeometryMode === pendingGlowGeometryMode) {
-        pendingGlowGeometryMode = null;
-      }
-      if (pendingGlowGeometryMode !== null) return pendingGlowGeometryMode;
-      return storedGlowGeometryMode(snapshot);
-    }
-    function setPendingGlowGeometryMode(mode) {
-      pendingGlowGeometryMode = mode;
-      for (const listener of colorModeListeners) listener();
-    }
-    const SETTINGS_LOCALES = {
+      const pending = readPendingField('glowGeometryMode', snapshot, (s, value) => storedGlowGeometryMode(s) === value);
+      return pending ? pending.value : storedGlowGeometryMode(snapshot);
+    }    const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
         description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光，更改会立即生效。',
@@ -1969,9 +2006,9 @@ window.__ModuleLoader__.load({
               style.textContent = beamColorCss(effective);
             };
             const unsubscribe = form.subscribe(applyColors);
-            colorModeListeners.add(applyColors);
+            optimisticListeners.add(applyColors);
             applyColors();
-            return () => { unsubscribe(); colorModeListeners.delete(applyColors); style.remove(); };
+            return () => { unsubscribe(); optimisticListeners.delete(applyColors); style.remove(); };
           }, 'dsh-composer-beam: color config');
 
           function SettingsSection(props) {
@@ -2115,55 +2152,35 @@ window.__ModuleLoader__.load({
             const setGlowStrength = (next) => {
               setFailure('');
               const clamped = normalizeGlowStrength(next);
-              setPendingGlowStrength(clamped);
-              try {
-                const result = form.set('glowOpacity', clamped);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch (error) {
-                if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                setFailure(tr('saveFailed'));
-              }
+              writeOptimistic([{ field: 'glowOpacity', value: clamped }], () => form.set('glowOpacity', clamped))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
             const setGlowGeometry = (key, next) => {
               setFailure('');
               const clamped = normalizeGlowGeometry(key, next);
-              setPendingGlowGeometry(key, clamped);
-              try {
-                const result = form.set(key, clamped);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
-              } catch (error) {
-                clearPendingGlowGeometry(key, clamped);
-                setFailure(tr('saveFailed'));
+              writeOptimistic([{ field: key, value: clamped }], () => form.set(key, clamped))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+            };
+            // Save several fields as one atomic settings mutation, so mode and
+            // its geometry land together and older snapshots never show half
+            // of a switch. Hosts without form.mutate fall back to individual
+            // writes; single-field writes keep using form.set directly.
+            const writeFields = (updates) => {
+              if (updates.length === 1) return form.set(updates[0].field, updates[0].value);
+              if (typeof form.mutate === 'function') {
+                return form.mutate(updates.map(update => ({ op: 'set', path: [update.field], value: update.value })));
               }
+              return Promise.all(updates.map(update => form.set(update.field, update.value)))
+                .then(results => results.every(Boolean));
             };
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
             const setGlowGeometryLinked = (keys, next) => {
               setFailure('');
-              for (const key of keys) {
-                const clamped = normalizeGlowGeometry(key, next);
-                setPendingGlowGeometry(key, clamped);
-                try {
-                  const result = form.set(key, clamped);
-                  Promise.resolve(result).then(ok => {
-                    if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
-                  }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
-                } catch (error) {
-                  clearPendingGlowGeometry(key, clamped);
-                  setFailure(tr('saveFailed'));
-                }
-              }
+              const updates = keys.map(key => ({ field: key, value: normalizeGlowGeometry(key, next) }));
+              writeOptimistic(updates, () => writeFields(updates))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
             const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide) => {
               const id = 'dsh-beam-settings-' + slot;
@@ -2190,68 +2207,45 @@ window.__ModuleLoader__.load({
             const setGlowGeometryMode = (next) => {
               setFailure('');
               const mode = next === 'linked' ? 'linked' : 'separate';
-              setPendingGlowGeometryMode(mode);
               if (mode === 'linked') {
                 // Flatten both axes to the average of the values on screen, so
-                // the two shared sliders match the glow immediately. Do it
-                // synchronously: the mode write below is async, and a drag
-                // right after the switch must not be overwritten by stale
-                // averages when that promise settles.
+                // the two shared sliders match the glow immediately. Compute it
+                // synchronously from the latest optimistic values and save the
+                // mode together with the four geometry fields in one write, so
+                // a drag right after the switch can't be overwritten by stale
+                // averages and a quick switch back never interleaves with an
+                // earlier mode write.
                 const current = readGlowGeometry(form.getSnapshot());
-                const size = Math.round((current.glowSideSize + current.glowVerticalSize) / 2);
-                const length = Math.round((current.glowSideLength + current.glowVerticalLength) / 2);
-                setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
-                setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
+                const size = normalizeGlowGeometry('glowSideSize', Math.round((current.glowSideSize + current.glowVerticalSize) / 2));
+                const length = normalizeGlowGeometry('glowSideLength', Math.round((current.glowSideLength + current.glowVerticalLength) / 2));
+                const updates = GLOW_SIZE_KEYS.map(key => ({ field: key, value: normalizeGlowGeometry(key, size) }))
+                  .concat(GLOW_LENGTH_KEYS.map(key => ({ field: key, value: normalizeGlowGeometry(key, length) })))
+                  .concat([{ field: 'glowGeometryMode', value: mode }]);
+                writeOptimistic(updates, () => writeFields(updates))
+                  .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+                return;
               }
-              try {
-                const result = form.set('glowGeometryMode', mode);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch (error) {
-                if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                setFailure(tr('saveFailed'));
-              }
+              writeOptimistic([{ field: 'glowGeometryMode', value: mode }], () => form.set('glowGeometryMode', mode))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
             const customMode = colorMode === 'custom';
-            // Re-render when the optimistic mode is set elsewhere (the CSS
-            // style element and this component share the same pending state).
-            const [, bumpColorMode] = React.useState(0);
+            // Re-render when optimistic values change elsewhere (the CSS style
+            // element and this component share the same pending state).
+            const [, bumpOptimistic] = React.useState(0);
             React.useEffect(() => {
-              const listener = () => bumpColorMode(n => n + 1);
-              colorModeListeners.add(listener);
-              return () => { colorModeListeners.delete(listener); };
+              const listener = () => bumpOptimistic(n => n + 1);
+              optimisticListeners.add(listener);
+              return () => { optimisticListeners.delete(listener); };
             }, []);
             const setColorMode = (next) => {
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
-              setPendingColorMode(mode);
-              try {
-                const result = form.set('colorMode', mode);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingColorMode === mode) setPendingColorMode(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingColorMode === mode) setPendingColorMode(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch (error) {
-                if (pendingColorMode === mode) setPendingColorMode(null);
-                setFailure(tr('saveFailed'));
-              }
+              writeOptimistic([{ field: 'colorMode', value: mode }], () => form.set('colorMode', mode))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
-
             const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
                 h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
