@@ -2014,6 +2014,12 @@ window.__ModuleLoader__.load({
       }, [store]);
       return snapshot;
     }
+    function getDocumentPortal(props) {
+      if (props && typeof props.useDocumentPortal === 'function') return props.useDocumentPortal();
+      // Older DSH clients did not expose the document portal hook. Degrade
+      // gracefully by rendering inline instead of touching the missing hook.
+      return (portalProps) => portalProps && portalProps.children !== undefined ? portalProps.children : null;
+    }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
     /** Each border accepts at most seven colours. */
     const MAX_COLORS = 7;
@@ -3691,7 +3697,7 @@ window.__ModuleLoader__.load({
               const latest = React.useRef(null);
               const wheelAccumRef = React.useRef(0);
               const wheelActionRef = React.useRef(null);
-              const Portal = props.useDocumentPortal();
+              const Portal = getDocumentPortal(props);
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
               const modelKey = data ? data.current.provider + '/' + data.current.model : '';
@@ -4446,7 +4452,7 @@ window.__ModuleLoader__.load({
               const registered = useDirectorySnapshot(activityService.registeredActivities);
               const [place, setPlace] = React.useState(null);
               const hintRef = React.useRef(null);
-              const Portal = props.useDocumentPortal();
+              const Portal = getDocumentPortal(props);
               const sessionId = props.sessionId;
               const parts = [];
               if (sessionId !== undefined && items && registered) {

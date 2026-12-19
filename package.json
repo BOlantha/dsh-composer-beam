@@ -38,7 +38,7 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.2.3-alpha.4 || ^0.3.0-rc.2"
   },
   "keywords": [
     "dsh",
