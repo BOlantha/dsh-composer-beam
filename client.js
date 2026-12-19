@@ -952,13 +952,18 @@ window.__ModuleLoader__.load({
       "@media (prefers-reduced-motion: reduce) { .dsh-beam-activity-hint, .dsh-beam-activity-hint::after { animation: none; } }",
       "/* Experimental frosted-charcoal glass composer: the beam stays on top, the input surface lets the chat show through. */",
       "[data-composer-card] {",
+      "  --dsh-beam-glass-opacity: 60%;",
+      "  --dsh-beam-glass-blur: 18px;",
+      "  --dsh-beam-glass-saturation: 145%;",
+      "  --dsh-beam-glass-filter: blur(var(--dsh-beam-glass-blur, 18px)) saturate(var(--dsh-beam-glass-saturation, 145%));",
+      "  --dsh-beam-glass-sheen: 1;",
       "  background:",
-      "    linear-gradient(115deg, rgba(180, 214, 255, 0.025) 0%, transparent 24%),",
-      "    linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0px, rgba(255, 255, 255, 0.005) 8px, transparent 18px),",
-      "    color-mix(in srgb, var(--dsw-specific-input-major) 60%, transparent) !important;",
-      "  -webkit-backdrop-filter: blur(18px) saturate(145%);",
-      "  backdrop-filter: blur(18px) saturate(145%);",
-      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.045), inset 0 0 0 1px rgba(255, 255, 255, 0.03) !important;",
+      "    linear-gradient(115deg, rgba(180, 214, 255, calc(0.025 * var(--dsh-beam-glass-sheen, 1))) 0%, transparent 24%),",
+      "    linear-gradient(180deg, rgba(255, 255, 255, calc(0.028 * var(--dsh-beam-glass-sheen, 1))) 0px, rgba(255, 255, 255, calc(0.005 * var(--dsh-beam-glass-sheen, 1))) 8px, transparent 18px),",
+      "    color-mix(in srgb, var(--dsw-specific-input-major) var(--dsh-beam-glass-opacity, 60%), transparent) !important;",
+      "  -webkit-backdrop-filter: var(--dsh-beam-glass-filter);",
+      "  backdrop-filter: var(--dsh-beam-glass-filter);",
+      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, calc(0.08 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.045 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.03 * var(--dsh-beam-glass-sheen, 1))) !important;",
       "}",
       "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
       "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
@@ -1344,6 +1349,40 @@ window.__ModuleLoader__.load({
       pendingGlowGeometryMode = mode;
       for (const listener of colorModeListeners) listener();
     }
+    // Frosted-glass controls share the same optimistic pattern as glow: keep a
+    // pending value until the stored snapshot catches up, so sliders feel live.
+    const GLASS_DEFAULTS = { glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
+    const GLASS_RANGES = { glassOpacity: [0, 100], glassBlur: [0, 40], glassSaturation: [0, 200] };
+    const pendingGlass = new Map();
+    function normalizeGlassSetting(key, value) {
+      if (key === 'glass') return typeof value === 'boolean' ? value : true;
+      const fallback = GLASS_DEFAULTS[key];
+      if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+      const range = GLASS_RANGES[key];
+      return Math.max(range[0], Math.min(range[1], Math.round(value)));
+    }
+    function readGlassSettings(snapshot) {
+      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+      const out = {};
+      for (const key of Object.keys(GLASS_DEFAULTS)) {
+        const raw = stored ? stored[key] : undefined;
+        let pending = pendingGlass.get(key);
+        if (pending !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === pending) {
+          pendingGlass.delete(key);
+          pending = undefined;
+        }
+        out[key] = pending !== undefined ? pending : normalizeGlassSetting(key, raw);
+      }
+      return out;
+    }
+    function setPendingGlass(key, value) {
+      pendingGlass.set(key, value);
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingGlass(key, value) {
+      if (pendingGlass.get(key) === value) pendingGlass.delete(key);
+      for (const listener of colorModeListeners) listener();
+    }
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
@@ -1397,6 +1436,17 @@ window.__ModuleLoader__.load({
         presetDusk: '暮紫',
         presetMidnight: '暗夜',
         effortWheelHint: '滚动滚轮切换推理强度',
+        glassLabel: '毛玻璃',
+        glassOpacity: '毛玻璃不透明度',
+        glassBlur: '模糊强度',
+        glassSaturation: '饱和度',
+        backupLabel: '设置备份',
+        exportSettings: '导出设置',
+        importSettings: '导入设置',
+        importInvalid: '无法导入：设置文件格式不正确。',
+        importDone: '设置已导入。',
+        exportFailed: '无法导出设置。',
+        exportDone: '设置已导出为 dsh-composer-beam-settings.json。',
         colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
@@ -1460,6 +1510,17 @@ window.__ModuleLoader__.load({
         presetDusk: 'Dusk Violet',
         presetMidnight: 'Midnight',
         effortWheelHint: 'Scroll to change reasoning strength',
+        glassLabel: 'Frosted glass',
+        glassOpacity: 'Glass opacity',
+        glassBlur: 'Blur',
+        glassSaturation: 'Saturation',
+        backupLabel: 'Settings backup',
+        exportSettings: 'Export settings',
+        importSettings: 'Import settings',
+        importInvalid: 'Could not import: invalid settings file.',
+        importDone: 'Settings imported.',
+        exportFailed: 'Could not export settings.',
+        exportDone: 'Settings exported as dsh-composer-beam-settings.json.',
         colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
@@ -1565,8 +1626,13 @@ window.__ModuleLoader__.load({
       const verticalSize = normalizeGlowGeometry('glowVerticalSize', value && value.glowVerticalSize);
       const verticalLength = normalizeGlowGeometry('glowVerticalLength', value && value.glowVerticalLength);
       const geometryDefault = sideSize === 60 && sideLength === 14 && verticalSize === 80 && verticalLength === 18;
+      const glassEnabled = normalizeGlassSetting('glass', value && value.glass);
+      const glassOpacity = normalizeGlassSetting('glassOpacity', value && value.glassOpacity);
+      const glassBlur = normalizeGlassSetting('glassBlur', value && value.glassBlur);
+      const glassSaturation = normalizeGlassSetting('glassSaturation', value && value.glassSaturation);
+      const glassDefault = glassEnabled && glassOpacity === 60 && glassBlur === 18 && glassSaturation === 145;
       const thinking = !!(value && value.colorMode === 'thinking');
-      if (idle.length === 0 && busy.length === 0 && !thinking && glowStrength === 0.3 && geometryDefault) return '';
+      if (idle.length === 0 && busy.length === 0 && !thinking && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
       const parts = [];
       if (thinking) {
         // Follow the reasoning-effort hue published on <html> by EffortPanel.
@@ -1614,6 +1680,15 @@ window.__ModuleLoader__.load({
           + '--dsh-composer-beam-glow-fade-x: ' + sideLength + 'px; '
           + '--dsh-composer-beam-glow-alpha-y: ' + (verticalSize / 100) + '; '
           + '--dsh-composer-beam-glow-fade: ' + verticalLength + 'px; }');
+      }
+      if (!glassEnabled) {
+        parts.push('[data-composer-card] { --dsh-beam-glass-opacity: 100%; --dsh-beam-glass-filter: none; --dsh-beam-glass-sheen: 0; }');
+      } else if (!glassDefault) {
+        const glassParts = [];
+        if (glassOpacity !== 60) glassParts.push('--dsh-beam-glass-opacity: ' + glassOpacity + '%;');
+        if (glassBlur !== 18) glassParts.push('--dsh-beam-glass-blur: ' + glassBlur + 'px;');
+        if (glassSaturation !== 145) glassParts.push('--dsh-beam-glass-saturation: ' + glassSaturation + '%;');
+        parts.push('[data-composer-card] { ' + glassParts.join(' ') + ' }');
       }
       return parts.join(' ');
     }
@@ -2027,6 +2102,7 @@ window.__ModuleLoader__.load({
                 colorMode: readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom',
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
+                ...readGlassSettings(snapshot),
               });
               style.textContent = beamColorCss(effective);
             };
@@ -2048,6 +2124,8 @@ window.__ModuleLoader__.load({
             const [idleText, setIdleText] = React.useState(joinColorList(idleList));
             const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
+            const [notice, setNotice] = React.useState('');
+            const importInputRef = React.useRef(null);
             const timer = React.useRef(0);
             const pending = React.useRef(null);
             // The colour text this component is trying to persist, per field. The
@@ -2227,9 +2305,9 @@ window.__ModuleLoader__.load({
                 }
               }
             };
-            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide) => {
+            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide, rowDisabled = false) => {
               const id = 'dsh-beam-settings-' + slot;
-              return h('div', { className: 'dsh-beam-settings-row', key: slot },
+              return h('div', { className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: slot },
                 h('div', { className: 'dsh-beam-settings-copy' },
                   h('label', { className: 'dsh-beam-settings-label', htmlFor: id }, tr(labelKey)),
                 ),
@@ -2238,7 +2316,7 @@ window.__ModuleLoader__.load({
                     id, type: 'range', min: 0, max, step: 1,
                     className: 'dsh-beam-settings-glow-range',
                     value: val,
-                    disabled,
+                    disabled: disabled || rowDisabled,
                     'aria-label': tr(labelKey),
                     'aria-valuetext': val + suffix,
                     onChange: (event) => onSlide(Number(event.target.value)),
@@ -2278,6 +2356,22 @@ window.__ModuleLoader__.load({
                 });
               } catch (error) {
                 if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
+                setFailure(tr('saveFailed'));
+              }
+            };
+            const glassSettings = readGlassSettings(snapshot);
+            const setGlassSetting = (key, next) => {
+              setFailure('');
+              setNotice('');
+              const normalized = normalizeGlassSetting(key, next);
+              setPendingGlass(key, normalized);
+              try {
+                const result = form.set(key, normalized);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); }
+                }).catch(() => { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); });
+              } catch (error) {
+                clearPendingGlass(key, normalized);
                 setFailure(tr('saveFailed'));
               }
             };
@@ -2341,7 +2435,130 @@ window.__ModuleLoader__.load({
               if (colorMode !== 'custom') setColorMode('custom');
             };
 
-                        const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
+            const importPayload = (raw) => {
+              if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+              if (raw.plugin !== undefined && raw.plugin !== 'dsh-composer-beam') return null;
+              const settings = raw.settings && typeof raw.settings === 'object' && !Array.isArray(raw.settings)
+                ? raw.settings : raw;
+              const has = (key) => Object.prototype.hasOwnProperty.call(settings, key);
+              const out = {};
+              let any = false;
+              for (const field of ['idleColor', 'busyColor']) {
+                if (!has(field)) continue;
+                if (typeof settings[field] !== 'string') return null;
+                const list = parseColorList(settings[field]);
+                if (settings[field].trim() !== '' && list.length === 0) return null;
+                out[field] = list;
+                any = true;
+              }
+              if (has('colorMode')) {
+                if (settings.colorMode !== 'thinking' && settings.colorMode !== 'custom') return null;
+                out.colorMode = settings.colorMode;
+                any = true;
+              }
+              if (has('glowOpacity')) {
+                if (typeof settings.glowOpacity !== 'number' || !Number.isFinite(settings.glowOpacity)) return null;
+                out.glowOpacity = normalizeGlowStrength(settings.glowOpacity);
+                any = true;
+              }
+              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
+                if (!has(key)) continue;
+                if (typeof settings[key] !== 'number' || !Number.isFinite(settings[key])) return null;
+                out[key] = normalizeGlowGeometry(key, settings[key]);
+                any = true;
+              }
+              if (has('glowGeometryMode')) {
+                if (settings.glowGeometryMode !== 'linked' && settings.glowGeometryMode !== 'separate') return null;
+                out.glowGeometryMode = settings.glowGeometryMode;
+                any = true;
+              }
+              if (has('glass')) {
+                if (typeof settings.glass !== 'boolean') return null;
+                out.glass = settings.glass;
+                any = true;
+              }
+              for (const key of Object.keys(GLASS_RANGES)) {
+                if (!has(key)) continue;
+                if (typeof settings[key] !== 'number' || !Number.isFinite(settings[key])) return null;
+                out[key] = normalizeGlassSetting(key, settings[key]);
+                any = true;
+              }
+              return any ? out : null;
+            };
+            const applyImportedSettings = (next) => {
+              clearPending();
+              setFailure('');
+              setNotice('');
+              for (const field of ['idleColor', 'busyColor']) {
+                if (next[field] === undefined) continue;
+                const list = next[field];
+                const joined = joinColorList(list);
+                intent.current[field] = joined;
+                if (field === 'idleColor') { setIdleColors(list); setIdleText(joined); }
+                else { setBusyColors(list); setBusyText(joined); }
+                writeColor(field, joined);
+              }
+              if (next.glowOpacity !== undefined) setGlowStrength(next.glowOpacity);
+              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
+                if (next[key] !== undefined) setGlowGeometry(key, next[key]);
+              }
+              if (next.glowGeometryMode !== undefined) setGlowGeometryMode(next.glowGeometryMode);
+              if (next.glass !== undefined) setGlassSetting('glass', next.glass);
+              for (const key of Object.keys(GLASS_RANGES)) {
+                if (next[key] !== undefined) setGlassSetting(key, next[key]);
+              }
+              if (next.colorMode !== undefined) setColorMode(next.colorMode);
+              setNotice(tr('importDone'));
+            };
+            const exportSettings = () => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              const payload = {
+                plugin: 'dsh-composer-beam', format: 1, exportedAt: new Date().toISOString(),
+                settings: {
+                  idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
+                  colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
+                },
+              };
+              try {
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const href = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = href;
+                link.download = 'dsh-composer-beam-settings.json';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+                setNotice(tr('exportDone'));
+              } catch (error) {
+                setFailure(tr('exportFailed'));
+              }
+            };
+            const handleImportFile = (event) => {
+              if (disabled) return;
+              const input = event.currentTarget;
+              const file = input.files && input.files[0];
+              if (!file) return;
+              const clearInput = () => { try { input.value = ''; } catch (error) {} };
+              setFailure('');
+              setNotice('');
+              const reader = new FileReader();
+              reader.onload = () => {
+                try {
+                  const raw = JSON.parse(String(reader.result));
+                  const next = importPayload(raw);
+                  if (next === null) { setFailure(tr('importInvalid')); clearInput(); return; }
+                  applyImportedSettings(next);
+                } catch (error) { setFailure(tr('importInvalid')); }
+                clearInput();
+              };
+              reader.onerror = () => { setFailure(tr('importInvalid')); clearInput(); };
+              reader.readAsText(file);
+            };
+
+            const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
                 h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
                 h('div', { 'data-dsh-composer-beam': '', 'data-state': state, 'aria-hidden': 'true', style },
@@ -2528,8 +2745,50 @@ window.__ModuleLoader__.load({
                     renderGlowGeometryRow('glowVerticalLength', 'glowVerticalLength', glowGeometry.glowVerticalLength, 48, 'px',
                       (v) => setGlowGeometry('glowVerticalLength', v)),
                   ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('glassLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-label': tr('glassLabel'),
+                      'aria-checked': glassSettings.glass ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setGlassSetting('glass', !glassSettings.glass),
+                    }),
+                  ),
+                ),
+                renderGlowGeometryRow('glassOpacity', 'glassOpacity', glassSettings.glassOpacity, 100, '%',
+                  (v) => setGlassSetting('glassOpacity', v), !glassSettings.glass),
+                renderGlowGeometryRow('glassBlur', 'glassBlur', glassSettings.glassBlur, 40, 'px',
+                  (v) => setGlassSetting('glassBlur', v), !glassSettings.glass),
+                renderGlowGeometryRow('glassSaturation', 'glassSaturation', glassSettings.glassSaturation, 200, '%',
+                  (v) => setGlassSetting('glassSaturation', v), !glassSettings.glass),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('span', { className: 'dsh-beam-settings-label' }, tr('backupLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: exportSettings,
+                    }, tr('exportSettings')),
+                    h('button', {
+                      type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled,
+                      onClick: () => { if (importInputRef.current) importInputRef.current.click(); },
+                    }, tr('importSettings')),
+                    h('input', {
+                      ref: importInputRef, type: 'file', accept: '.json,application/json',
+                      style: { display: 'none' }, onChange: handleImportFile,
+                    }),
+                  ),
+                ),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
+              notice !== '' ? h('p', { className: 'dsh-beam-settings-muted', role: 'status' }, notice) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
               ready && !snapshot.writable ? h('p', { className: 'dsh-beam-settings-muted' }, tr('readOnly')) : null,
             );
