@@ -8,6 +8,8 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const h = React.createElement;
+    let ReactDOM = null;
+    try { ReactDOM = require('react-dom'); } catch (error) {}
 
     const CSS = [
       "@property --dsh-composer-beam-angle { syntax: \"<angle>\"; inherits: false; initial-value: 0deg; }",
@@ -548,7 +550,8 @@ window.__ModuleLoader__.load({
       "  cursor: pointer;",
       "}",
       ".dsh-beam-settings-segment-button.is-active {",
-      "  background: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  /* Deeper blue (5.39:1 with white), because the lighter primary was only 2.33:1 in dark theme. */",
+      "  background: var(--dsw-static-deepseek-600, #4868b2);",
       "  color: #fff;",
       "}",
       ".dsh-beam-settings-segment-button:disabled { opacity: 0.45; cursor: default; }",
@@ -1080,6 +1083,7 @@ window.__ModuleLoader__.load({
       "  .dsh-beam-settings-switch[aria-checked=\"true\"]::after { background: HighlightText; }",
       "  .dsh-beam-settings-swatch, .dsh-beam-settings-preset-swatch { forced-color-adjust: none; }",
       "  .dsh-beam-effort-panel-thumb { border-color: ButtonText; }",
+      "  .dsh-beam-settings button:focus-visible, .dsh-beam-settings input:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }",
       "}",
       "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
       "/* Manual low-motion mode mirrors every prefers-reduced-motion rule above, using a root attribute set from config. */",
@@ -1220,6 +1224,9 @@ window.__ModuleLoader__.load({
     const MODEL_ACCENT_CSS = Object.entries(MODEL_ACCENT_COLORS).map(([key, pair]) =>
       ':root[data-dsh-beam-model="' + key + '"] [data-dsh-composer-beam] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
     let modelAccentEnabled = false;
+    // Last effort hue shown by an EffortPanel. A beam that mounts after the
+    // panel's effect (session switch / remount) picks this up immediately.
+    let activeThinkingHue = '#6ea8fe';
     function syncModelAccent() {
       const root = typeof document !== 'undefined' && document.documentElement ? document.documentElement : null;
       if (root === null) return;
@@ -1456,6 +1463,7 @@ window.__ModuleLoader__.load({
     // segmented control immediately on click; the persisted snapshot catches
     // up asynchronously. Cleared once the stored value matches, or on failure.
     let pendingColorMode = null;
+    let activeActivityHintCount = 0;
     const colorModeListeners = new Set();
     function readColorMode(snapshot) {
       if (snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === pendingColorMode) {
@@ -1859,6 +1867,20 @@ window.__ModuleLoader__.load({
     function joinColorList(list) {
       return list.filter(hex => hex !== '').slice(0, MAX_COLORS).join(',');
     }
+    /** Import path is strict: empty is allowed, every non-empty token must be a valid color. */
+    function parseStrictColorList(input) {
+      if (typeof input !== 'string') return null;
+      if (input.trim() === '') return [];
+      const parts = input.split(',');
+      if (parts.length > MAX_COLORS) return null;
+      const out = [];
+      for (const part of parts) {
+        const hex = normalizeHexColor(part);
+        if (hex === '') return null;
+        out.push(hex);
+      }
+      return out;
+    }
 
     /**
      * Conic ring built from the chosen palette. Each colour owns one contiguous
@@ -2016,9 +2038,17 @@ window.__ModuleLoader__.load({
     }
     function getDocumentPortal(props) {
       if (props && typeof props.useDocumentPortal === 'function') return props.useDocumentPortal();
-      // Older DSH clients did not expose the document portal hook. Degrade
-      // gracefully by rendering inline instead of touching the missing hook.
-      return (portalProps) => portalProps && portalProps.children !== undefined ? portalProps.children : null;
+      // Older DSH clients did not expose the document portal hook. Both
+      // consumers are position:fixed and live inside a backdrop-filtered card,
+      // so an inline fallback would be trapped by that containing block.
+      return (portalProps) => {
+        const children = portalProps && portalProps.children !== undefined ? portalProps.children : null;
+        if (ReactDOM && typeof ReactDOM.createPortal === 'function'
+          && typeof document !== 'undefined' && document.body && children !== null) {
+          return ReactDOM.createPortal(children, document.body);
+        }
+        return children;
+      };
     }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
     /** Each border accepts at most seven colours. */
@@ -2067,9 +2097,9 @@ window.__ModuleLoader__.load({
         const name = typeof item.name === 'string' ? item.name.trim().slice(0, CUSTOM_PRESET_NAME_MAX) : '';
         const idle = parseColorList(Array.isArray(item.idle) ? item.idle.join(',') : item.idle);
         const busy = parseColorList(Array.isArray(item.busy) ? item.busy.join(',') : item.busy);
-        if (!id || !name || seen.has(id) || (idle.length === 0 && busy.length === 0)) continue;
-        seen.add(id);
         const appearance = normalizePresetAppearance(item.appearance);
+        if (!id || !name || seen.has(id) || (idle.length === 0 && busy.length === 0 && !appearance)) continue;
+        seen.add(id);
         out.push({ id, name, idle, busy, ...(appearance ? { appearance } : {}) });
         if (out.length >= MAX_CUSTOM_PRESETS) break;
       }
@@ -2077,6 +2107,29 @@ window.__ModuleLoader__.load({
     }
     function serializeCustomPresets(list) {
       return JSON.stringify(list.map(item => ({ id: item.id, name: item.name, idle: item.idle.slice(), busy: item.busy.slice(), ...(item.appearance ? { appearance: item.appearance } : {}) })));
+    }
+    // Strict import path: stored config may be repaired/sanitized, but a user's
+    // import must fail instead of silently dropping presets they expected to keep.
+    function parseImportedCustomPresets(raw) {
+      let source = raw;
+      if (typeof raw === 'string') {
+        if (raw.trim() === '') return [];
+        try { source = JSON.parse(raw); } catch (error) { return null; }
+      }
+      if (!Array.isArray(source) || source.length > MAX_CUSTOM_PRESETS) return null;
+      const seen = new Set();
+      for (const item of source) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+        if (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(item.id) || seen.has(item.id)) return null;
+        if (typeof item.name !== 'string' || item.name.trim() === '') return null;
+        const idle = parseColorList(Array.isArray(item.idle) ? item.idle.join(',') : item.idle);
+        const busy = parseColorList(Array.isArray(item.busy) ? item.busy.join(',') : item.busy);
+        if (item.appearance !== undefined
+          && (!item.appearance || typeof item.appearance !== 'object' || Array.isArray(item.appearance))) return null;
+        if (idle.length === 0 && busy.length === 0 && item.appearance === undefined) return null;
+        seen.add(item.id);
+      }
+      return normalizeCustomPresets(source);
     }
     let pendingCustomPresets = null;
     function readCustomPresets(snapshot) {
@@ -2147,6 +2200,7 @@ window.__ModuleLoader__.load({
         beam.appendChild(rgb);
         const existing = card.querySelector(':scope > [data-dsh-composer-beam]');
         if (existing !== null) existing.remove();
+        beam.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         card.appendChild(beam);
 
         // Geometry helpers: point on the rounded-rect border at a given arc length,
@@ -2531,6 +2585,8 @@ window.__ModuleLoader__.load({
             const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
             const importInputRef = React.useRef(null);
             const undoTimerRef = React.useRef(0);
+            const colorEscapeRef = React.useRef(false);
+            const colorWriteSeq = React.useRef({ idleColor: 0, busyColor: 0 });
             const timer = React.useRef(0);
             const pending = React.useRef(null);
             React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
@@ -2546,14 +2602,31 @@ window.__ModuleLoader__.load({
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
               pending.current = null;
             };
+            const restoreColorFromStored = (field) => {
+              const snapshotNow = form.getSnapshot();
+              const stored = snapshotNow.status === 'ready' && snapshotNow.value
+                ? parseColorList(snapshotNow.value[field]) : [];
+              const joined = joinColorList(stored);
+              intent.current[field] = null;
+              if (field === 'idleColor') setIdleColors(stored); else setBusyColors(stored);
+              setDraft(field, joined);
+            };
             const writeColor = (field, color) => {
               setFailure('');
               intent.current[field] = color;
+              const seq = ++colorWriteSeq.current[field];
+              const failed = () => {
+                setFailure(tr('saveFailed'));
+                if (colorWriteSeq.current[field] !== seq) return;
+                if (pending.current && pending.current.field === field) return;
+                // The save was rejected: drop the optimistic intent and mirror the
+                // value that is actually persisted instead of leaving the UI stale.
+                restoreColorFromStored(field);
+              };
               try {
                 const result = color === '' ? form.unset(field) : form.set(field, color);
-                Promise.resolve(result).then(ok => { if (!ok) setFailure(tr('saveFailed')); })
-                  .catch(() => setFailure(tr('saveFailed')));
-              } catch (error) { setFailure(tr('saveFailed')); }
+                Promise.resolve(result).then(ok => { if (!ok) failed(); }).catch(failed);
+              } catch (error) { failed(); }
             };
             const flushPending = () => {
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
@@ -3003,7 +3076,10 @@ window.__ModuleLoader__.load({
               setNotice('');
               const copy = {
                 id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
-                name: (source.name + ' ' + tr('presetCopySuffix')).slice(0, CUSTOM_PRESET_NAME_MAX),
+                name: (() => {
+                  const suffix = ' ' + tr('presetCopySuffix');
+                  return (source.name.slice(0, Math.max(0, CUSTOM_PRESET_NAME_MAX - suffix.length)) + suffix).slice(0, CUSTOM_PRESET_NAME_MAX);
+                })(),
                 idle: source.idle.slice(),
                 busy: source.busy.slice(),
               };
@@ -3082,9 +3158,8 @@ window.__ModuleLoader__.load({
               let any = false;
               for (const field of ['idleColor', 'busyColor']) {
                 if (!has(field)) continue;
-                if (typeof settings[field] !== 'string') return null;
-                const list = parseColorList(settings[field]);
-                if (settings[field].trim() !== '' && list.length === 0) return null;
+                const list = parseStrictColorList(settings[field]);
+                if (list === null) return null;
                 out[field] = list;
                 any = true;
               }
@@ -3121,8 +3196,9 @@ window.__ModuleLoader__.load({
                 any = true;
               }
               if (has('customPresets')) {
-                if (typeof settings.customPresets !== 'string' && !Array.isArray(settings.customPresets)) return null;
-                out.customPresets = normalizeCustomPresets(settings.customPresets);
+                const parsedCustomPresets = parseImportedCustomPresets(settings.customPresets);
+                if (parsedCustomPresets === null) return null;
+                out.customPresets = parsedCustomPresets;
                 any = true;
               }
               for (const key of ['lowMotion', 'modelAccent']) {
@@ -3178,7 +3254,7 @@ window.__ModuleLoader__.load({
               undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
             };
             const undoResetSettings = () => {
-              if (!undoReset) return;
+              if (!undoReset || disabled) return;
               const before = undoReset;
               if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
               applyImportedSettings(before, 'undoDone');
@@ -3268,7 +3344,7 @@ window.__ModuleLoader__.load({
                     // One colour is the floor; extra slots can be removed.
                     current.length > 1 ? h('button', {
                       type: 'button', className: 'dsh-beam-settings-remove',
-                      disabled: disabled || rowDisabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
+                      disabled: disabled || rowDisabled, title: tr('removeColor'), 'aria-label': tr('removeColor') + ' ' + (index + 1) + ' — ' + tr(labelKey),
                       onClick: () => removeColor(field, index),
                     }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
                       h('path', { d: 'M4 7h16' }),
@@ -3280,7 +3356,7 @@ window.__ModuleLoader__.load({
                   )),
                   current.length < MAX_COLORS ? h('button', {
                     type: 'button', className: 'dsh-beam-settings-add',
-                    disabled: disabled || rowDisabled, title: tr('addColor'), 'aria-label': tr('addColor'),
+                    disabled: disabled || rowDisabled, title: tr('addColor'), 'aria-label': tr('addColor') + ' — ' + tr(labelKey),
                     onClick: () => addColor(field),
                   }, '+') : null,
                 ),
@@ -3289,11 +3365,15 @@ window.__ModuleLoader__.load({
                   value: text, placeholder: current.length > 0 ? joinColorList(current) : fallback,
                   disabled: disabled || rowDisabled, spellCheck: false, autoComplete: 'off',
                   onChange: event => { setFailure(''); setDraft(field, event.target.value); },
-                  onBlur: () => commitText(field, text, joinColorList(current)),
+                  onBlur: () => {
+                    if (colorEscapeRef.current) { colorEscapeRef.current = false; return; }
+                    commitText(field, text, joinColorList(current));
+                  },
                   onKeyDown: event => {
                     if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
                     else if (event.key === 'Escape') {
                       event.preventDefault();
+                      colorEscapeRef.current = true;
                       setFailure('');
                       setDraft(field, joinColorList(readList(field)));
                       event.currentTarget.blur();
@@ -3521,14 +3601,16 @@ window.__ModuleLoader__.load({
                   (v) => setGlassSetting('glassSaturation', v)) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
-                    h('label', { className: 'dsh-beam-settings-label' }, tr('lowMotion')),
-                    h('span', { className: 'dsh-beam-settings-muted' }, tr('lowMotionHint')),
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-low-motion-label' }, tr('lowMotion')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-low-motion-hint' }, tr('lowMotionHint')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('button', {
                       type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-low-motion-switch',
                       className: 'dsh-beam-settings-switch',
-                      'aria-label': tr('lowMotion'),
+                      'aria-labelledby': 'dsh-beam-settings-low-motion-label',
+                      'aria-describedby': 'dsh-beam-settings-low-motion-hint',
                       'aria-checked': lowMotion ? 'true' : 'false',
                       disabled,
                       onClick: () => setLowMotion(!lowMotion),
@@ -3537,14 +3619,16 @@ window.__ModuleLoader__.load({
                 ),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
-                    h('label', { className: 'dsh-beam-settings-label' }, tr('modelAccent')),
-                    h('span', { className: 'dsh-beam-settings-muted' }, tr('modelAccentHint')),
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-model-accent-label' }, tr('modelAccent')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-model-accent-hint' }, tr('modelAccentHint')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('button', {
                       type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-model-accent-switch',
                       className: 'dsh-beam-settings-switch',
-                      'aria-label': tr('modelAccent'),
+                      'aria-labelledby': 'dsh-beam-settings-model-accent-label',
+                      'aria-describedby': 'dsh-beam-settings-model-accent-hint',
                       'aria-checked': modelAccent ? 'true' : 'false',
                       disabled,
                       onClick: () => setModelAccent(!modelAccent),
@@ -3579,7 +3663,7 @@ window.__ModuleLoader__.load({
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
               notice !== '' || undoReset !== null ? h('div', { className: 'dsh-beam-settings-notice-row', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 notice !== '' ? h('span', { className: 'dsh-beam-settings-muted' }, notice) : null,
-                undoReset !== null ? h('button', { type: 'button', className: 'dsh-beam-settings-undo', onClick: undoResetSettings }, tr('undo')) : null,
+                undoReset !== null ? h('button', { type: 'button', className: 'dsh-beam-settings-undo', disabled, onClick: undoResetSettings }, tr('undo')) : null,
               ) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
               ready && !snapshot.writable ? h('p', { className: 'dsh-beam-settings-muted' }, tr('readOnly')) : null,
@@ -3677,6 +3761,7 @@ window.__ModuleLoader__.load({
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
               const [canvasSizeVersion, setCanvasSizeVersion] = React.useState(0);
+              const [reducedMotion, setReducedMotion] = React.useState(() => prefersReducedMotion());
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
@@ -3697,6 +3782,7 @@ window.__ModuleLoader__.load({
               const latest = React.useRef(null);
               const wheelAccumRef = React.useRef(0);
               const wheelActionRef = React.useRef(null);
+              const flushRef = React.useRef(null);
               const Portal = getDocumentPortal(props);
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
@@ -3824,12 +3910,32 @@ window.__ModuleLoader__.load({
                 if (trackRef.current) trackRef.current.focus({ preventScroll: true });
               }, [open, hasPlace]);
               React.useEffect(() => {
+                if (typeof window === 'undefined') return undefined;
+                const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+                const syncMotion = () => setReducedMotion(prefersReducedMotion());
+                if (media) {
+                  if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMotion);
+                  else if (typeof media.addListener === 'function') media.addListener(syncMotion);
+                }
+                const motionObserver = typeof MutationObserver === 'function' && document.documentElement && document.body
+                  ? new MutationObserver(syncMotion) : null;
+                if (motionObserver && document.documentElement) motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion'] });
+                syncMotion();
+                return () => {
+                  if (media) {
+                    if (typeof media.removeEventListener === 'function') media.removeEventListener('change', syncMotion);
+                    else if (typeof media.removeListener === 'function') media.removeListener(syncMotion);
+                  }
+                  if (motionObserver) motionObserver.disconnect();
+                };
+              }, []);
+              React.useEffect(() => {
                 if (!open || !hasPlace) return undefined;
                 const canvas = canvasRef.current;
                 if (!canvas) return undefined;
                 const context = canvas.getContext('2d');
                 if (!context) return undefined;
-                const reduce = prefersReducedMotion();
+                const reduce = reducedMotion;
                 const width = canvas.clientWidth || 288;
                 const height = canvas.clientHeight || 28;
                 const ratio = window.devicePixelRatio || 1;
@@ -3980,7 +4086,7 @@ window.__ModuleLoader__.load({
                   if (frame !== 0) window.cancelAnimationFrame(frame);
                   if (canvasWakeRef.current === wake) canvasWakeRef.current = null;
                 };
-              }, [open, hasPlace, canvasSizeVersion]);
+              }, [open, hasPlace, canvasSizeVersion, reducedMotion]);
               React.useEffect(() => {
                 const canvas = canvasRef.current;
                 if (!open || !hasPlace || !canvas || typeof ResizeObserver !== 'function') return undefined;
@@ -3993,6 +4099,7 @@ window.__ModuleLoader__.load({
                 return () => observer.disconnect();
               }, [open, hasPlace]);
               React.useEffect(() => () => {
+                if (flushRef.current) flushRef.current();
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
                 dragRatioRef.current = null;
@@ -4037,10 +4144,14 @@ window.__ModuleLoader__.load({
                 // Keep the hue variable scoped to the actual beam element(s).
                 // Writing it on documentElement invalidates inherited styles for
                 // the entire DSH document on every level switch.
+                activeThinkingHue = previewHue;
                 const beams = document.querySelectorAll('[data-dsh-composer-beam]');
                 for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', previewHue);
                 return () => {
-                  for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                  if (activeThinkingHue === previewHue) {
+                    activeThinkingHue = '#6ea8fe';
+                    for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                  }
                 };
               }, [previewHue]);
               if (!data || props.available === false) return null;
@@ -4100,6 +4211,7 @@ window.__ModuleLoader__.load({
                 pending.current = null;
                 if (index !== null) commit(index);
               };
+              flushRef.current = flush;
               const choose = (index) => {
                 if (disabled || index < 0 || index >= choices.length) return;
                 if (index === data.activeIndex && draft === null) return;
@@ -4158,6 +4270,7 @@ window.__ModuleLoader__.load({
                 const labels = panel.querySelectorAll('.dsh-beam-effort-panel-level');
                 for (const [labelIndex, label] of labels.entries()) label.toggleAttribute('data-active', labelIndex === index);
                 liveHueRef.current = nextHue;
+                activeThinkingHue = nextHue;
                 panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
                 // The trigger label lives in the composer toolbar. Rewriting its text
                 // mid-drag forces a large composer relayout (~86ms measured), so it
@@ -4281,6 +4394,7 @@ window.__ModuleLoader__.load({
                   return;
                 }
                 if (open) {
+                  flush();
                   setOpen(false);
                   setDraft(null);
                   setHoverIndex(null);
@@ -4479,8 +4593,12 @@ window.__ModuleLoader__.load({
                 if (!active) return undefined;
                 const root = document.documentElement;
                 if (!root) return undefined;
+                activeActivityHintCount += 1;
                 root.setAttribute('data-dsh-beam-activity-hint', '');
-                return () => { if (root) root.removeAttribute('data-dsh-beam-activity-hint'); };
+                return () => {
+                  activeActivityHintCount = Math.max(0, activeActivityHintCount - 1);
+                  if (activeActivityHintCount === 0) root.removeAttribute('data-dsh-beam-activity-hint');
+                };
               }, [active]);
               React.useEffect(() => {
                 if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
@@ -4488,6 +4606,8 @@ window.__ModuleLoader__.load({
               }, [sessionId]);
               React.useLayoutEffect(() => {
                 if (!active) { setPlace(null); return undefined; }
+                let observer = null;
+                let observedCard = null;
                 const update = () => {
                   const hint = hintRef.current;
                   if (!hint) return;
@@ -4497,6 +4617,11 @@ window.__ModuleLoader__.load({
                     if (rect.width > 0 && rect.height > 0) card = item;
                   }
                   if (!card) { setPlace(null); return; }
+                  if (observer !== null && observedCard !== card) {
+                    observer.disconnect();
+                    observer.observe(card);
+                    observedCard = card;
+                  }
                   const rect = card.getBoundingClientRect();
                   const width = hint.offsetWidth;
                   const height = hint.offsetHeight;
@@ -4504,16 +4629,10 @@ window.__ModuleLoader__.load({
                   left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
                   setPlace({ left, top: rect.top - height / 2 });
                 };
-                update();
                 window.addEventListener('resize', update);
                 window.addEventListener('scroll', update, true);
-                let observer = null;
-                const cards = document.querySelectorAll('[data-composer-card]');
-                const card = cards[cards.length - 1];
-                if (card && typeof ResizeObserver === 'function') {
-                  observer = new ResizeObserver(update);
-                  observer.observe(card);
-                }
+                if (typeof ResizeObserver === 'function') observer = new ResizeObserver(update);
+                update();
                 return () => {
                   window.removeEventListener('resize', update);
                   window.removeEventListener('scroll', update, true);
