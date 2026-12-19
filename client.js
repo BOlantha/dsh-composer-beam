@@ -2825,10 +2825,10 @@ window.__ModuleLoader__.load({
                     }
                   },
                 }),
-                h('button', {
+                current.length > 0 ? h('button', {
                   type: 'button', className: 'dsh-beam-settings-reset',
-                  disabled: disabled || rowDisabled || current.length === 0, onClick: () => resetColor(field),
-                }, tr('reset')),
+                  disabled: disabled || rowDisabled, onClick: () => resetColor(field),
+                }, tr('reset')) : null,
               ),
             );
 
@@ -2880,13 +2880,13 @@ window.__ModuleLoader__.load({
                           onClick: () => removeCustomPreset(preset.id),
                         }, '×'),
                       )),
-                      h('button', {
+                      !presetNaming && customPresets.length < MAX_CUSTOM_PRESETS ? h('button', {
                         type: 'button',
                         className: 'dsh-beam-settings-preset-add',
-                        disabled: disabled || presetNaming || customPresets.length >= MAX_CUSTOM_PRESETS,
-                        title: customPresets.length >= MAX_CUSTOM_PRESETS ? tr('presetLimit') : tr('presetSaveCurrent'),
+                        disabled,
+                        title: tr('presetSaveCurrent'),
                         onClick: () => { setPresetNaming(true); setPresetNameDraft(''); setFailure(''); setNotice(''); },
-                      }, '+ ' + tr('presetSaveCurrent')),
+                      }, '+ ' + tr('presetSaveCurrent')) : null,
                     ),
                     presetNaming ? h('div', { className: 'dsh-beam-settings-preset-namer' },
                       h('input', {
