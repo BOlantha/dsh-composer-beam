@@ -4191,7 +4191,7 @@ window.__ModuleLoader__.load({
                     return { canvas: layer, context: layerContext };
                   } catch (error) { return null; }
                 };
-                // Static star layer for dragging / reduced motion: one drawImage instead of 28 arcs.
+                // Static star layer for reduced motion / low-performance idle: one drawImage instead of 28 arcs. During dragging the stars must keep animating.
                 const starLayer = (() => {
                   const layer = makeLayer(width, height);
                   if (!layer) return null;
@@ -4275,11 +4275,12 @@ window.__ModuleLoader__.load({
                   context.fillRect(0, 0, width, height);
                   context.fillStyle = sky;
                   context.fillRect(0, 0, width, height);
-                  if ((ratioOnCanvas !== null || calmAmbient) && starLayer) {
+                  const starsStill = reduce || (lowPerformanceMode && ratioOnCanvas === null);
+                  if (starsStill && starLayer) {
                     context.drawImage(starLayer, 0, 0, width, height);
                   } else {
                     for (const star of stars) {
-                      context.globalAlpha = calmAmbient ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
+                      context.globalAlpha = starsStill ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
                       context.fillStyle = star.fill;
                       context.beginPath();
                       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
@@ -4325,7 +4326,7 @@ window.__ModuleLoader__.load({
                     if (thumbSprite) context.drawImage(thumbSprite, x - 30, cy - 30, 60, 60);
                     else drawThumbDirect(context, x, cy, hueNow);
                   }
-                  if (!calmAmbient) {
+                  if (!reduce) {
                     for (const star of stars) {
                       star.x += star.drift;
                       if (star.x > width + 2) star.x = -2;
