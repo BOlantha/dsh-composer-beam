@@ -80,7 +80,7 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-rgb { opacity: 0; }",
+      "[data-dsh-composer-beam] > .dsh-beam-rgb { opacity: 0; will-change: opacity; }",
       "[data-dsh-composer-beam] > .dsh-beam-rgb::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
@@ -116,6 +116,7 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
+      "  will-change: opacity;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
       "  content: \"\";",
@@ -171,6 +172,22 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
       "  opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));",
+      "}",
+      // Idle prewarm: the busy ring and busy halo are kept painted at a tiny
+      // opacity while idle (and during the startup sweep), so the GPU has already
+      // rasterised their conic gradients, masks and blur before the first switch
+      // to busy. Without this, the very first idle -> busy switch froze the
+      // renderer for ~180-230ms while those layers were built on demand; later
+      // switches were already smooth. 0.002 is invisible, and will-change keeps
+      // the cross-fade on the compositor. Reduced motion keeps the same layers
+      // without animation.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb {",
+      "  opacity: 0.002;",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy {",
+      "  opacity: 0.002;",
       "}",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
