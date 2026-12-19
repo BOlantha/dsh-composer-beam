@@ -23,6 +23,8 @@ export const Config = z.object({
   glassOpacity: z.number().min(0).max(100).default(60).volatile(),
   glassBlur: z.number().min(0).max(40).default(18).volatile(),
   glassSaturation: z.number().min(0).max(200).default(145).volatile(),
+  /** User-saved color presets as a JSON string (up to 8 small labelled idle/busy palettes). */
+  customPresets: z.string().default('').volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
 })

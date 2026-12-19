@@ -462,6 +462,58 @@ window.__ModuleLoader__.load({
       "@media (hover: hover) { .dsh-beam-settings-preset:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
       ".dsh-beam-settings-preset:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
       ".dsh-beam-settings-preset:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-wrap {",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 2px;",
+      "}",
+      ".dsh-beam-settings-preset-remove {",
+      "  width: 20px;",
+      "  height: 20px;",
+      "  padding: 0;",
+      "  border: 0;",
+      "  border-radius: 50%;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-tertiary);",
+      "  font-size: 14px;",
+      "  line-height: 20px;",
+      "  cursor: pointer;",
+      "}",
+      "@media (hover: hover) { .dsh-beam-settings-preset-remove:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-remove:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-add {",
+      "  height: 30px;",
+      "  padding: 0 10px;",
+      "  border: 0.5px dashed var(--dsw-alias-border-l3);",
+      "  border-radius: 999px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  cursor: pointer;",
+      "}",
+      "@media (hover: hover) { .dsh-beam-settings-preset-add:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-add:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-add:focus-visible, .dsh-beam-settings-preset-remove:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      ".dsh-beam-settings-preset-controls { flex-direction: column; align-items: flex-end; gap: 8px; }",
+      ".dsh-beam-settings-preset-namer { display: flex; align-items: center; gap: 6px; }",
+      ".dsh-beam-settings-preset-name {",
+      "  box-sizing: border-box;",
+      "  width: 160px;",
+      "  height: 30px;",
+      "  padding: 0 9px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-primary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  outline: none;",
+      "}",
+      ".dsh-beam-settings-preset-name:focus-visible { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent); }",
+      ".dsh-beam-settings-preset-name::placeholder { color: var(--dsw-alias-label-tertiary); }",
+      ".dsh-beam-settings-preset-name:disabled { opacity: 0.45; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
       "  padding: 2px;",
@@ -986,6 +1038,31 @@ window.__ModuleLoader__.load({
       "}",
       "@keyframes dsh-beam-queue-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }",
       "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
+      "/* Light theme: semantic text/surfaces already come from host tokens; deepen the fixed pastel busy palette and accent lines so they keep contrast on white. */",
+      "body:not([data-ds-dark-theme]) [data-dsh-composer-beam] {",
+      "  --dsh-beam-busy-1: #2f7be8;",
+      "  --dsh-beam-busy-2: #4868ef;",
+      "  --dsh-beam-busy-3: #7654e6;",
+      "  --dsh-beam-busy-4: #b64ccf;",
+      "  --dsh-beam-busy-5: #de5689;",
+      "  --dsh-beam-busy-6: #2f9fd5;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-queue-dock] > div::after {",
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-approval-key] > div::after,",
+      "body:not([data-ds-dark-theme]) [data-question-key] > section::after,",
+      "body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after {",
+      "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #a96500 0deg, #bf7a00 68deg, #e4b42f 118deg, #d89400 166deg, #b97100 232deg, #c47a00 300deg, #a96500 360deg);",
+      "}",
+      "@media (forced-colors: active) {",
+      "  [data-dsh-composer-beam] > span, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
+      "  .dsh-beam-settings-preset.is-active, .dsh-beam-settings-segment-button.is-active, .dsh-beam-effort-panel-level[data-active] { outline: 2px solid Highlight !important; outline-offset: 1px; }",
+      "  .dsh-beam-settings-switch[aria-checked=\"true\"] { background: Highlight !important; border-color: Highlight !important; }",
+      "  .dsh-beam-settings-switch[aria-checked=\"true\"]::after { background: HighlightText; }",
+      "  .dsh-beam-settings-swatch, .dsh-beam-settings-preset-swatch { forced-color-adjust: none; }",
+      "  .dsh-beam-effort-panel-thumb { border-color: ButtonText; }",
+      "}",
       "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
     ].join('\n');
 
@@ -1447,6 +1524,16 @@ window.__ModuleLoader__.load({
         importDone: '设置已导入。',
         exportFailed: '无法导出设置。',
         exportDone: '设置已导出为 dsh-composer-beam-settings.json。',
+        presetSaveCurrent: '保存当前配色',
+        presetNamePlaceholder: '预设名称',
+        presetSave: '保存',
+        presetCancel: '取消',
+        removePreset: '删除预设',
+        presetNameRequired: '请输入预设名称。',
+        presetLimit: '最多保存 8 个自定义预设。',
+        presetSaved: '配色预设已保存。',
+        resetAll: '恢复全部默认',
+        resetDone: '已恢复全部默认设置。',
         colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
@@ -1521,6 +1608,16 @@ window.__ModuleLoader__.load({
         importDone: 'Settings imported.',
         exportFailed: 'Could not export settings.',
         exportDone: 'Settings exported as dsh-composer-beam-settings.json.',
+        presetSaveCurrent: 'Save current colors',
+        presetNamePlaceholder: 'Preset name',
+        presetSave: 'Save',
+        presetCancel: 'Cancel',
+        removePreset: 'Delete preset',
+        presetNameRequired: 'Enter a preset name.',
+        presetLimit: 'Up to 8 custom presets.',
+        presetSaved: 'Color preset saved.',
+        resetAll: 'Reset all to defaults',
+        resetDone: 'All settings were reset to defaults.',
         colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
@@ -1726,6 +1823,51 @@ window.__ModuleLoader__.load({
       { id: 'dusk', labelKey: 'presetDusk', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'] },
       { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'] },
     ];
+    const MAX_CUSTOM_PRESETS = 8;
+    const CUSTOM_PRESET_NAME_MAX = 16;
+    function normalizeCustomPresets(raw) {
+      let source = raw;
+      if (typeof raw === 'string') {
+        if (raw.trim() === '') return [];
+        try { source = JSON.parse(raw); } catch (error) { return []; }
+      }
+      if (!Array.isArray(source)) return [];
+      const out = [];
+      const seen = new Set();
+      for (const item of source) {
+        if (!item || typeof item !== 'object') continue;
+        const id = typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(item.id) ? item.id : null;
+        const name = typeof item.name === 'string' ? item.name.trim().slice(0, CUSTOM_PRESET_NAME_MAX) : '';
+        const idle = parseColorList(Array.isArray(item.idle) ? item.idle.join(',') : item.idle);
+        const busy = parseColorList(Array.isArray(item.busy) ? item.busy.join(',') : item.busy);
+        if (!id || !name || seen.has(id) || (idle.length === 0 && busy.length === 0)) continue;
+        seen.add(id);
+        out.push({ id, name, idle, busy });
+        if (out.length >= MAX_CUSTOM_PRESETS) break;
+      }
+      return out;
+    }
+    function serializeCustomPresets(list) {
+      return JSON.stringify(list.map(item => ({ id: item.id, name: item.name, idle: item.idle.slice(), busy: item.busy.slice() })));
+    }
+    let pendingCustomPresets = null;
+    function readCustomPresets(snapshot) {
+      if (pendingCustomPresets !== null && snapshot.status === 'ready'
+        && snapshot.value && snapshot.value.customPresets === pendingCustomPresets) {
+        pendingCustomPresets = null;
+      }
+      return normalizeCustomPresets(pendingCustomPresets !== null
+        ? pendingCustomPresets
+        : (snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined));
+    }
+    function setPendingCustomPresets(serialized) {
+      pendingCustomPresets = serialized;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingCustomPresets(serialized) {
+      if (pendingCustomPresets === serialized) pendingCustomPresets = null;
+      for (const listener of colorModeListeners) listener();
+    }
     /** Every attribute this plugin writes onto host markup, with its selector. */
     const DECORATIONS = [
       ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
@@ -2125,6 +2267,8 @@ window.__ModuleLoader__.load({
             const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
             const [notice, setNotice] = React.useState('');
+            const [presetNaming, setPresetNaming] = React.useState(false);
+            const [presetNameDraft, setPresetNameDraft] = React.useState('');
             const importInputRef = React.useRef(null);
             const timer = React.useRef(0);
             const pending = React.useRef(null);
@@ -2408,6 +2552,7 @@ window.__ModuleLoader__.load({
               }
             };
 
+            const customPresets = readCustomPresets(snapshot);
             const presetActive = (preset) => customMode
               && joinColorList(idleColors) === joinColorList(preset.idle)
               && joinColorList(busyColors) === joinColorList(preset.busy);
@@ -2433,6 +2578,42 @@ window.__ModuleLoader__.load({
               writeColor('idleColor', idleJoined);
               writeColor('busyColor', busyJoined);
               if (colorMode !== 'custom') setColorMode('custom');
+            };
+            const saveCustomPresets = (list) => {
+              const serialized = serializeCustomPresets(list);
+              setPendingCustomPresets(serialized);
+              try {
+                const result = form.set('customPresets', serialized);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); }
+                }).catch(() => { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); });
+              } catch (error) {
+                clearPendingCustomPresets(serialized);
+                setFailure(tr('saveFailed'));
+              }
+            };
+            const addCustomPreset = () => {
+              if (disabled) return;
+              const name = presetNameDraft.trim().slice(0, CUSTOM_PRESET_NAME_MAX);
+              if (name === '') { setFailure(tr('presetNameRequired')); return; }
+              if (customPresets.length >= MAX_CUSTOM_PRESETS) { setFailure(tr('presetLimit')); return; }
+              setFailure('');
+              const preset = {
+                id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                name,
+                idle: idleColors.slice(),
+                busy: busyColors.slice(),
+              };
+              saveCustomPresets(customPresets.concat(preset));
+              setPresetNaming(false);
+              setPresetNameDraft('');
+              setNotice(tr('presetSaved'));
+            };
+            const removeCustomPreset = (id) => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              saveCustomPresets(customPresets.filter(preset => preset.id !== id));
             };
 
             const importPayload = (raw) => {
@@ -2483,9 +2664,14 @@ window.__ModuleLoader__.load({
                 out[key] = normalizeGlassSetting(key, settings[key]);
                 any = true;
               }
+              if (has('customPresets')) {
+                if (typeof settings.customPresets !== 'string' && !Array.isArray(settings.customPresets)) return null;
+                out.customPresets = normalizeCustomPresets(settings.customPresets);
+                any = true;
+              }
               return any ? out : null;
             };
-            const applyImportedSettings = (next) => {
+            const applyImportedSettings = (next, doneLabel = 'importDone') => {
               clearPending();
               setFailure('');
               setNotice('');
@@ -2507,8 +2693,20 @@ window.__ModuleLoader__.load({
               for (const key of Object.keys(GLASS_RANGES)) {
                 if (next[key] !== undefined) setGlassSetting(key, next[key]);
               }
+              if (Array.isArray(next.customPresets)) saveCustomPresets(next.customPresets);
               if (next.colorMode !== undefined) setColorMode(next.colorMode);
-              setNotice(tr('importDone'));
+              setNotice(tr(doneLabel));
+            };
+            const resetAllSettings = () => {
+              if (disabled) return;
+              setPresetNaming(false);
+              setPresetNameDraft('');
+              applyImportedSettings({
+                idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
+                glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
+                glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
+                glassSaturation: 145, customPresets: [],
+              }, 'resetDone');
             };
             const exportSettings = () => {
               if (disabled) return;
@@ -2519,6 +2717,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
+                  customPresets,
                 },
               };
               try {
@@ -2644,21 +2843,73 @@ window.__ModuleLoader__.load({
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('presetLabel')),
                   ),
-                  h('div', { className: 'dsh-beam-settings-controls' },
+                  h('div', { className: 'dsh-beam-settings-controls dsh-beam-settings-preset-controls' },
                     h('div', { className: 'dsh-beam-settings-presets', role: 'group', 'aria-label': tr('presetLabel') },
-                      APPEARANCE_PRESETS.map(preset => h('button', {
-                        key: preset.id,
-                        type: 'button',
-                        disabled,
-                        className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
-                        'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                        title: tr(preset.labelKey),
-                        onClick: () => applyPreset(preset),
-                      },
-                        h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
-                        h('span', null, tr(preset.labelKey)),
+                      APPEARANCE_PRESETS.map(preset => h('span', { key: preset.id, className: 'dsh-beam-settings-preset-wrap' },
+                        h('button', {
+                          type: 'button',
+                          disabled,
+                          className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
+                          'aria-pressed': presetActive(preset) ? 'true' : 'false',
+                          title: tr(preset.labelKey),
+                          onClick: () => applyPreset(preset),
+                        },
+                          h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                          h('span', null, tr(preset.labelKey)),
+                        ),
                       )),
+                      customPresets.map(preset => h('span', { key: preset.id, className: 'dsh-beam-settings-preset-wrap' },
+                        h('button', {
+                          type: 'button',
+                          disabled,
+                          className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
+                          'aria-pressed': presetActive(preset) ? 'true' : 'false',
+                          title: preset.name,
+                          onClick: () => applyPreset(preset),
+                        },
+                          h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                          h('span', null, preset.name),
+                        ),
+                        h('button', {
+                          type: 'button',
+                          className: 'dsh-beam-settings-preset-remove',
+                          disabled,
+                          title: tr('removePreset') + ': ' + preset.name,
+                          'aria-label': tr('removePreset') + ': ' + preset.name,
+                          onClick: () => removeCustomPreset(preset.id),
+                        }, '×'),
+                      )),
+                      h('button', {
+                        type: 'button',
+                        className: 'dsh-beam-settings-preset-add',
+                        disabled: disabled || presetNaming || customPresets.length >= MAX_CUSTOM_PRESETS,
+                        title: customPresets.length >= MAX_CUSTOM_PRESETS ? tr('presetLimit') : tr('presetSaveCurrent'),
+                        onClick: () => { setPresetNaming(true); setPresetNameDraft(''); setFailure(''); setNotice(''); },
+                      }, '+ ' + tr('presetSaveCurrent')),
                     ),
+                    presetNaming ? h('div', { className: 'dsh-beam-settings-preset-namer' },
+                      h('input', {
+                        type: 'text', className: 'dsh-beam-settings-preset-name',
+                        value: presetNameDraft, maxLength: CUSTOM_PRESET_NAME_MAX,
+                        placeholder: tr('presetNamePlaceholder'), 'aria-label': tr('presetNamePlaceholder'),
+                        autoFocus: true, spellCheck: false, disabled,
+                        onChange: event => { setFailure(''); setPresetNameDraft(event.target.value); },
+                        onKeyDown: event => {
+                          if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); addCustomPreset(); }
+                          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFailure(''); setPresetNameDraft(''); setPresetNaming(false); }
+                        },
+                      }),
+                      h('button', {
+                        type: 'button', className: 'dsh-beam-settings-reset',
+                        disabled: disabled || presetNameDraft.trim() === '',
+                        onClick: addCustomPreset,
+                      }, tr('presetSave')),
+                      h('button', {
+                        type: 'button', className: 'dsh-beam-settings-reset',
+                        disabled,
+                        onClick: () => { setPresetNaming(false); setPresetNameDraft(''); setFailure(''); },
+                      }, tr('presetCancel')),
+                    ) : null,
                   ),
                 ),
                 h('div', { className: 'dsh-beam-settings-row' },
@@ -2771,6 +3022,10 @@ window.__ModuleLoader__.load({
                     h('span', { className: 'dsh-beam-settings-label' }, tr('backupLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: resetAllSettings,
+                    }, tr('resetAll')),
                     h('button', {
                       type: 'button', className: 'dsh-beam-settings-reset',
                       disabled, onClick: exportSettings,
