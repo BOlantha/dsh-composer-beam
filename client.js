@@ -260,6 +260,13 @@ window.__ModuleLoader__.load({
       "  font-size: 14px;",
       "  line-height: 20px;",
       "}",
+      ".dsh-beam-settings-hint {",
+      "  display: block;",
+      "  margin-top: 2px;",
+      "  color: var(--dsw-alias-label-tertiary);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "}",
       ".dsh-beam-settings-controls {",
       "  display: flex;",
       "  flex: none;",
@@ -1326,6 +1333,14 @@ window.__ModuleLoader__.load({
       const pending = readPendingField('colorMode', snapshot, (s, value) => storedColorMode(s) === value);
       return pending ? pending.value : storedColorMode(snapshot);
     }
+    function storedColorField(snapshot, field) {
+      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value[field] : undefined;
+      return typeof stored === 'string' ? stored : '';
+    }
+    function readColorField(snapshot, field) {
+      const pending = readPendingField(field, snapshot, (s, value) => joinColorList(parseColorList(storedColorField(s, field))) === joinColorList(parseColorList(value)));
+      return pending ? pending.value : storedColorField(snapshot, field);
+    }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
     function normalizeGlowStrength(value) {
@@ -1469,6 +1484,10 @@ window.__ModuleLoader__.load({
         backupLabel: '设置备份',
         exportSettings: '导出设置',
         importSettings: '导入设置',
+        resetAllLabel: '恢复默认设置',
+        resetAllHint: '将配色、光晕与毛玻璃全部恢复为默认值。',
+        resetAllAction: '一键恢复默认',
+        resetAllDone: '已恢复默认设置。',
         importInvalid: '无法导入：设置文件格式不正确。',
         importDone: '设置已导入。',
         exportFailed: '无法导出设置。',
@@ -1543,6 +1562,10 @@ window.__ModuleLoader__.load({
         backupLabel: 'Settings backup',
         exportSettings: 'Export settings',
         importSettings: 'Import settings',
+        resetAllLabel: 'Restore defaults',
+        resetAllHint: 'Reset colors, glow and frosted glass to their defaults.',
+        resetAllAction: 'Restore all defaults',
+        resetAllDone: 'Defaults restored.',
         importInvalid: 'Could not import: invalid settings file.',
         importDone: 'Settings imported.',
         exportFailed: 'Could not export settings.',
@@ -2125,6 +2148,8 @@ window.__ModuleLoader__.load({
               const snapshot = form.getSnapshot();
               if (snapshot.status !== 'ready') { style.textContent = ''; return; }
               const effective = Object.assign({}, snapshot.value, {
+                idleColor: readColorField(snapshot, 'idleColor'),
+                busyColor: readColorField(snapshot, 'busyColor'),
                 colorMode: readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom',
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
@@ -2168,12 +2193,22 @@ window.__ModuleLoader__.load({
             };
             const writeColor = (field, color) => {
               setFailure('');
+              setNotice('');
               intent.current[field] = color;
-              try {
-                const result = color === '' ? form.unset(field) : form.set(field, color);
-                Promise.resolve(result).then(ok => { if (!ok) setFailure(tr('saveFailed')); })
-                  .catch(() => setFailure(tr('saveFailed')));
-              } catch (error) { setFailure(tr('saveFailed')); }
+              // Publish the chosen colour right away so the injected CSS and the
+              // swatch preview flip with the click, not when the save lands.
+              writeOptimistic([{ field, value: color }], () => (color === '' ? form.unset(field) : form.set(field, color)))
+                .then(ok => {
+                  if (ok) return;
+                  if (intent.current[field] !== color) return;
+                  // This write was the latest intent and failed: put the swatch
+                  // and hex draft back to what is actually stored.
+                  intent.current[field] = null;
+                  const list = parseColorList(storedColorField(form.getSnapshot(), field));
+                  if (field === 'idleColor') { setIdleColors(list); setIdleText(joinColorList(list)); }
+                  else { setBusyColors(list); setBusyText(joinColorList(list)); }
+                  setFailure(tr('saveFailed'));
+                });
             };
             const flushPending = () => {
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
@@ -2280,12 +2315,14 @@ window.__ModuleLoader__.load({
             const glowGeometry = readGlowGeometry(snapshot);
             const setGlowStrength = (next) => {
               setFailure('');
+              setNotice('');
               const clamped = normalizeGlowStrength(next);
               writeOptimistic([{ field: 'glowOpacity', value: clamped }], () => form.set('glowOpacity', clamped))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
             const setGlowGeometry = (key, next) => {
               setFailure('');
+              setNotice('');
               const clamped = normalizeGlowGeometry(key, next);
               writeOptimistic([{ field: key, value: clamped }], () => form.set(key, clamped))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
@@ -2295,18 +2332,68 @@ window.__ModuleLoader__.load({
             // of a switch. Hosts without form.mutate fall back to individual
             // writes; single-field writes keep using form.set directly.
             const writeFields = (updates) => {
-              if (updates.length === 1) return form.set(updates[0].field, updates[0].value);
-              if (typeof form.mutate === 'function') {
-                return form.mutate(updates.map(update => ({ op: 'set', path: [update.field], value: update.value })));
+              const single = updates.length === 1 ? updates[0] : null;
+              if (single) {
+                return single.op === 'unset' && typeof form.unset === 'function'
+                  ? form.unset(single.field) : form.set(single.field, single.value);
               }
-              return Promise.all(updates.map(update => form.set(update.field, update.value)))
+              if (typeof form.mutate === 'function') {
+                return form.mutate(updates.map(update => update.op === 'unset'
+                  ? { op: 'unset', path: [update.field] }
+                  : { op: 'set', path: [update.field], value: update.value }));
+              }
+              return Promise.all(updates.map(update => update.op === 'unset' && typeof form.unset === 'function'
+                ? form.unset(update.field) : form.set(update.field, update.value)))
                 .then(results => results.every(Boolean));
+            };
+            // One click restores every appearance setting to its default: the two
+            // colour fields are unset (empty follows the host theme) and all other
+            // fields are set to the schema defaults in one atomic mutation. The UI
+            // and injected CSS flip immediately; a failed write rolls back.
+            const resetAllSettings = () => {
+              if (disabled) return;
+              clearPending();
+              setFailure('');
+              setNotice('');
+              const updates = [
+                { field: 'idleColor', value: '', op: 'unset' },
+                { field: 'busyColor', value: '', op: 'unset' },
+                { field: 'colorMode', value: 'custom' },
+                { field: 'glow', value: true },
+                { field: 'glowOpacity', value: normalizeGlowStrength(0.3) },
+              ];
+              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
+                updates.push({ field: key, value: GLOW_GEOMETRY_DEFAULTS[key] });
+              }
+              updates.push({ field: 'glowGeometryMode', value: 'separate' });
+              for (const key of Object.keys(GLASS_DEFAULTS)) {
+                updates.push({ field: key, value: GLASS_DEFAULTS[key] });
+              }
+              intent.current.idleColor = '';
+              intent.current.busyColor = '';
+              setIdleColors([]);
+              setBusyColors([]);
+              setIdleText('');
+              setBusyText('');
+              writeOptimistic(updates, () => writeFields(updates)).then(ok => {
+                if (ok) { setNotice(tr('resetAllDone')); return; }
+                const current = form.getSnapshot();
+                for (const field of ['idleColor', 'busyColor']) {
+                  if (intent.current[field] !== '') continue;
+                  const list = parseColorList(storedColorField(current, field));
+                  intent.current[field] = null;
+                  if (field === 'idleColor') { setIdleColors(list); setIdleText(joinColorList(list)); }
+                  else { setBusyColors(list); setBusyText(joinColorList(list)); }
+                }
+                setFailure(tr('saveFailed'));
+              });
             };
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
             const setGlowGeometryLinked = (keys, next) => {
               setFailure('');
+              setNotice('');
               const updates = keys.map(key => ({ field: key, value: normalizeGlowGeometry(key, next) }));
               writeOptimistic(updates, () => writeFields(updates))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
@@ -2335,6 +2422,7 @@ window.__ModuleLoader__.load({
             const glowGeometryLinked = glowGeometryMode === 'linked';
             const setGlowGeometryMode = (next) => {
               setFailure('');
+              setNotice('');
               const mode = next === 'linked' ? 'linked' : 'separate';
               if (mode === 'linked') {
                 // Flatten both axes to the average of the values on screen, so
@@ -2379,6 +2467,7 @@ window.__ModuleLoader__.load({
             }, []);
             const setColorMode = (next) => {
               setFailure('');
+              setNotice('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
               writeOptimistic([{ field: 'colorMode', value: mode }], () => form.set('colorMode', mode))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
@@ -2765,6 +2854,18 @@ window.__ModuleLoader__.load({
                       ref: importInputRef, type: 'file', accept: '.json,application/json',
                       style: { display: 'none' }, onChange: handleImportFile,
                     }),
+                  ),
+                ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('span', { className: 'dsh-beam-settings-label' }, tr('resetAllLabel')),
+                    h('span', { className: 'dsh-beam-settings-hint' }, tr('resetAllHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: resetAllSettings,
+                    }, tr('resetAllAction')),
                   ),
                 ),
               ),
