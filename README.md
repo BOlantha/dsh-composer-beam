@@ -50,7 +50,6 @@
 
 ## 致谢与许可
 
-- 视觉、预算文案与部分交互参考了 [dsh-claude-slider](https://github.com/yicun0316/dsh-claude-slider)（MIT，Copyright (c) 2026 yicun0316），未包含它的宠物、皮肤、音效等功能。
 - 光效气质参考 Gemini 的雾感「neural expressive」设计；不使用 Gemini 的品牌色或素材。
 - 模型品牌标志来自 MIT 许可的 @lobehub/icons 静态集与 CC0 的 simple-icons（Gemini）。
 - 本项目以 [MIT License](LICENSE) 发布。
