@@ -1100,35 +1100,43 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-reduced-motion] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none; }",
     ].join('\n');
 
-    // Flowing border for the session's todo strip (collapsed or expanded). It
-    // uses the same blue-violet sweep language as the queue dock.
+    // Flowing border for the session todo strip. Active work is a blue-violet
+    // sweep; completion fades that out, then fills the rounded border with a
+    // calmer green ring plus a slow highlight. State comes from the header text.
     const TODO_GLOW_CSS = [
-      '[data-testid="todo-panel"][data-dsh-beam-todo-active] { position: relative; isolation: isolate; }',
-      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::after {',
-      '  content: "";',
-      '  position: absolute;',
-      '  inset: 0;',
-      '  z-index: 5;',
-      '  padding: 1.5px;',
-      '  border-radius: inherit;',
-      '  pointer-events: none;',
-      '  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(134, 188, 255, 0.14) 16%, rgba(134, 188, 255, 0.62) 20%, #86bcff 22%, #e5ddff 25%, #f3f5ff 26.5%, #cbb8ff 28%, rgba(134, 188, 255, 0.38) 32%, transparent 38%, transparent 62%, rgba(134, 188, 255, 0.14) 66%, rgba(134, 188, 255, 0.62) 70%, #86bcff 72%, #e5ddff 75%, #f3f5ff 76.5%, #cbb8ff 78%, rgba(134, 188, 255, 0.38) 82%, transparent 88%, transparent 100%);',
-      '  background-size: 200% 100%;',
-      '  background-repeat: repeat-x;',
-      '  background-position: 200% 0;',
-      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
-      '  -webkit-mask-composite: xor;',
-      '  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
-      '  mask-composite: exclude;',
-      '  opacity: 0.86;',
-      '  animation: dsh-beam-todo-sweep 7s linear infinite;',
+      '[data-testid="todo-panel"] { position: relative; isolation: isolate; }',
+      '[data-testid="todo-panel"]::before, [data-testid="todo-panel"]::after {',
+      '  content: "";', '  position: absolute;', '  inset: 0;', '  z-index: 5;', '  padding: 1.5px;', '  border-radius: inherit;', '  pointer-events: none;',
+      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);', '  -webkit-mask-composite: xor;', '  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);', '  mask-composite: exclude;',
+      '  background-size: 200% 100%;', '  background-repeat: repeat-x;', '  background-position: 200% 0;',
+      '}',
+      '[data-testid="todo-panel"]::before {',
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(134, 188, 255, 0.14) 16%, rgba(134, 188, 255, 0.62) 20%, #86bcff 22%, #e5ddff 25%, #f3f5ff 26.5%, #cbb8ff 28%, rgba(134, 188, 255, 0.38) 32%, transparent 38%, transparent 62%, rgba(134, 188, 255, 0.14) 66%, rgba(134, 188, 255, 0.62) 70%, #86bcff 72%, #e5ddff 75%, #f3f5ff 76.5%, #cbb8ff 78%, rgba(134, 188, 255, 0.38) 82%, transparent 88%, transparent 100%);",
+      '  opacity: 0;', '  transition: opacity 480ms ease;', '  animation: dsh-beam-todo-sweep 7s linear infinite;',
+      '}',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      '[data-testid="todo-panel"]::after {',
+      '  background-color: #27b681;',
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 18%, rgba(222, 255, 237, 0.12) 22%, rgba(236, 255, 243, 0.66) 26%, #d9ffeb 28%, #9df5c9 30%, rgba(157, 245, 201, 0.32) 32%, transparent 36%, transparent 64%, rgba(222, 255, 237, 0.12) 68%, rgba(236, 255, 243, 0.66) 72%, #d9ffeb 74%, #9df5c9 76%, transparent 82%, transparent 100%);",
+      '  opacity: 0; clip-path: inset(0 100% 0 0);',
+      '}',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-done]::after {',
+      '  animation: dsh-beam-todo-green-fill 850ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both, dsh-beam-todo-sweep 9s linear infinite 1350ms;',
       '}',
       '@keyframes dsh-beam-todo-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }',
-      '@media (hover: hover) { [data-testid="todo-panel"][data-dsh-beam-todo-active]:hover::after { opacity: 1; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { animation: none; background-position: 50% 0; } }',
-      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { animation: none; background-position: 50% 0; }',
-      'body:not([data-ds-dark-theme]) [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }',
-      '@media (forced-colors: active) { [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { display: none !important; } }',
+      '@keyframes dsh-beam-todo-green-fill { from { opacity: 0; clip-path: inset(0 100% 0 0); } 20% { opacity: 0.72; } to { opacity: 0.62; clip-path: inset(0 0 0 0); } }',
+      '@media (hover: hover) { [data-testid="todo-panel"][data-dsh-beam-todo-active]:hover::before { opacity: 1; } }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-testid="todo-panel"]::before { animation: none; transition: none; background-position: 50% 0; }',
+      '  [data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      '  [data-testid="todo-panel"][data-dsh-beam-todo-done]::after { animation: none; clip-path: none; opacity: 0.6; background-position: 50% 0; }',
+      '}',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"]::before { animation: none; transition: none; background-position: 50% 0; }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-done]::after { animation: none; clip-path: none; opacity: 0.6; background-position: 50% 0; }',
+      "body:not([data-ds-dark-theme]) [data-testid=\"todo-panel\"]::before { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }",
+      "body:not([data-ds-dark-theme]) [data-testid=\"todo-panel\"]::after { background-color: #1d9a69; background-image: linear-gradient(100deg, transparent 0%, transparent 18%, rgba(255, 255, 255, 0.20) 22%, rgba(255, 255, 255, 0.78) 26%, #ffffff 28%, #a7f3d0 30%, rgba(167, 243, 208, 0.32) 32%, transparent 36%, transparent 64%, rgba(255, 255, 255, 0.20) 68%, rgba(255, 255, 255, 0.78) 72%, #ffffff 74%, #a7f3d0 76%, transparent 82%, transparent 100%); }",
+      '@media (forced-colors: active) { [data-testid="todo-panel"]::before, [data-testid="todo-panel"]::after { display: none !important; } }',
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -1245,16 +1253,22 @@ window.__ModuleLoader__.load({
       }
     }
     const TODO_ACTIVE_TEXT = /(?:进行中|進行中|in progress|en progreso|en cours|in Bearbeitung|в процессе|em andamento)/i;
+    const TODO_DONE_TEXT = /(?:已完成|completed|完了|completado|terminé|abgeschlossen|завершено|concluído)/i;
+    function setTodoFlag(panel, attribute, on) {
+      if (on) {
+        if (!panel.hasAttribute(attribute)) panel.setAttribute(attribute, '');
+      } else if (panel.hasAttribute(attribute)) {
+        panel.removeAttribute(attribute);
+      }
+    }
     function decorateTodoState() {
       for (const panel of document.querySelectorAll('[data-testid="todo-panel"]')) {
         const header = panel.querySelector('button[aria-expanded]');
         const text = (header || panel).textContent || '';
         const active = TODO_ACTIVE_TEXT.test(text);
-        if (active) {
-          if (!panel.hasAttribute('data-dsh-beam-todo-active')) panel.setAttribute('data-dsh-beam-todo-active', '');
-        } else if (panel.hasAttribute('data-dsh-beam-todo-active')) {
-          panel.removeAttribute('data-dsh-beam-todo-active');
-        }
+        const done = !active && TODO_DONE_TEXT.test(text);
+        setTodoFlag(panel, 'data-dsh-beam-todo-active', active);
+        setTodoFlag(panel, 'data-dsh-beam-todo-done', done);
       }
     }
     // Reasoning-effort chip: the host prints the effort name as flat caption
@@ -2083,6 +2097,7 @@ window.__ModuleLoader__.load({
       ['[data-dsh-native-effort-row]', 'data-dsh-native-effort-row'],
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
       ['[data-dsh-beam-todo-active]', 'data-dsh-beam-todo-active'],
+      ['[data-dsh-beam-todo-done]', 'data-dsh-beam-todo-done'],
     ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker. Both
