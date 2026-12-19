@@ -11,7 +11,7 @@ export const Config = z.object({
   glow: z.boolean().default(true).volatile(),
   /** Glow opacity 0–1. Default 0.3 matches the original soft halo strength. */
   glowOpacity: z.number().min(0).max(1).default(0.3).volatile(),
-  /** Per-axis glow edge strength (%) and inward fade length (px). */
+  /** Per-axis glow edge strength (%) and glow fade length (px, inward and outward). */
   glowSideSize: z.number().min(0).max(100).default(60).volatile(),
   glowSideLength: z.number().min(0).max(48).default(14).volatile(),
   glowVerticalSize: z.number().min(0).max(100).default(80).volatile(),

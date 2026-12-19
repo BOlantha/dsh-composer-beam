@@ -85,26 +85,31 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
-      // Inward glow: the ring's own gradient blurred so it is brightest at the
-      // border and dissolves before reaching the text. There is one glow layer
-      // per ring, each with that ring's fixed spin duration, so it stays
-      // phase-locked with its ring. State changes only cross-fade opacity; they
-      // never touch animation-duration (which made the highlight jump every
-      // time idle and busy swapped).
+      // Two-way glow: the ring's own gradient blurred so it is brightest at
+      // the border and dissolves both inward (toward the text) and outward
+      // (beyond the card). There is one glow layer per ring, each with that
+      // ring's fixed spin duration, so it stays phase-locked with its ring.
+      // State changes only cross-fade opacity; they never touch
+      // animation-duration (which made the highlight jump every time idle and
+      // busy swapped).
       // The glow band is a real rounded outline whose border-box conic gradient
       // inherits the card's border-radius and corner-shape (DSH uses
       // superellipse(1.5) for smooth corners), so it follows the exact same
-      // curve as the ring on straight edges and corners. Blurring the wrapper
-      // and clipping at the beam root produces a soft inward halo: rectangular
-      // masks used to fade out / cut off at corners, and circular radial masks
-      // did not match superellipse corners, leaving a gap beside the border.
+      // curve as the ring on straight edges and corners. The band straddles
+      // the border: the negative inset lets it start outside the card and the
+      // border-width extends it across the edge, splitting the fade roughly
+      // equally inward and outward. Neither the beam root nor the glow wrapper
+      // clips, so the blurred outer half spills beyond the composer card.
+      // Rectangular masks used to fade out / cut off at corners, and circular
+      // radial masks did not match superellipse corners, leaving a gap beside
+      // the border.
       "[data-dsh-composer-beam] {",
-      "  overflow: hidden;",
+      "  overflow: visible;",
       "  corner-shape: inherit;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow {",
       "  opacity: 0;",
-      "  overflow: hidden;",
+      "  overflow: visible;",
       "  border-radius: inherit;",
       "  corner-shape: inherit;",
       "  -webkit-mask-image: none;",
@@ -113,7 +118,7 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-fy: var(--dsh-composer-beam-glow-fade);",
       "  --dsh-beam-glow-ax: var(--dsh-composer-beam-glow-alpha-x);",
       "  --dsh-beam-glow-ay: var(--dsh-composer-beam-glow-alpha-y);",
-      "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
+      "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.30);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
       "  will-change: opacity;",
@@ -121,13 +126,13 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
       "  content: \"\";",
       "  position: absolute;",
-      "  inset: 0;",
+      "  inset: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * -0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * -0.45);",
       "  box-sizing: border-box;",
       "  border-radius: inherit;",
       "  corner-shape: inherit;",
       "  padding: 0;",
       "  border: 0 solid transparent;",
-      "  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45);",
+      "  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.81) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.81);",
       "  filter: none;",
       "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
       "  -webkit-mask-composite: xor;",
