@@ -4,7 +4,7 @@
 
 为 DeepSeek Harness 的消息输入框加一圈会呼吸、会思考、也会提醒你「该确认了」的流光。空闲、忙碌、推理档位、待处理事项各有自己的光效，不只是换个颜色。
 
-**当前版本：v1.4.4 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.4.5 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
 
 ![推理强度面板](assets/screenshot-effort.png)
 
@@ -53,13 +53,11 @@
 
 ## 安装
 
-**v1.4.4** 已发布到 GitHub Release，下面这些功能都包含在其中。
+**v1.4.5** 已发布到 GitHub Release，下面这些功能都包含在其中。
 
-- 从 GitHub Release 安装（推荐）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.4/dsh-composer-beam-1.4.4.tgz`
+- 从 GitHub Release 安装（推荐）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.5/dsh-composer-beam-1.4.5.tgz`
 - 从 GitHub `main` 安装（最新开发版）：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：把插件包目录作为 bundle 目录加入 DSH 配置档，或通过 `plugin_manager` 的 `install_bundle` 安装。
-
-> 说明：`0.2.3-alpha.4` 起的旧版兼容目前只在 `main`；上面链接的 `v1.4.4` Release 资产仍要求 DSH `^0.3.0-rc.2`。旧版用户请从 GitHub `main` 安装，或等包含兼容改动的下一版。
 
 ## 兼容与边界
 
