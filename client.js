@@ -194,6 +194,24 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy {",
       "  opacity: 0.002;",
       "}",
+      // Hidden layers stay rasterised (so the idle prewarm above still works) but
+      // stop spinning: every running @property angle animation forces a style
+      // recalc + conic-gradient repaint of its layer on every frame. With four
+      // layers spinning even while invisible, changing the reasoning colour
+      // (hover preview / switching level) kept re-rasterising gradients nobody
+      // could see and made the effort slider feel sticky. Only layers whose
+      // opacity is ~0 in the current state are paused; visible rings and halos
+      // keep running. Since these hidden layers are never visible, pausing and
+      // resuming them cannot introduce any visible phase jump; the earlier
+      // leaving rules already freeze both busy layers during the retract.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before {",
+      "  animation-play-state: paused;",
+      "}",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
@@ -3346,16 +3364,6 @@ window.__ModuleLoader__.load({
                 : null;
               const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
               liveHueRef.current = previewHue;
-              React.useEffect(() => {
-                // Keep the hue variable scoped to the actual beam element(s).
-                // Writing it on documentElement invalidates inherited styles for
-                // the entire DSH document on every level switch.
-                const beams = document.querySelectorAll('[data-dsh-composer-beam]');
-                for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', previewHue);
-                return () => {
-                  for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
-                };
-              }, [previewHue]);
               if (!data || props.available === false) return null;
               const choices = data.choices;
               const shownIndex = liveDragIndex !== null && liveDragIndex >= 0 && liveDragIndex < choices.length
@@ -3365,7 +3373,29 @@ window.__ModuleLoader__.load({
                   : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
               const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
               const activeChoice = choices[shownIndex] || choices[data.activeIndex];
+              const committedChoice = choices[committedIndex] || choices[data.activeIndex];
               const currentName = activeChoice ? activeChoice.name : '';
+              const committedName = committedChoice ? committedChoice.name : '';
+              const committedLevel = committedChoice
+                ? (effortLevelOf(committedChoice.name) || effortLevelOf(committedChoice.id))
+                : null;
+              const committedHue = committedLevel ? EFFORT_HUES[committedLevel] : '#6ea8fe';
+              // The composer beam follows the committed level (click / wheel /
+              // keyboard / drag release). Hover previews only repaint the
+              // panel, never the composer's conic gradients and blurs.
+              React.useEffect(() => {
+                // Keep the hue variable scoped to the actual beam element(s).
+                // Writing it on documentElement invalidates inherited styles for
+                // the entire DSH document on every level switch.
+                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
+                  beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                }
+              }, [committedHue]);
+              React.useEffect(() => () => {
+                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
+                  beam.style.removeProperty('--dsh-beam-thinking-hue');
+                }
+              }, []);
               const currentDescription = choiceDescription(activeChoice, tr);
               const infoKey = effortInfoKey(activeChoice);
               const currentBudget = infoKey && EFFORT_INFO_KEYS[infoKey] ? tr(EFFORT_INFO_KEYS[infoKey].budget) : '';
@@ -3474,8 +3504,9 @@ window.__ModuleLoader__.load({
                 panel.style.setProperty('--dsh-beam-effort-hue', nextHue);
                 // The trigger label lives in the composer toolbar. Rewriting its text
                 // mid-drag forces a large composer relayout (~86ms measured), so it
-                // updates with the normal React render on release instead.
-                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.setProperty('--dsh-beam-thinking-hue', nextHue);
+                // updates with the normal React render on release instead. The
+                // composer beam follows the committed level only; live samples only
+                // repaint the panel (its local hue variable).
                 const track = trackRef.current;
                 if (track) {
                   track.setAttribute('aria-valuenow', String(index));
@@ -3718,19 +3749,23 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   className: 'dsh-beam-effort-trigger',
                   'data-dsh-beam-effort-trigger': '',
-                  style: { '--dsh-beam-effort-hue': hue },
+                  // Hover previews only repaint the panel. The toolbar trigger
+                  // keeps the committed (or optimistically drafted) level, so its
+                  // label width never changes while the pointer sweeps the labels
+                  // (each text change forced the whole composer row to reflow).
+                  style: { '--dsh-beam-effort-hue': committedHue },
                   disabled,
                   'aria-haspopup': 'dialog',
                   'aria-expanded': open ? 'true' : 'false',
-                  'aria-label': tr('effortLabel') + ': ' + currentName,
-                  title: tr('effortLabel') + ': ' + currentName,
+                  'aria-label': tr('effortLabel') + ': ' + committedName,
+                  title: tr('effortLabel') + ': ' + committedName,
                   onClick: toggleOpen,
                 },
                   h('span', { className: 'dsh-beam-effort-trigger-dot', 'aria-hidden': 'true' }),
-                  h('span', { className: 'dsh-beam-effort-trigger-text', 'data-dsh-effort-text': tr('effortShort') + ' ' + currentName },
+                  h('span', { className: 'dsh-beam-effort-trigger-text', 'data-dsh-effort-text': tr('effortShort') + ' ' + committedName },
                     h('span', { className: 'dsh-beam-effort-trigger-label', 'aria-hidden': 'true' }, tr('effortShort')),
                     ' ',
-                    h('span', { className: 'dsh-beam-effort-trigger-value' }, currentName),
+                    h('span', { className: 'dsh-beam-effort-trigger-value' }, committedName),
                   ),
                   h('svg', { className: 'dsh-beam-effort-trigger-chevron', viewBox: '0 0 12 12', 'aria-hidden': 'true' },
                     h('path', { d: 'M3 4.5l3 3 3-3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
