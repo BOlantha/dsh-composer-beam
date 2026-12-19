@@ -658,6 +658,7 @@ window.__ModuleLoader__.load({
       "  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }",
       "}",
       ".dsh-beam-effort-trigger:disabled .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
+      ".dsh-beam-effort-trigger[aria-expanded=\"true\"] .dsh-beam-effort-trigger-text::after { animation-play-state: paused; }",
       ".dsh-beam-effort-trigger-chevron { width: 12px; height: 12px; flex: none; color: currentColor; opacity: 0.78; transition: transform 120ms ease; }",
       ".dsh-beam-effort-trigger[aria-expanded=\"true\"] .dsh-beam-effort-trigger-chevron { transform: rotate(180deg); }",
       ".dsh-beam-effort-panel {",
@@ -688,6 +689,7 @@ window.__ModuleLoader__.load({
       "  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.97); }",
       "  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }",
       "}",
+      ".dsh-beam-effort-panel-inner.is-dragging { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent); box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2); }",
       ".dsh-beam-effort-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-shrink: 0; }",
       ".dsh-beam-effort-panel-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }",
       ".dsh-beam-effort-panel-title { font-size: 13px; font-weight: 400; color: var(--dsw-alias-label-secondary, #b6b7bd); opacity: 0.9; white-space: nowrap; }",
@@ -4056,7 +4058,7 @@ window.__ModuleLoader__.load({
                 const reduce = reducedMotion;
                 const width = canvas.clientWidth || 288;
                 const height = canvas.clientHeight || 28;
-                const ratio = window.devicePixelRatio || 1;
+                const ratio = Math.min(window.devicePixelRatio || 1, 2);
                 canvas.width = Math.max(1, Math.round(width * ratio));
                 canvas.height = Math.max(1, Math.round(height * ratio));
                 context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -4072,6 +4074,7 @@ window.__ModuleLoader__.load({
                     tint: index % 5 === 0 ? '183,160,255' : index % 7 === 0 ? '134,188,255' : '255,255,255',
                   });
                 }
+                for (const star of stars) star.fill = 'rgb(' + star.tint + ')';
                 // These two ambient gradients are constant for the panel's lifetime;
                 // keep them out of the per-frame draw to avoid rebuilding them at 60fps.
                 const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
@@ -4100,6 +4103,82 @@ window.__ModuleLoader__.load({
                 const SMALL_STAR_PATH = typeof Path2D === 'function'
                   ? new Path2D('M19.3 16.1c.22 2.05 1.02 2.85 3.1 3.1-2.08.25-2.88 1.05-3.1 3.1-.22-2.05-1.02-2.85-3.1-3.1 2.08-.25 2.88-1.05 3.1-3.1Z')
                   : null;
+                const makeLayer = (layerWidth, layerHeight) => {
+                  try {
+                    const layer = document.createElement('canvas');
+                    layer.width = Math.max(1, Math.round(layerWidth * ratio));
+                    layer.height = Math.max(1, Math.round(layerHeight * ratio));
+                    const layerContext = layer.getContext('2d');
+                    if (!layerContext) return null;
+                    layerContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+                    return { canvas: layer, context: layerContext };
+                  } catch (error) { return null; }
+                };
+                // Static star layer for dragging / reduced motion: one drawImage instead of 28 arcs.
+                const starLayer = (() => {
+                  const layer = makeLayer(width, height);
+                  if (!layer) return null;
+                  for (const star of stars) {
+                    layer.context.fillStyle = star.fill;
+                    layer.context.globalAlpha = star.alpha;
+                    layer.context.beginPath();
+                    layer.context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    layer.context.fill();
+                  }
+                  layer.context.globalAlpha = 1;
+                  return layer.canvas;
+                })();
+                // The thumb's gradients / glow / star used to be rebuilt every frame.
+                // Render it once per hue at device resolution, then blit it per frame.
+                const drawThumbDirect = (ctx, x, cy, hueNow) => {
+                  const glow = ctx.createRadialGradient(x, cy, 4, x, cy, 30);
+                  glow.addColorStop(0, rgba(hueNow, 0.48));
+                  glow.addColorStop(0.62, rgba(hueNow, 0.23));
+                  glow.addColorStop(1, rgba(hueNow, 0));
+                  ctx.fillStyle = glow;
+                  ctx.beginPath();
+                  ctx.arc(x, cy, 30, 0, Math.PI * 2);
+                  ctx.fill();
+                  const orb = ctx.createRadialGradient(x - 5, cy - 6, 0, x, cy, 16);
+                  orb.addColorStop(0, '#ffffff');
+                  orb.addColorStop(0.28, blend(hueNow, '#ffffff', 0.65));
+                  orb.addColorStop(0.78, hueNow);
+                  orb.addColorStop(1, blend(hueNow, '#000000', 0.4));
+                  ctx.beginPath();
+                  ctx.arc(x, cy, 15, 0, Math.PI * 2);
+                  ctx.fillStyle = orb;
+                  ctx.fill();
+                  ctx.lineWidth = 2;
+                  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                  ctx.stroke();
+                  if (STAR_PATH) {
+                    ctx.save();
+                    ctx.translate(x - 7, cy - 7);
+                    ctx.scale(14 / 24, 14 / 24);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill(STAR_PATH);
+                    if (SMALL_STAR_PATH) { ctx.globalAlpha = 0.8; ctx.fill(SMALL_STAR_PATH); }
+                    ctx.restore();
+                  }
+                };
+                const thumbSprites = new Map();
+                const getThumbSprite = (hueNow) => {
+                  if (thumbSprites.has(hueNow)) return thumbSprites.get(hueNow);
+                  const layer = makeLayer(60, 60);
+                  const sprite = layer ? layer.canvas : null;
+                  if (layer) drawThumbDirect(layer.context, 30, 30, hueNow);
+                  thumbSprites.set(hueNow, sprite);
+                  return sprite;
+                };
+                const hueFills = new Map();
+                const getHueFill = (hueNow) => {
+                  if (hueFills.has(hueNow)) return hueFills.get(hueNow);
+                  const fill = context.createLinearGradient(0, 0, width, 0);
+                  fill.addColorStop(0, rgba(hueNow, 0.14));
+                  fill.addColorStop(1, rgba(hueNow, 0.34));
+                  hueFills.set(hueNow, fill);
+                  return fill;
+                };
                 let frame = 0;
                 let alive = true;
                 const draw = (time) => {
@@ -4119,12 +4198,17 @@ window.__ModuleLoader__.load({
                   context.fillRect(0, 0, width, height);
                   context.fillStyle = sky;
                   context.fillRect(0, 0, width, height);
-                  for (const star of stars) {
-                    const twinkle = reduce ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
-                    context.beginPath();
-                    context.fillStyle = 'rgba(' + star.tint + ', ' + twinkle.toFixed(3) + ')';
-                    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                    context.fill();
+                  if ((ratioOnCanvas !== null || reduce) && starLayer) {
+                    context.drawImage(starLayer, 0, 0, width, height);
+                  } else {
+                    for (const star of stars) {
+                      context.globalAlpha = reduce ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
+                      context.fillStyle = star.fill;
+                      context.beginPath();
+                      context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                      context.fill();
+                    }
+                    context.globalAlpha = 1;
                   }
                   // The dragged thumb is drawn here instead of moving DOM nodes.
                   // This mirrors dsh-claude-slider's single-rAF canvas approach.
@@ -4136,10 +4220,7 @@ window.__ModuleLoader__.load({
                     const cy = height / 2;
                     const fillW = Math.max(0, Math.min(width, x + 14));
                     if (fillW > 0) {
-                      const fg = context.createLinearGradient(0, 0, width, 0);
-                      fg.addColorStop(0, rgba(hueNow, 0.14));
-                      fg.addColorStop(1, rgba(hueNow, 0.34));
-                      context.fillStyle = fg;
+                      context.fillStyle = getHueFill(hueNow);
                       context.beginPath();
                       if (typeof context.roundRect === 'function') context.roundRect(0, 0, fillW, height, Math.min(height / 2, fillW / 2));
                       else context.rect(0, 0, fillW, height);
@@ -4149,42 +4230,23 @@ window.__ModuleLoader__.load({
                     const tickCount = currentData && currentData.choices ? currentData.choices.length : 0;
                     if (tickCount > 1) {
                       const activeIndex = draggingNow ? pending.current : settle.index;
-                      for (let i = 0; i < tickCount; i += 1) {
+                      const activeCount = activeIndex === null || activeIndex === undefined ? 0 : Math.max(0, Math.min(tickCount, activeIndex + 1));
+                      for (let phase = 0; phase < 2; phase += 1) {
                         context.beginPath();
-                        context.fillStyle = activeIndex !== null && i <= activeIndex ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.32)';
-                        context.arc(inset + (i / (tickCount - 1)) * span, cy, 1.5, 0, Math.PI * 2);
+                        context.fillStyle = phase === 0 ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.32)';
+                        const from = phase === 0 ? 0 : activeCount;
+                        const to = phase === 0 ? activeCount : tickCount;
+                        for (let i = from; i < to; i += 1) {
+                          const tickX = inset + (i / (tickCount - 1)) * span;
+                          context.moveTo(tickX + 1.5, cy);
+                          context.arc(tickX, cy, 1.5, 0, Math.PI * 2);
+                        }
                         context.fill();
                       }
                     }
-                    const glow = context.createRadialGradient(x, cy, 4, x, cy, 30);
-                    glow.addColorStop(0, rgba(hueNow, 0.48));
-                    glow.addColorStop(0.62, rgba(hueNow, 0.23));
-                    glow.addColorStop(1, rgba(hueNow, 0));
-                    context.fillStyle = glow;
-                    context.beginPath();
-                    context.arc(x, cy, 30, 0, Math.PI * 2);
-                    context.fill();
-                    const orb = context.createRadialGradient(x - 5, cy - 6, 0, x, cy, 16);
-                    orb.addColorStop(0, '#ffffff');
-                    orb.addColorStop(0.28, blend(hueNow, '#ffffff', 0.65));
-                    orb.addColorStop(0.78, hueNow);
-                    orb.addColorStop(1, blend(hueNow, '#000000', 0.4));
-                    context.beginPath();
-                    context.arc(x, cy, 15, 0, Math.PI * 2);
-                    context.fillStyle = orb;
-                    context.fill();
-                    context.lineWidth = 2;
-                    context.strokeStyle = 'rgba(255,255,255,0.55)';
-                    context.stroke();
-                    if (STAR_PATH) {
-                      context.save();
-                      context.translate(x - 7, cy - 7);
-                      context.scale(14 / 24, 14 / 24);
-                      context.fillStyle = '#ffffff';
-                      context.fill(STAR_PATH);
-                      if (SMALL_STAR_PATH) { context.globalAlpha = 0.8; context.fill(SMALL_STAR_PATH); }
-                      context.restore();
-                    }
+                    const thumbSprite = getThumbSprite(hueNow);
+                    if (thumbSprite) context.drawImage(thumbSprite, x - 30, cy - 30, 60, 60);
+                    else drawThumbDirect(context, x, cy, hueNow);
                   }
                   if (!reduce) {
                     for (const star of stars) {
@@ -4548,7 +4610,7 @@ window.__ModuleLoader__.load({
                     '--dsh-beam-effort-hue': hue,
                   },
                 },
-                  h('div', { className: 'dsh-beam-effort-panel-inner' },
+                  h('div', { className: 'dsh-beam-effort-panel-inner' + (dragging ? ' is-dragging' : '') },
                     h('div', { className: 'dsh-beam-effort-panel-head' },
                       h('div', { className: 'dsh-beam-effort-panel-title-group' },
                         h('span', { className: 'dsh-beam-effort-panel-title' }, tr('effortLabel')),
