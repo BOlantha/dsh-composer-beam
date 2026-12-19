@@ -584,8 +584,8 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: nowrap !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; }",
-      "[data-composer-card] [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
-      "[data-composer-card] [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       ".dsh-beam-effort-trigger {",
       "  display: inline-flex;",
       "  align-items: center;",
@@ -1330,11 +1330,16 @@ window.__ModuleLoader__.load({
         const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
         if (isEffort) {
-          if (!cell.hasAttribute('data-dsh-native-effort-row')) cell.setAttribute('data-dsh-native-effort-row', '');
+          if (!cell.hasAttribute('data-dsh-native-effort-row')) {
+            cell.setAttribute('data-dsh-native-effort-row', '');
+            cell.setAttribute('data-dsh-native-effort-was-disabled', cell.disabled ? '1' : '0');
+          }
           if (cell.disabled !== true) cell.disabled = true;
         } else if (cell.hasAttribute('data-dsh-native-effort-row')) {
+          const wasDisabled = cell.getAttribute('data-dsh-native-effort-was-disabled') === '1';
           cell.removeAttribute('data-dsh-native-effort-row');
-          if (cell.disabled === true) cell.disabled = false;
+          cell.removeAttribute('data-dsh-native-effort-was-disabled');
+          cell.disabled = wasDisabled;
         }
       }
     }
@@ -2477,7 +2482,10 @@ window.__ModuleLoader__.load({
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
             for (const node of document.querySelectorAll('[data-dsh-native-effort-row]')) {
-              if (node.disabled === true) node.disabled = false;
+              const wasDisabled = node.getAttribute('data-dsh-native-effort-was-disabled') === '1';
+              node.disabled = wasDisabled;
+              node.removeAttribute('data-dsh-native-effort-row');
+              node.removeAttribute('data-dsh-native-effort-was-disabled');
             }
             for (const [selector, attribute] of DECORATIONS) {
               for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
@@ -2587,6 +2595,13 @@ window.__ModuleLoader__.load({
             const undoTimerRef = React.useRef(0);
             const colorEscapeRef = React.useRef(false);
             const colorWriteSeq = React.useRef({ idleColor: 0, busyColor: 0 });
+            const focusLater = (id) => {
+              if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+              window.setTimeout(() => {
+                const element = document.getElementById(id);
+                if (element && typeof element.focus === 'function') element.focus();
+              }, 0);
+            };
             const timer = React.useRef(0);
             const pending = React.useRef(null);
             React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
@@ -3040,14 +3055,21 @@ window.__ModuleLoader__.load({
               setPresetNaming(false);
               setPresetNameDraft('');
               setNotice(tr('presetSaved'));
+              focusLater('dsh-beam-settings-preset-add');
             };
             const removeCustomPreset = (id) => {
               if (disabled) return;
               setFailure('');
               setNotice('');
+              const index = customPresets.findIndex(preset => preset.id === id);
+              const nextFocus = presetManaging && customPresets.length > 1
+                ? (customPresets[index + 1] || customPresets[index - 1])
+                : null;
               if (presetRenamingId === id) { setPresetRenamingId(null); setPresetRenameDraft(''); }
               if (customPresets.length <= 1) setPresetManaging(false);
               saveCustomPresets(customPresets.filter(preset => preset.id !== id));
+              focusLater(nextFocus ? 'dsh-beam-settings-preset-rename-' + nextFocus.id
+                : (presetManaging && customPresets.length > 1 ? 'dsh-beam-settings-preset-manage' : 'dsh-beam-settings-preset-add'));
             };
             const beginRenameCustomPreset = (preset) => {
               if (disabled) return;
@@ -3057,9 +3079,11 @@ window.__ModuleLoader__.load({
               setPresetRenameDraft(preset.name);
             };
             const cancelRenameCustomPreset = () => {
+              const id = presetRenamingId;
               setFailure('');
               setPresetRenamingId(null);
               setPresetRenameDraft('');
+              if (id !== null) focusLater('dsh-beam-settings-preset-rename-' + id);
             };
             const commitRenameCustomPreset = () => {
               if (disabled || presetRenamingId === null) return;
@@ -3067,9 +3091,11 @@ window.__ModuleLoader__.load({
               if (name === '') { setFailure(tr('presetNameRequired')); return; }
               setFailure('');
               setNotice('');
-              saveCustomPresets(customPresets.map(preset => preset.id === presetRenamingId ? { ...preset, name } : preset));
+              const id = presetRenamingId;
+              saveCustomPresets(customPresets.map(preset => preset.id === id ? { ...preset, name } : preset));
               setPresetRenamingId(null);
               setPresetRenameDraft('');
+              focusLater('dsh-beam-settings-preset-rename-' + id);
             };
             const moveCustomPreset = (id, delta) => {
               if (disabled) return;
@@ -3119,7 +3145,7 @@ window.__ModuleLoader__.load({
                     }, tr('presetCancel')));
                   } else {
                     actions.push(h('button', {
-                      key: 'rename', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      key: 'rename', id: 'dsh-beam-settings-preset-rename-' + preset.id, type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
                       disabled, title: tr('presetRename') + ': ' + preset.name, 'aria-label': tr('presetRename') + ': ' + preset.name,
                       onClick: () => beginRenameCustomPreset(preset),
                     }, '✎'));
@@ -3225,6 +3251,17 @@ window.__ModuleLoader__.load({
               }
               return any ? out : null;
             };
+            const clearOtherPendingSettings = () => {
+              pendingColorMode = null;
+              pendingGlowStrength = null;
+              pendingGlowGeometry.clear();
+              pendingGlowGeometryMode = null;
+              pendingGlass.clear();
+              pendingLowMotion = null;
+              pendingModelAccent = null;
+              pendingCustomPresets = null;
+              for (const listener of colorModeListeners) listener();
+            };
             const applyImportedSettings = (next, doneLabel = 'importDone') => {
               if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
               setUndoReset(null);
@@ -3234,6 +3271,7 @@ window.__ModuleLoader__.load({
               clearPending();
               setFailure('');
               setNotice('');
+              const ops = [];
               for (const field of ['idleColor', 'busyColor']) {
                 if (next[field] === undefined) continue;
                 const list = next[field];
@@ -3241,14 +3279,74 @@ window.__ModuleLoader__.load({
                 intent.current[field] = joined;
                 if (field === 'idleColor') { setIdleColors(list); setIdleText(joined); }
                 else { setBusyColors(list); setBusyText(joined); }
-                writeColor(field, joined);
+                ops.push(joined === '' ? { op: 'unset', path: [field] } : { op: 'set', path: [field], value: joined });
               }
-              applyAppearance(next);
-              if (Array.isArray(next.customPresets)) saveCustomPresets(next.customPresets);
-              if (next.colorMode !== undefined) setColorMode(next.colorMode);
-              if (next.lowMotion !== undefined) setLowMotion(next.lowMotion);
-              if (next.modelAccent !== undefined) setModelAccent(next.modelAccent);
-              setNotice(tr(doneLabel));
+              if (next.glowOpacity !== undefined) {
+                const value = normalizeGlowStrength(next.glowOpacity);
+                setPendingGlowStrength(value);
+                ops.push({ op: 'set', path: ['glowOpacity'], value });
+              }
+              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
+                if (next[key] === undefined) continue;
+                const value = normalizeGlowGeometry(key, next[key]);
+                setPendingGlowGeometry(key, value);
+                ops.push({ op: 'set', path: [key], value });
+              }
+              if (next.glowGeometryMode !== undefined) {
+                const mode = next.glowGeometryMode === 'linked' ? 'linked' : 'separate';
+                setPendingGlowGeometryMode(mode);
+                ops.push({ op: 'set', path: ['glowGeometryMode'], value: mode });
+              }
+              if (next.glass !== undefined) {
+                const value = normalizeGlassSetting('glass', next.glass);
+                setPendingGlass('glass', value);
+                ops.push({ op: 'set', path: ['glass'], value });
+              }
+              for (const key of Object.keys(GLASS_RANGES)) {
+                if (next[key] === undefined) continue;
+                const value = normalizeGlassSetting(key, next[key]);
+                setPendingGlass(key, value);
+                ops.push({ op: 'set', path: [key], value });
+              }
+              if (Array.isArray(next.customPresets)) {
+                const serialized = serializeCustomPresets(next.customPresets);
+                setPendingCustomPresets(serialized);
+                ops.push({ op: 'set', path: ['customPresets'], value: serialized });
+              }
+              if (next.colorMode !== undefined) {
+                const mode = next.colorMode === 'thinking' ? 'thinking' : 'custom';
+                setPendingColorMode(mode);
+                ops.push({ op: 'set', path: ['colorMode'], value: mode });
+              }
+              if (next.lowMotion !== undefined) {
+                const value = next.lowMotion === true;
+                setPendingLowMotion(value);
+                ops.push({ op: 'set', path: ['lowMotion'], value });
+              }
+              if (next.modelAccent !== undefined) {
+                const value = next.modelAccent === true;
+                setPendingModelAccent(value);
+                ops.push({ op: 'set', path: ['modelAccent'], value });
+              }
+              const failed = () => {
+                setFailure(tr('saveFailed'));
+                setNotice('');
+                clearOtherPendingSettings();
+                for (const field of ['idleColor', 'busyColor']) restoreColorFromStored(field);
+              };
+              if (ops.length === 0) { setNotice(tr(doneLabel)); return Promise.resolve(true); }
+              try {
+                // One namespace mutation: all-or-nothing, with one revision fence.
+                const result = form.mutate(ops);
+                return Promise.resolve(result).then(ok => {
+                  if (ok) { setNotice(tr(doneLabel)); return true; }
+                  failed();
+                  return false;
+                }).catch(() => { failed(); return false; });
+              } catch (error) {
+                failed();
+                return Promise.resolve(false);
+              }
             };
             const resetAllSettings = () => {
               if (disabled) return;
@@ -3259,15 +3357,18 @@ window.__ModuleLoader__.load({
               };
               setPresetNaming(false);
               setPresetNameDraft('');
-              applyImportedSettings({
+              const result = applyImportedSettings({
                 idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, modelAccent: false,
               }, 'resetDone');
-              setUndoReset(before);
-              if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-              undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
+              Promise.resolve(result).then(ok => {
+                if (!ok) return;
+                setUndoReset(before);
+                if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+                undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
+              });
             };
             const undoResetSettings = () => {
               if (!undoReset || disabled) return;
@@ -3453,13 +3554,14 @@ window.__ModuleLoader__.load({
                       )),
                       !presetNaming && customPresets.length < MAX_CUSTOM_PRESETS ? h('button', {
                         type: 'button',
+                        id: 'dsh-beam-settings-preset-add',
                         className: 'dsh-beam-settings-preset-add',
                         disabled,
                         title: tr('presetSaveCurrent'),
                         onClick: () => { setPresetNaming(true); setPresetNameDraft(''); setFailure(''); setNotice(''); },
                       }, '+ ' + tr('presetSaveCurrent')) : null,
                       !presetNaming && customPresets.length > 0 ? h('button', {
-                        type: 'button', className: 'dsh-beam-settings-preset-add',
+                        type: 'button', id: 'dsh-beam-settings-preset-manage', className: 'dsh-beam-settings-preset-add',
                         disabled,
                         'aria-expanded': presetManaging ? 'true' : 'false',
                         onClick: () => {
@@ -3480,7 +3582,7 @@ window.__ModuleLoader__.load({
                         onChange: event => { setFailure(''); setPresetNameDraft(event.target.value); },
                         onKeyDown: event => {
                           if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); addCustomPreset(); }
-                          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFailure(''); setPresetNameDraft(''); setPresetNaming(false); }
+                          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFailure(''); setPresetNameDraft(''); setPresetNaming(false); focusLater('dsh-beam-settings-preset-add'); }
                         },
                       }),
                       h('button', {
@@ -3491,7 +3593,7 @@ window.__ModuleLoader__.load({
                       h('button', {
                         type: 'button', className: 'dsh-beam-settings-reset',
                         disabled,
-                        onClick: () => { setPresetNaming(false); setPresetNameDraft(''); setFailure(''); },
+                        onClick: () => { setPresetNaming(false); setPresetNameDraft(''); setFailure(''); focusLater('dsh-beam-settings-preset-add'); },
                       }, tr('presetCancel')),
                     ) : null,
                   ),
