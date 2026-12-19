@@ -515,6 +515,19 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-preset-name:focus-visible { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent); }",
       ".dsh-beam-settings-preset-name::placeholder { color: var(--dsw-alias-label-tertiary); }",
       ".dsh-beam-settings-preset-name:disabled { opacity: 0.45; }",
+      ".dsh-beam-settings-preset-manager { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 10px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 45%, transparent); }",
+      ".dsh-beam-settings-preset-manage-row { display: flex; align-items: center; gap: 8px; min-width: 0; }",
+      ".dsh-beam-settings-preset-manage-row .dsh-beam-settings-preset-swatch { width: 24px; height: 24px; flex: none; border-radius: 7px; }",
+      ".dsh-beam-settings-preset-manage-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; }",
+      ".dsh-beam-settings-preset-manage-meta { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }",
+      ".dsh-beam-settings-preset-manage-actions { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; }",
+      ".dsh-beam-settings-preset-manage-icon { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font-family: inherit; font-size: 15px; line-height: 26px; text-align: center; cursor: pointer; }",
+      "@media (hover: hover) { .dsh-beam-settings-preset-manage-icon:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-manage-icon:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      ".dsh-beam-settings-preset-manage-icon:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-manage-input { flex: 1 1 150px; width: auto; min-width: 80px; height: 26px; }",
+      "@media (max-width: 767px) { .dsh-beam-settings-preset-manage-row { flex-wrap: wrap; } .dsh-beam-settings-preset-manage-meta { flex-basis: 100%; order: 5; } .dsh-beam-settings-preset-manage-actions { margin-left: 0; } }",
+      ".dsh-beam-settings-segment-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); outline-offset: 2px; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
       "  padding: 2px;",
@@ -1090,8 +1103,8 @@ window.__ModuleLoader__.load({
     // Flowing border for the session's todo strip (collapsed or expanded). It
     // uses the same blue-violet sweep language as the queue dock.
     const TODO_GLOW_CSS = [
-      '[data-testid="todo-panel"] { position: relative; isolation: isolate; }',
-      '[data-testid="todo-panel"]::after {',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-active] { position: relative; isolation: isolate; }',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::after {',
       '  content: "";',
       '  position: absolute;',
       '  inset: 0;',
@@ -1111,11 +1124,11 @@ window.__ModuleLoader__.load({
       '  animation: dsh-beam-todo-sweep 7s linear infinite;',
       '}',
       '@keyframes dsh-beam-todo-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }',
-      '@media (hover: hover) { [data-testid="todo-panel"]:hover::after { opacity: 1; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-testid="todo-panel"]::after { animation: none; background-position: 50% 0; } }',
-      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"]::after { animation: none; background-position: 50% 0; }',
-      'body:not([data-ds-dark-theme]) [data-testid="todo-panel"]::after { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }',
-      '@media (forced-colors: active) { [data-testid="todo-panel"]::after { display: none !important; } }',
+      '@media (hover: hover) { [data-testid="todo-panel"][data-dsh-beam-todo-active]:hover::after { opacity: 1; } }',
+      '@media (prefers-reduced-motion: reduce) { [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { animation: none; background-position: 50% 0; } }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { animation: none; background-position: 50% 0; }',
+      'body:not([data-ds-dark-theme]) [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }',
+      '@media (forced-colors: active) { [data-testid="todo-panel"][data-dsh-beam-todo-active]::after { display: none !important; } }',
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -1229,6 +1242,19 @@ window.__ModuleLoader__.load({
         const modelId = node.getAttribute('data-model-id') || '';
         const key = modelLogoKey(providerId, modelId, node.textContent || '');
         if (node.getAttribute('data-dsh-model-logo') !== key) node.setAttribute('data-dsh-model-logo', key);
+      }
+    }
+    const TODO_ACTIVE_TEXT = /(?:进行中|進行中|in progress|en progreso|en cours|in Bearbeitung|в процессе|em andamento)/i;
+    function decorateTodoState() {
+      for (const panel of document.querySelectorAll('[data-testid="todo-panel"]')) {
+        const header = panel.querySelector('button[aria-expanded]');
+        const text = (header || panel).textContent || '';
+        const active = TODO_ACTIVE_TEXT.test(text);
+        if (active) {
+          if (!panel.hasAttribute('data-dsh-beam-todo-active')) panel.setAttribute('data-dsh-beam-todo-active', '');
+        } else if (panel.hasAttribute('data-dsh-beam-todo-active')) {
+          panel.removeAttribute('data-dsh-beam-todo-active');
+        }
       }
     }
     // Reasoning-effort chip: the host prints the effort name as flat caption
@@ -1661,6 +1687,19 @@ window.__ModuleLoader__.load({
         presetNameRequired: '请输入预设名称。',
         presetLimit: '最多保存 8 个自定义预设。',
         presetSaved: '外观预设已保存。',
+        presetManage: '管理',
+        presetManageDone: '完成',
+        presetManagerLabel: '管理自定义外观预设',
+        presetRename: '重命名预设',
+        presetMoveUp: '上移',
+        presetMoveDown: '下移',
+        presetDuplicate: '复制一份',
+        presetCopySuffix: '副本',
+        presetGlowShort: '光晕',
+        presetGlassShort: '毛玻璃',
+        presetGlassOff: '关',
+        presetColorsOnly: '仅颜色',
+        presetGlowMerged: '合并',
         resetAll: '恢复全部默认',
         resetDone: '已恢复全部默认设置。',
         undo: '撤销',
@@ -1751,6 +1790,19 @@ window.__ModuleLoader__.load({
         presetNameRequired: 'Enter a preset name.',
         presetLimit: 'Up to 8 custom presets.',
         presetSaved: 'Appearance preset saved.',
+        presetManage: 'Manage',
+        presetManageDone: 'Done',
+        presetManagerLabel: 'Manage custom appearance presets',
+        presetRename: 'Rename preset',
+        presetMoveUp: 'Move up',
+        presetMoveDown: 'Move down',
+        presetDuplicate: 'Duplicate',
+        presetCopySuffix: 'copy',
+        presetGlowShort: 'Glow',
+        presetGlassShort: 'Glass',
+        presetGlassOff: 'Off',
+        presetColorsOnly: 'Colors only',
+        presetGlowMerged: 'linked',
         resetAll: 'Reset all to defaults',
         resetDone: 'All settings were reset to defaults.',
         undo: 'Undo',
@@ -2030,6 +2082,7 @@ window.__ModuleLoader__.load({
       ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
       ['[data-dsh-native-effort-row]', 'data-dsh-native-effort-row'],
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
+      ['[data-dsh-beam-todo-active]', 'data-dsh-beam-todo-active'],
     ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker. Both
@@ -2329,11 +2382,12 @@ window.__ModuleLoader__.load({
           let raf = 0;
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncModelAccent(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncModelAccent(); decorateTodoState(); });
           };
           decorateModelLogos();
           decorateEfforts();
           syncModelAccent();
+          decorateTodoState();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
           if (observer !== null) {
@@ -2451,6 +2505,9 @@ window.__ModuleLoader__.load({
             const [presetNaming, setPresetNaming] = React.useState(false);
             const [presetNameDraft, setPresetNameDraft] = React.useState('');
             const [undoReset, setUndoReset] = React.useState(null);
+            const [presetManaging, setPresetManaging] = React.useState(false);
+            const [presetRenamingId, setPresetRenamingId] = React.useState(null);
+            const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
             const importInputRef = React.useRef(null);
             const undoTimerRef = React.useRef(0);
             const timer = React.useRef(0);
@@ -2774,6 +2831,21 @@ window.__ModuleLoader__.load({
                 if (appearance[key] !== undefined) setGlassSetting(key, appearance[key]);
               }
             };
+            const radioGroupKeyDown = (values, currentValue, change) => (event) => {
+              const key = event.key;
+              if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown'
+                && key !== 'Home' && key !== 'End') return;
+              event.preventDefault();
+              const current = Math.max(0, values.indexOf(currentValue));
+              let next = current;
+              if (key === 'Home') next = 0;
+              else if (key === 'End') next = values.length - 1;
+              else if (key === 'ArrowRight' || key === 'ArrowDown') next = (current + 1) % values.length;
+              else next = (current - 1 + values.length) % values.length;
+              change(values[next]);
+              const buttons = event.currentTarget.querySelectorAll('[role="radio"]');
+              if (buttons[next]) buttons[next].focus();
+            };
             const customPresets = readCustomPresets(snapshot);
             const presetActive = (preset) => {
               if (!customMode) return false;
@@ -2792,6 +2864,19 @@ window.__ModuleLoader__.load({
               const busy = preset.busy.length ? preset.busy.slice(0, 4) : ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea'];
               return 'conic-gradient(from 210deg, ' + ringStops(idle.concat(busy)) + ')';
             };
+            const presetSummary = (preset) => {
+              const a = preset.appearance;
+              if (!a) return tr('presetColorsOnly');
+              const geometry = a.glowGeometryMode === 'linked'
+                ? tr('presetGlowMerged') + ' · ' + Math.round((a.glowSideSize + a.glowVerticalSize) / 2) + '% / ' + Math.round((a.glowSideLength + a.glowVerticalLength) / 2) + 'px'
+                : a.glowSideSize + '% / ' + a.glowSideLength + 'px · ' + a.glowVerticalSize + '% / ' + a.glowVerticalLength + 'px';
+              const glow = tr('presetGlowShort') + ' ' + a.glowOpacity.toFixed(2) + ' · ' + geometry;
+              const glass = tr('presetGlassShort') + ' ' + (a.glass
+                ? a.glassOpacity + '% / ' + a.glassBlur + 'px / ' + a.glassSaturation + '%'
+                : tr('presetGlassOff'));
+              return glow + ' · ' + glass;
+            };
+            const presetTitle = (preset, name) => name + (preset.appearance ? '\n' + presetSummary(preset) : '');
             const applyPreset = (preset) => {
               if (disabled || presetActive(preset)) return;
               clearPending();
@@ -2850,7 +2935,120 @@ window.__ModuleLoader__.load({
               if (disabled) return;
               setFailure('');
               setNotice('');
+              if (presetRenamingId === id) { setPresetRenamingId(null); setPresetRenameDraft(''); }
+              if (customPresets.length <= 1) setPresetManaging(false);
               saveCustomPresets(customPresets.filter(preset => preset.id !== id));
+            };
+            const beginRenameCustomPreset = (preset) => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              setPresetRenamingId(preset.id);
+              setPresetRenameDraft(preset.name);
+            };
+            const cancelRenameCustomPreset = () => {
+              setFailure('');
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
+            };
+            const commitRenameCustomPreset = () => {
+              if (disabled || presetRenamingId === null) return;
+              const name = presetRenameDraft.trim().slice(0, CUSTOM_PRESET_NAME_MAX);
+              if (name === '') { setFailure(tr('presetNameRequired')); return; }
+              setFailure('');
+              setNotice('');
+              saveCustomPresets(customPresets.map(preset => preset.id === presetRenamingId ? { ...preset, name } : preset));
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
+            };
+            const moveCustomPreset = (id, delta) => {
+              if (disabled) return;
+              const index = customPresets.findIndex(preset => preset.id === id);
+              const target = index + delta;
+              if (index < 0 || target < 0 || target >= customPresets.length) return;
+              const next = customPresets.slice();
+              const moved = next.splice(index, 1)[0];
+              next.splice(target, 0, moved);
+              setFailure('');
+              setNotice('');
+              saveCustomPresets(next);
+            };
+            const duplicateCustomPreset = (id) => {
+              if (disabled) return;
+              const source = customPresets.find(preset => preset.id === id);
+              if (!source) return;
+              if (customPresets.length >= MAX_CUSTOM_PRESETS) { setFailure(tr('presetLimit')); return; }
+              setFailure('');
+              setNotice('');
+              const copy = {
+                id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                name: (source.name + ' ' + tr('presetCopySuffix')).slice(0, CUSTOM_PRESET_NAME_MAX),
+                idle: source.idle.slice(),
+                busy: source.busy.slice(),
+              };
+              if (source.appearance) copy.appearance = { ...source.appearance };
+              saveCustomPresets(customPresets.concat(copy));
+            };
+            const renderPresetManager = () => {
+              if (!presetManaging || customPresets.length === 0) return null;
+              return h('div', { className: 'dsh-beam-settings-preset-manager', role: 'group', 'aria-label': tr('presetManagerLabel') },
+                customPresets.map((preset, index) => {
+                  const editing = presetRenamingId === preset.id;
+                  const actions = [];
+                  if (editing) {
+                    actions.push(h('button', {
+                      key: 'save', type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: commitRenameCustomPreset,
+                    }, tr('presetSave')));
+                    actions.push(h('button', {
+                      key: 'cancel', type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: cancelRenameCustomPreset,
+                    }, tr('presetCancel')));
+                  } else {
+                    actions.push(h('button', {
+                      key: 'rename', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetRename') + ': ' + preset.name, 'aria-label': tr('presetRename') + ': ' + preset.name,
+                      onClick: () => beginRenameCustomPreset(preset),
+                    }, '✎'));
+                    if (index > 0) actions.push(h('button', {
+                      key: 'up', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetMoveUp') + ': ' + preset.name, 'aria-label': tr('presetMoveUp') + ': ' + preset.name,
+                      onClick: () => moveCustomPreset(preset.id, -1),
+                    }, '↑'));
+                    if (index < customPresets.length - 1) actions.push(h('button', {
+                      key: 'down', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetMoveDown') + ': ' + preset.name, 'aria-label': tr('presetMoveDown') + ': ' + preset.name,
+                      onClick: () => moveCustomPreset(preset.id, 1),
+                    }, '↓'));
+                    if (customPresets.length < MAX_CUSTOM_PRESETS) actions.push(h('button', {
+                      key: 'duplicate', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetDuplicate') + ': ' + preset.name, 'aria-label': tr('presetDuplicate') + ': ' + preset.name,
+                      onClick: () => duplicateCustomPreset(preset.id),
+                    }, '⧉'));
+                    actions.push(h('button', {
+                      key: 'remove', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('removePreset') + ': ' + preset.name, 'aria-label': tr('removePreset') + ': ' + preset.name,
+                      onClick: () => removeCustomPreset(preset.id),
+                    }, '×'));
+                  }
+                  return h('div', { key: preset.id, className: 'dsh-beam-settings-preset-manage-row' },
+                    h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                    editing ? h('input', {
+                      type: 'text', className: 'dsh-beam-settings-preset-name dsh-beam-settings-preset-manage-input',
+                      value: presetRenameDraft, maxLength: CUSTOM_PRESET_NAME_MAX,
+                      placeholder: tr('presetNamePlaceholder'), 'aria-label': tr('presetRename') + ': ' + preset.name,
+                      autoFocus: true, spellCheck: false, disabled,
+                      onChange: event => { setFailure(''); setPresetRenameDraft(event.target.value); },
+                      onKeyDown: event => {
+                        if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); commitRenameCustomPreset(); }
+                        else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelRenameCustomPreset(); }
+                      },
+                    }) : h('span', { className: 'dsh-beam-settings-preset-manage-name', title: presetTitle(preset, preset.name) }, preset.name),
+                    editing ? null : h('span', { className: 'dsh-beam-settings-preset-manage-meta', title: presetSummary(preset) }, presetSummary(preset)),
+                    h('div', { className: 'dsh-beam-settings-preset-manage-actions' }, actions),
+                  );
+                }),
+              );
             };
 
             const importPayload = (raw) => {
@@ -2917,6 +3115,9 @@ window.__ModuleLoader__.load({
             const applyImportedSettings = (next, doneLabel = 'importDone') => {
               if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
               setUndoReset(null);
+              setPresetManaging(false);
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
               clearPending();
               setFailure('');
               setNotice('');
@@ -3105,7 +3306,7 @@ window.__ModuleLoader__.load({
                           disabled,
                           className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
                           'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                          title: tr(preset.labelKey),
+                          title: presetTitle(preset, tr(preset.labelKey)),
                           onClick: () => applyPreset(preset),
                         },
                           h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
@@ -3118,7 +3319,7 @@ window.__ModuleLoader__.load({
                           disabled,
                           className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
                           'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                          title: preset.name,
+                          title: presetTitle(preset, preset.name),
                           onClick: () => applyPreset(preset),
                         },
                           h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
@@ -3140,6 +3341,18 @@ window.__ModuleLoader__.load({
                         title: tr('presetSaveCurrent'),
                         onClick: () => { setPresetNaming(true); setPresetNameDraft(''); setFailure(''); setNotice(''); },
                       }, '+ ' + tr('presetSaveCurrent')) : null,
+                      !presetNaming && customPresets.length > 0 ? h('button', {
+                        type: 'button', className: 'dsh-beam-settings-preset-add',
+                        disabled,
+                        'aria-expanded': presetManaging ? 'true' : 'false',
+                        onClick: () => {
+                          setPresetManaging(value => !value);
+                          setPresetRenamingId(null);
+                          setPresetRenameDraft('');
+                          setFailure('');
+                          setNotice('');
+                        },
+                      }, presetManaging ? tr('presetManageDone') : tr('presetManage')) : null,
                     ),
                     presetNaming ? h('div', { className: 'dsh-beam-settings-preset-namer' },
                       h('input', {
@@ -3166,16 +3379,22 @@ window.__ModuleLoader__.load({
                     ) : null,
                   ),
                 ),
+                presetManaging ? renderPresetManager() : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
-                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('colorModeLabel') },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('colorModeLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(['thinking', 'custom'], colorMode, setColorMode),
+                    },
                       h('button', {
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (colorMode === 'thinking' ? ' is-active' : ''),
                         'aria-checked': colorMode === 'thinking' ? 'true' : 'false',
+                        tabIndex: colorMode === 'thinking' ? 0 : -1,
                         disabled,
                         onClick: () => setColorMode('thinking'),
                       }, tr('colorModeThinking')),
@@ -3183,6 +3402,7 @@ window.__ModuleLoader__.load({
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (customMode ? ' is-active' : ''),
                         'aria-checked': customMode ? 'true' : 'false',
+                        tabIndex: customMode ? 0 : -1,
                         disabled,
                         onClick: () => setColorMode('custom'),
                       }, tr('colorModeCustom')),
@@ -3213,11 +3433,16 @@ window.__ModuleLoader__.load({
                     h('label', { className: 'dsh-beam-settings-label' }, tr('glowGeometryModeLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
-                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('glowGeometryModeLabel') },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('glowGeometryModeLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(['linked', 'separate'], glowGeometryLinked ? 'linked' : 'separate', setGlowGeometryMode),
+                    },
                       h('button', {
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? ' is-active' : ''),
                         'aria-checked': glowGeometryLinked ? 'true' : 'false',
+                        tabIndex: glowGeometryLinked ? 0 : -1,
                         disabled,
                         onClick: () => setGlowGeometryMode('linked'),
                       }, tr('glowGeometryModeLinked')),
@@ -3225,6 +3450,7 @@ window.__ModuleLoader__.load({
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? '' : ' is-active'),
                         'aria-checked': glowGeometryLinked ? 'false' : 'true',
+                        tabIndex: glowGeometryLinked ? -1 : 0,
                         disabled,
                         onClick: () => setGlowGeometryMode('separate'),
                       }, tr('glowGeometryModeSeparate')),
@@ -3330,7 +3556,7 @@ window.__ModuleLoader__.load({
                 ),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
-              notice !== '' || undoReset !== null ? h('div', { className: 'dsh-beam-settings-notice-row', role: 'status' },
+              notice !== '' || undoReset !== null ? h('div', { className: 'dsh-beam-settings-notice-row', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 notice !== '' ? h('span', { className: 'dsh-beam-settings-muted' }, notice) : null,
                 undoReset !== null ? h('button', { type: 'button', className: 'dsh-beam-settings-undo', onClick: undoResetSettings }, tr('undo')) : null,
               ) : null,
