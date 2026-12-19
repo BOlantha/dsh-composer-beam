@@ -27,6 +27,8 @@ export const Config = z.object({
   customPresets: z.string().default('').volatile(),
   /** Manually reduce decorative motion, independently of the OS preference. */
   lowMotion: z.boolean().default(false).volatile(),
+  /** Cut GPU-heavy decoration (blurred halo, glass blur, ambient animation) while keeping the core border flow. */
+  lowPerformance: z.boolean().default(false).volatile(),
   /** Tint the idle border by the active model's brand color when no custom idle palette is set. */
   modelAccent: z.boolean().default(false).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */

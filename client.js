@@ -1104,6 +1104,17 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint, :root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint::after { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-queue-dock] > div::after { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none; }",
+      "/* Low-performance mode: keep the core rotating border, trim blur and ambient layers. */",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow { filter: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow::before { animation-play-state: paused !important; }",
+      ":root[data-dsh-beam-low-performance] [data-composer-card] { --dsh-beam-glass-filter: blur(min(var(--dsh-beam-glass-blur, 18px), 4px)) saturate(var(--dsh-beam-glass-saturation, 145%)) !important; box-shadow: var(--dsw-elevation-soft) !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-trigger-text::after { animation: none !important; display: none !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-panel-inner { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent) !important; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2) !important; }",
+      ":root[data-dsh-beam-low-performance] [data-approval-key] > div, :root[data-dsh-beam-low-performance] [data-question-key] > section, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-approval-key] > div::after, :root[data-dsh-beam-low-performance] [data-question-key] > section::after, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
     ].join('\n');
 
     // Flowing border for the session todo strip. Active work is a blue-violet
@@ -1504,6 +1515,21 @@ window.__ModuleLoader__.load({
       if (pendingLowMotion === value) pendingLowMotion = null;
       for (const listener of colorModeListeners) listener();
     }
+    let pendingLowPerformance = null;
+    function readLowPerformance(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingLowPerformance !== null
+        && snapshot.value.lowPerformance === pendingLowPerformance) pendingLowPerformance = null;
+      if (pendingLowPerformance !== null) return pendingLowPerformance;
+      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.lowPerformance === true);
+    }
+    function setPendingLowPerformance(value) {
+      pendingLowPerformance = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingLowPerformance(value) {
+      if (pendingLowPerformance === value) pendingLowPerformance = null;
+      for (const listener of colorModeListeners) listener();
+    }
     let pendingModelAccent = null;
     function readModelAccent(snapshot) {
       if (snapshot.status === 'ready' && snapshot.value && pendingModelAccent !== null
@@ -1699,6 +1725,8 @@ window.__ModuleLoader__.load({
         glassSaturation: '饱和度',
         lowMotion: '低动态模式',
         lowMotionHint: '停掉旋转光束、待处理环和呼吸扫光，保留静态描边。',
+        lowPerformance: '低性能模式',
+        lowPerformanceHint: '减少毛玻璃模糊、外发光和装饰动画开销，保留旋转描边与任务条流光；适合核显。',
         modelAccent: '按模型联动配色',
         modelAccentHint: '使用默认空闲配色时，空闲描边会随当前模型变化；自定义空闲颜色优先。',
         backupLabel: '设置备份',
@@ -1802,6 +1830,8 @@ window.__ModuleLoader__.load({
         glassSaturation: 'Saturation',
         lowMotion: 'Low-motion mode',
         lowMotionHint: 'Stops rotating beams, pending halos and breathing sweeps while keeping the static outline.',
+        lowPerformance: 'Low-performance mode',
+        lowPerformanceHint: 'Cuts glass blur, outer glow and decorative animation cost while keeping the rotating border and todo flow; for integrated GPUs.',
         modelAccent: 'Model-linked accent',
         modelAccentHint: 'With default idle colors, the idle border follows the active model. Custom idle colors take precedence.',
         backupLabel: 'Settings backup',
@@ -2540,6 +2570,7 @@ window.__ModuleLoader__.load({
                 modelAccentEnabled = false;
                 if (root !== null) {
                   root.removeAttribute('data-dsh-beam-reduced-motion');
+                  root.removeAttribute('data-dsh-beam-low-performance');
                   root.removeAttribute('data-dsh-beam-model');
                 }
                 return;
@@ -2548,6 +2579,8 @@ window.__ModuleLoader__.load({
               if (root !== null) {
                 if (readLowMotion(snapshot)) root.setAttribute('data-dsh-beam-reduced-motion', '');
                 else root.removeAttribute('data-dsh-beam-reduced-motion');
+                if (readLowPerformance(snapshot)) root.setAttribute('data-dsh-beam-low-performance', '');
+                else root.removeAttribute('data-dsh-beam-low-performance');
               }
               modelAccentEnabled = readModelAccent(snapshot) && mode === 'custom'
                 && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
@@ -2569,6 +2602,7 @@ window.__ModuleLoader__.load({
               const root = document.documentElement || null;
               if (root !== null) {
                 root.removeAttribute('data-dsh-beam-reduced-motion');
+                root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-model');
               }
             };
@@ -2895,6 +2929,20 @@ window.__ModuleLoader__.load({
                   if (!ok) { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingLowMotion(value); setFailure(tr('saveFailed')); });
               } catch (error) { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
+            };
+            const lowPerformance = readLowPerformance(snapshot);
+            const setLowPerformance = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingLowPerformance(value);
+              try {
+                const result = form.set('lowPerformance', value);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
+                }).catch(() => { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); });
+              } catch (error) { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
@@ -3245,7 +3293,7 @@ window.__ModuleLoader__.load({
                 out.customPresets = parsedCustomPresets;
                 any = true;
               }
-              for (const key of ['lowMotion', 'modelAccent']) {
+              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance']) {
                 if (!has(key)) continue;
                 if (typeof settings[key] !== 'boolean') return null;
                 out[key] = settings[key];
@@ -3260,6 +3308,7 @@ window.__ModuleLoader__.load({
               pendingGlowGeometryMode = null;
               pendingGlass.clear();
               pendingLowMotion = null;
+              pendingLowPerformance = null;
               pendingModelAccent = null;
               pendingCustomPresets = null;
               for (const listener of colorModeListeners) listener();
@@ -3325,6 +3374,11 @@ window.__ModuleLoader__.load({
                 setPendingLowMotion(value);
                 ops.push({ op: 'set', path: ['lowMotion'], value });
               }
+              if (next.lowPerformance !== undefined) {
+                const value = next.lowPerformance === true;
+                setPendingLowPerformance(value);
+                ops.push({ op: 'set', path: ['lowPerformance'], value });
+              }
               if (next.modelAccent !== undefined) {
                 const value = next.modelAccent === true;
                 setPendingModelAccent(value);
@@ -3355,7 +3409,7 @@ window.__ModuleLoader__.load({
               const before = {
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
-                ...glassSettings, customPresets: customPresets.slice(), lowMotion, modelAccent,
+                ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
@@ -3363,7 +3417,7 @@ window.__ModuleLoader__.load({
                 idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
-                glassSaturation: 145, customPresets: [], lowMotion: false, modelAccent: false,
+                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
                 if (!ok) return;
@@ -3388,7 +3442,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, modelAccent,
+                  customPresets, lowMotion, lowPerformance, modelAccent,
                 },
               };
               try {
@@ -3737,6 +3791,24 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-low-performance-label' }, tr('lowPerformance')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-low-performance-hint' }, tr('lowPerformanceHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-low-performance-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-low-performance-label',
+                      'aria-describedby': 'dsh-beam-settings-low-performance-hint',
+                      'aria-checked': lowPerformance ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setLowPerformance(!lowPerformance),
+                    }),
+                  ),
+                ),
                 customMode && idleColors.length === 0 ? h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-model-accent-label' }, tr('modelAccent')),
@@ -3882,6 +3954,7 @@ window.__ModuleLoader__.load({
               const [dragging, setDragging] = React.useState(false);
               const [canvasSizeVersion, setCanvasSizeVersion] = React.useState(0);
               const [reducedMotion, setReducedMotion] = React.useState(() => prefersReducedMotion());
+              const [lowPerformanceMode, setLowPerformanceMode] = React.useState(() => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.hasAttribute('data-dsh-beam-low-performance'));
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
@@ -4032,14 +4105,17 @@ window.__ModuleLoader__.load({
               React.useEffect(() => {
                 if (typeof window === 'undefined') return undefined;
                 const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-                const syncMotion = () => setReducedMotion(prefersReducedMotion());
+                const syncMotion = () => {
+                  setReducedMotion(prefersReducedMotion());
+                  setLowPerformanceMode(typeof document !== 'undefined' && !!document.documentElement && document.documentElement.hasAttribute('data-dsh-beam-low-performance'));
+                };
                 if (media) {
                   if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMotion);
                   else if (typeof media.addListener === 'function') media.addListener(syncMotion);
                 }
                 const motionObserver = typeof MutationObserver === 'function' && document.documentElement && document.body
                   ? new MutationObserver(syncMotion) : null;
-                if (motionObserver && document.documentElement) motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion'] });
+                if (motionObserver && document.documentElement) motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion', 'data-dsh-beam-low-performance'] });
                 syncMotion();
                 return () => {
                   if (media) {
@@ -4056,6 +4132,7 @@ window.__ModuleLoader__.load({
                 const context = canvas.getContext('2d');
                 if (!context) return undefined;
                 const reduce = reducedMotion;
+                const calmAmbient = reduce || lowPerformanceMode;
                 const width = canvas.clientWidth || 288;
                 const height = canvas.clientHeight || 28;
                 const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -4198,11 +4275,11 @@ window.__ModuleLoader__.load({
                   context.fillRect(0, 0, width, height);
                   context.fillStyle = sky;
                   context.fillRect(0, 0, width, height);
-                  if ((ratioOnCanvas !== null || reduce) && starLayer) {
+                  if ((ratioOnCanvas !== null || calmAmbient) && starLayer) {
                     context.drawImage(starLayer, 0, 0, width, height);
                   } else {
                     for (const star of stars) {
-                      context.globalAlpha = reduce ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
+                      context.globalAlpha = calmAmbient ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
                       context.fillStyle = star.fill;
                       context.beginPath();
                       context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
@@ -4248,13 +4325,13 @@ window.__ModuleLoader__.load({
                     if (thumbSprite) context.drawImage(thumbSprite, x - 30, cy - 30, 60, 60);
                     else drawThumbDirect(context, x, cy, hueNow);
                   }
-                  if (!reduce) {
+                  if (!calmAmbient) {
                     for (const star of stars) {
                       star.x += star.drift;
                       if (star.x > width + 2) star.x = -2;
                     }
                   }
-                  if (!reduce || draggingRef.current || settlingRef.current) frame = window.requestAnimationFrame(draw);
+                  if (!calmAmbient || draggingRef.current || settlingRef.current) frame = window.requestAnimationFrame(draw);
                 };
                 const wake = () => {
                   if (alive && frame === 0 && !document.hidden) frame = window.requestAnimationFrame(draw);
@@ -4266,7 +4343,7 @@ window.__ModuleLoader__.load({
                   if (frame !== 0) window.cancelAnimationFrame(frame);
                   if (canvasWakeRef.current === wake) canvasWakeRef.current = null;
                 };
-              }, [open, hasPlace, canvasSizeVersion, reducedMotion]);
+              }, [open, hasPlace, canvasSizeVersion, reducedMotion, lowPerformanceMode]);
               React.useEffect(() => {
                 const canvas = canvasRef.current;
                 if (!open || !hasPlace || !canvas || typeof ResizeObserver !== 'function') return undefined;
