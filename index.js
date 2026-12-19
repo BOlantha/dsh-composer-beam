@@ -16,6 +16,8 @@ export const Config = z.object({
   glowSideLength: z.number().min(0).max(48).default(14).volatile(),
   glowVerticalSize: z.number().min(0).max(100).default(80).volatile(),
   glowVerticalLength: z.number().min(0).max(48).default(18).volatile(),
+  /** Glow geometry controls: 'separate' keeps per-axis size/length; 'linked' uses one size and one length for both axes. */
+  glowGeometryMode: z.string().default('separate').volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
 })
