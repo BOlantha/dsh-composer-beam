@@ -85,44 +85,62 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
-      // Inward glow: the ring's own gradient, blurred and masked so it is
-      // brightest at the border and dissolves before reaching the text. There
-      // is one glow layer per ring, each with that ring's fixed spin duration,
-      // so it stays phase-locked with its ring. State changes only cross-fade
-      // opacity; they never touch animation-duration (which made the highlight
-      // jump every time idle and busy swapped).
+      // Inward glow: the ring's own gradient blurred so it is brightest at the
+      // border and dissolves before reaching the text. There is one glow layer
+      // per ring, each with that ring's fixed spin duration, so it stays
+      // phase-locked with its ring. State changes only cross-fade opacity; they
+      // never touch animation-duration (which made the highlight jump every
+      // time idle and busy swapped).
+      // The glow band is a real rounded outline whose border-box conic gradient
+      // inherits the card's border-radius and corner-shape (DSH uses
+      // superellipse(1.5) for smooth corners), so it follows the exact same
+      // curve as the ring on straight edges and corners. Blurring the wrapper
+      // and clipping at the beam root produces a soft inward halo: rectangular
+      // masks used to fade out / cut off at corners, and circular radial masks
+      // did not match superellipse corners, leaving a gap beside the border.
+      "[data-dsh-composer-beam] {",
+      "  overflow: hidden;",
+      "  corner-shape: inherit;",
+      "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow {",
       "  opacity: 0;",
       "  overflow: hidden;",
-      "  -webkit-mask-image:",
-      "    linear-gradient(to right, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-x)) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
-      "    linear-gradient(to left, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-x)) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
-      "    linear-gradient(to bottom, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-y)) 0, transparent var(--dsh-composer-beam-glow-fade)),",
-      "    linear-gradient(to top, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-y)) 0, transparent var(--dsh-composer-beam-glow-fade));",
-      "  mask-image:",
-      "    linear-gradient(to right, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-x)) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
-      "    linear-gradient(to left, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-x)) 0, transparent var(--dsh-composer-beam-glow-fade-x)),",
-      "    linear-gradient(to bottom, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-y)) 0, transparent var(--dsh-composer-beam-glow-fade)),",
-      "    linear-gradient(to top, rgba(0, 0, 0, var(--dsh-composer-beam-glow-alpha-y)) 0, transparent var(--dsh-composer-beam-glow-fade));",
+      "  border-radius: inherit;",
+      "  corner-shape: inherit;",
+      "  -webkit-mask-image: none;",
+      "  mask-image: none;",
+      "  --dsh-beam-glow-fx: var(--dsh-composer-beam-glow-fade-x);",
+      "  --dsh-beam-glow-fy: var(--dsh-composer-beam-glow-fade);",
+      "  --dsh-beam-glow-ax: var(--dsh-composer-beam-glow-alpha-x);",
+      "  --dsh-beam-glow-ay: var(--dsh-composer-beam-glow-alpha-y);",
+      "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
+      "  --dsh-beam-glow-gain: 1.7;",
+      "  filter: blur(var(--dsh-beam-glow-blur));",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
       "  content: \"\";",
       "  position: absolute;",
-      "  inset: -24px;",
+      "  inset: 0;",
       "  box-sizing: border-box;",
       "  border-radius: inherit;",
+      "  corner-shape: inherit;",
       "  padding: 0;",
-      "  -webkit-mask: none;",
-      "  mask: none;",
-      "  filter: blur(14px);",
+      "  border: 0 solid transparent;",
+      "  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45);",
+      "  filter: none;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow-idle::before {",
-      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops)) border-box;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow-busy::before {",
-      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box;",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
+
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
       // jumps to a different angle every time the composer gains or loses focus.
@@ -152,10 +170,10 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
-      "  opacity: var(--dsh-composer-beam-glow-opacity);",
+      "  opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));",
       "}",
       "@media (prefers-reduced-motion: reduce) {",
-      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); }",
+      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
       "  [data-dsh-composer-beam] > span::before { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
@@ -1264,6 +1282,29 @@ window.__ModuleLoader__.load({
       if (pendingGlowGeometry.get(key) === value) pendingGlowGeometry.delete(key);
       for (const listener of colorModeListeners) listener();
     }
+    // Glow geometry may be tuned per axis ('separate', the default and the
+    // legacy behaviour) or with one shared size and length ('linked'). Only an
+    // explicit stored 'linked' switches to the combined sliders.
+    let pendingGlowGeometryMode = null;
+    const GLOW_SIZE_KEYS = ['glowSideSize', 'glowVerticalSize'];
+    const GLOW_LENGTH_KEYS = ['glowSideLength', 'glowVerticalLength'];
+    function storedGlowGeometryMode(snapshot) {
+      return snapshot.status === 'ready' && snapshot.value
+        && snapshot.value.glowGeometryMode === 'linked' ? 'linked' : 'separate';
+    }
+    function readGlowGeometryMode(snapshot) {
+      if (pendingGlowGeometryMode !== null && snapshot.status === 'ready'
+        && userHasGlowField(snapshot, 'glowGeometryMode')
+        && snapshot.user.glowGeometryMode === pendingGlowGeometryMode) {
+        pendingGlowGeometryMode = null;
+      }
+      if (pendingGlowGeometryMode !== null) return pendingGlowGeometryMode;
+      return storedGlowGeometryMode(snapshot);
+    }
+    function setPendingGlowGeometryMode(mode) {
+      pendingGlowGeometryMode = mode;
+      for (const listener of colorModeListeners) listener();
+    }
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
@@ -1303,6 +1344,11 @@ window.__ModuleLoader__.load({
         glowSideLength: '左右光晕长度',
         glowVerticalSize: '上下光晕大小',
         glowVerticalLength: '上下光晕长度',
+        glowGeometryModeLabel: '光晕调节',
+        glowGeometryModeLinked: '合并调节',
+        glowGeometryModeSeparate: '分别调节',
+        glowSize: '光晕大小',
+        glowLength: '光晕长度',
         colorModeLabel: '边框配色',
         colorModeThinking: '推理等级颜色',
         colorModeCustom: '自定义',
@@ -1354,6 +1400,11 @@ window.__ModuleLoader__.load({
         glowSideLength: 'Side glow length',
         glowVerticalSize: 'Top/bottom glow size',
         glowVerticalLength: 'Top/bottom glow length',
+        glowGeometryModeLabel: 'Glow controls',
+        glowGeometryModeLinked: 'Combined',
+        glowGeometryModeSeparate: 'Separate',
+        glowSize: 'Glow size',
+        glowLength: 'Glow length',
         colorModeLabel: 'Border colors',
         colorModeThinking: 'Reasoning level color',
         colorModeCustom: 'Custom',
@@ -2095,10 +2146,28 @@ window.__ModuleLoader__.load({
                 setFailure(tr('saveFailed'));
               }
             };
-            const renderGlowGeometryRow = (key, labelKey, max, suffix) => {
-              const val = glowGeometry[key];
-              const id = 'dsh-beam-settings-' + key;
-              return h('div', { className: 'dsh-beam-settings-row', key },
+            // Linked mode: one size and one length drive both axes. Write both
+            // keys so the four stored values stay the single source of truth
+            // for beamColorCss; switching back to separate keeps these values.
+            const setGlowGeometryLinked = (keys, next) => {
+              setFailure('');
+              for (const key of keys) {
+                const clamped = normalizeGlowGeometry(key, next);
+                setPendingGlowGeometry(key, clamped);
+                try {
+                  const result = form.set(key, clamped);
+                  Promise.resolve(result).then(ok => {
+                    if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
+                  }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
+                } catch (error) {
+                  clearPendingGlowGeometry(key, clamped);
+                  setFailure(tr('saveFailed'));
+                }
+              }
+            };
+            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide) => {
+              const id = 'dsh-beam-settings-' + slot;
+              return h('div', { className: 'dsh-beam-settings-row', key: slot },
                 h('div', { className: 'dsh-beam-settings-copy' },
                   h('label', { className: 'dsh-beam-settings-label', htmlFor: id }, tr(labelKey)),
                 ),
@@ -2110,11 +2179,45 @@ window.__ModuleLoader__.load({
                     disabled,
                     'aria-label': tr(labelKey),
                     'aria-valuetext': val + suffix,
-                    onChange: (event) => setGlowGeometry(key, Number(event.target.value)),
+                    onChange: (event) => onSlide(Number(event.target.value)),
                   }),
                   h('output', { htmlFor: id, className: 'dsh-beam-settings-glow-value' }, val + suffix),
                 ),
               );
+            };
+            const glowGeometryMode = readGlowGeometryMode(snapshot);
+            const glowGeometryLinked = glowGeometryMode === 'linked';
+            const setGlowGeometryMode = (next) => {
+              setFailure('');
+              const mode = next === 'linked' ? 'linked' : 'separate';
+              setPendingGlowGeometryMode(mode);
+              if (mode === 'linked') {
+                // Flatten both axes to the average of the values on screen, so
+                // the two shared sliders match the glow immediately. Do it
+                // synchronously: the mode write below is async, and a drag
+                // right after the switch must not be overwritten by stale
+                // averages when that promise settles.
+                const current = readGlowGeometry(form.getSnapshot());
+                const size = Math.round((current.glowSideSize + current.glowVerticalSize) / 2);
+                const length = Math.round((current.glowSideLength + current.glowVerticalLength) / 2);
+                setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
+                setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
+              }
+              try {
+                const result = form.set('glowGeometryMode', mode);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) {
+                    if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
+                    setFailure(tr('saveFailed'));
+                  }
+                }).catch(() => {
+                  if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
+                  setFailure(tr('saveFailed'));
+                });
+              } catch (error) {
+                if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
+                setFailure(tr('saveFailed'));
+              }
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -2273,10 +2376,48 @@ window.__ModuleLoader__.load({
                     h('output', { htmlFor: 'dsh-beam-settings-glow-opacity', className: 'dsh-beam-settings-glow-value' }, glowStrength.toFixed(2)),
                   ),
                 ),
-                renderGlowGeometryRow('glowSideSize', 'glowSideSize', 100, '%'),
-                renderGlowGeometryRow('glowSideLength', 'glowSideLength', 48, 'px'),
-                renderGlowGeometryRow('glowVerticalSize', 'glowVerticalSize', 100, '%'),
-                renderGlowGeometryRow('glowVerticalLength', 'glowVerticalLength', 48, 'px'),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('glowGeometryModeLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('glowGeometryModeLabel') },
+                      h('button', {
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? ' is-active' : ''),
+                        'aria-checked': glowGeometryLinked ? 'true' : 'false',
+                        disabled,
+                        onClick: () => setGlowGeometryMode('linked'),
+                      }, tr('glowGeometryModeLinked')),
+                      h('button', {
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? '' : ' is-active'),
+                        'aria-checked': glowGeometryLinked ? 'false' : 'true',
+                        disabled,
+                        onClick: () => setGlowGeometryMode('separate'),
+                      }, tr('glowGeometryModeSeparate')),
+                    ),
+                  ),
+                ),
+                glowGeometryLinked
+                  ? h('div', { key: 'linked' },
+                    renderGlowGeometryRow('glowSize', 'glowSize',
+                      Math.round((glowGeometry.glowSideSize + glowGeometry.glowVerticalSize) / 2), 100, '%',
+                      (v) => setGlowGeometryLinked(GLOW_SIZE_KEYS, v)),
+                    renderGlowGeometryRow('glowLength', 'glowLength',
+                      Math.round((glowGeometry.glowSideLength + glowGeometry.glowVerticalLength) / 2), 48, 'px',
+                      (v) => setGlowGeometryLinked(GLOW_LENGTH_KEYS, v)),
+                  )
+                  : h('div', { key: 'separate' },
+                    renderGlowGeometryRow('glowSideSize', 'glowSideSize', glowGeometry.glowSideSize, 100, '%',
+                      (v) => setGlowGeometry('glowSideSize', v)),
+                    renderGlowGeometryRow('glowSideLength', 'glowSideLength', glowGeometry.glowSideLength, 48, 'px',
+                      (v) => setGlowGeometry('glowSideLength', v)),
+                    renderGlowGeometryRow('glowVerticalSize', 'glowVerticalSize', glowGeometry.glowVerticalSize, 100, '%',
+                      (v) => setGlowGeometry('glowVerticalSize', v)),
+                    renderGlowGeometryRow('glowVerticalLength', 'glowVerticalLength', glowGeometry.glowVerticalLength, 48, 'px',
+                      (v) => setGlowGeometry('glowVerticalLength', v)),
+                  ),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
