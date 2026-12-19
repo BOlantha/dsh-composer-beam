@@ -2590,6 +2590,7 @@ window.__ModuleLoader__.load({
             const timer = React.useRef(0);
             const pending = React.useRef(null);
             React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
+            React.useEffect(() => { if (failure !== '') setNotice(''); }, [failure]);
             // The colour text this component is trying to persist, per field. The
             // mirror effect below skips a persisted value that is still stale so the
             // swatches never bounce backwards before the debounced write lands.
@@ -2611,7 +2612,12 @@ window.__ModuleLoader__.load({
               if (field === 'idleColor') setIdleColors(stored); else setBusyColors(stored);
               setDraft(field, joined);
             };
+            const cancelUndo = () => {
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              setUndoReset(null);
+            };
             const writeColor = (field, color) => {
+              cancelUndo();
               setFailure('');
               intent.current[field] = color;
               const seq = ++colorWriteSeq.current[field];
@@ -2732,6 +2738,7 @@ window.__ModuleLoader__.load({
             const glowStrength = readGlowStrength(snapshot);
             const glowGeometry = readGlowGeometry(snapshot);
             const setGlowStrength = (next) => {
+              cancelUndo();
               setFailure('');
               const clamped = normalizeGlowStrength(next);
               setPendingGlowStrength(clamped);
@@ -2752,6 +2759,7 @@ window.__ModuleLoader__.load({
               }
             };
             const setGlowGeometry = (key, next) => {
+              cancelUndo();
               setFailure('');
               const clamped = normalizeGlowGeometry(key, next);
               setPendingGlowGeometry(key, clamped);
@@ -2769,6 +2777,7 @@ window.__ModuleLoader__.load({
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
             const setGlowGeometryLinked = (keys, next) => {
+              cancelUndo();
               setFailure('');
               for (const key of keys) {
                 const clamped = normalizeGlowGeometry(key, next);
@@ -2807,6 +2816,7 @@ window.__ModuleLoader__.load({
             const glowGeometryMode = readGlowGeometryMode(snapshot);
             const glowGeometryLinked = glowGeometryMode === 'linked';
             const setGlowGeometryMode = (next) => {
+              cancelUndo();
               setFailure('');
               const mode = next === 'linked' ? 'linked' : 'separate';
               setPendingGlowGeometryMode(mode);
@@ -2840,6 +2850,7 @@ window.__ModuleLoader__.load({
             };
             const glassSettings = readGlassSettings(snapshot);
             const setGlassSetting = (key, next) => {
+              cancelUndo();
               setFailure('');
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
@@ -2856,6 +2867,7 @@ window.__ModuleLoader__.load({
             };
             const lowMotion = readLowMotion(snapshot);
             const setLowMotion = (next) => {
+              cancelUndo();
               setFailure('');
               setNotice('');
               const value = next === true;
@@ -2869,6 +2881,7 @@ window.__ModuleLoader__.load({
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
+              cancelUndo();
               setFailure('');
               setNotice('');
               const value = next === true;
@@ -2893,6 +2906,7 @@ window.__ModuleLoader__.load({
               return () => { colorModeListeners.delete(listener); };
             }, []);
             const setColorMode = (next) => {
+              cancelUndo();
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
               setPendingColorMode(mode);
@@ -2973,6 +2987,7 @@ window.__ModuleLoader__.load({
             const presetTitle = (preset, name) => name + (preset.appearance ? '\n' + presetSummary(preset) : '');
             const applyPreset = (preset) => {
               if (disabled || presetActive(preset)) return;
+              cancelUndo();
               clearPending();
               setFailure('');
               const nextIdle = preset.idle.slice();
@@ -2991,6 +3006,7 @@ window.__ModuleLoader__.load({
               if (preset.appearance) applyAppearance(preset.appearance);
             };
             const saveCustomPresets = (list) => {
+              cancelUndo();
               const serialized = serializeCustomPresets(list);
               setPendingCustomPresets(serialized);
               try {
@@ -4313,6 +4329,7 @@ window.__ModuleLoader__.load({
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
+                if (dragPointerIdRef.current !== null && typeof event.pointerId === 'number' && event.pointerId !== dragPointerIdRef.current) return;
                 const rawFresh = performance.now() - lastRawMoveAtRef.current < 60;
                 const ratio = rawFresh && dragRatioRef.current !== null ? dragRatioRef.current : ratioForClientX(event.clientX);
                 if (!rawFresh) dragRatioRef.current = ratio;
@@ -4326,6 +4343,7 @@ window.__ModuleLoader__.load({
               };
               const handlePointerUp = (event) => {
                 if (!draggingRef.current) return;
+                if (dragPointerIdRef.current !== null && event && typeof event.pointerId === 'number' && event.pointerId !== dragPointerIdRef.current) return;
                 const track = trackRef.current;
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.releasePointerCapture(event.pointerId); } catch (error) {}
@@ -4463,6 +4481,7 @@ window.__ModuleLoader__.load({
                       onPointerMove: handlePointerMove,
                       onPointerUp: handlePointerUp,
                       onPointerCancel: handlePointerUp,
+                      onLostPointerCapture: handlePointerUp,
                       onKeyDown: handleKeyDown,
                       onKeyUp: flush,
                       onBlur: flush,
