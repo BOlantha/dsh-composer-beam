@@ -547,6 +547,10 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-error { color: var(--dsw-alias-state-error-primary); }",
       ".dsh-beam-settings-muted { color: var(--dsw-alias-label-tertiary); }",
+      ".dsh-beam-settings-notice-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }",
+      ".dsh-beam-settings-undo { padding: 0; border: 0; background: transparent; color: var(--dsw-alias-state-business-primary, #4176e6); font-family: inherit; font-size: 12px; line-height: 18px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }",
+      ".dsh-beam-settings-undo:focus-visible { outline: none; border-radius: 3px; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      "@media (hover: hover) { .dsh-beam-settings-undo:hover { text-decoration-thickness: 2px; } }",
       "@media (max-width: 767px) {",
       "  .dsh-beam-settings-row {",
       "    flex-direction: column;",
@@ -1535,6 +1539,8 @@ window.__ModuleLoader__.load({
         presetSaved: '配色预设已保存。',
         resetAll: '恢复全部默认',
         resetDone: '已恢复全部默认设置。',
+        undo: '撤销',
+        undoDone: '已撤销，恢复为重置前的设置。',
         colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
@@ -1619,6 +1625,8 @@ window.__ModuleLoader__.load({
         presetSaved: 'Color preset saved.',
         resetAll: 'Reset all to defaults',
         resetDone: 'All settings were reset to defaults.',
+        undo: 'Undo',
+        undoDone: 'Undone — restored the settings from before the reset.',
         colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
@@ -2270,9 +2278,12 @@ window.__ModuleLoader__.load({
             const [notice, setNotice] = React.useState('');
             const [presetNaming, setPresetNaming] = React.useState(false);
             const [presetNameDraft, setPresetNameDraft] = React.useState('');
+            const [undoReset, setUndoReset] = React.useState(null);
             const importInputRef = React.useRef(null);
+            const undoTimerRef = React.useRef(0);
             const timer = React.useRef(0);
             const pending = React.useRef(null);
+            React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
             // The colour text this component is trying to persist, per field. The
             // mirror effect below skips a persisted value that is still stale so the
             // swatches never bounce backwards before the debounced write lands.
@@ -2673,6 +2684,8 @@ window.__ModuleLoader__.load({
               return any ? out : null;
             };
             const applyImportedSettings = (next, doneLabel = 'importDone') => {
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              setUndoReset(null);
               clearPending();
               setFailure('');
               setNotice('');
@@ -2700,6 +2713,11 @@ window.__ModuleLoader__.load({
             };
             const resetAllSettings = () => {
               if (disabled) return;
+              const before = {
+                idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
+                glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
+                ...glassSettings, customPresets: customPresets.slice(),
+              };
               setPresetNaming(false);
               setPresetNameDraft('');
               applyImportedSettings({
@@ -2708,6 +2726,16 @@ window.__ModuleLoader__.load({
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [],
               }, 'resetDone');
+              setUndoReset(before);
+              if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+              undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
+            };
+            const undoResetSettings = () => {
+              if (!undoReset) return;
+              const before = undoReset;
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              applyImportedSettings(before, 'undoDone');
+              setUndoReset(null);
             };
             const exportSettings = () => {
               if (disabled) return;
@@ -3045,7 +3073,10 @@ window.__ModuleLoader__.load({
                 ),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
-              notice !== '' ? h('p', { className: 'dsh-beam-settings-muted', role: 'status' }, notice) : null,
+              notice !== '' || undoReset !== null ? h('div', { className: 'dsh-beam-settings-notice-row', role: 'status' },
+                notice !== '' ? h('span', { className: 'dsh-beam-settings-muted' }, notice) : null,
+                undoReset !== null ? h('button', { type: 'button', className: 'dsh-beam-settings-undo', onClick: undoResetSettings }, tr('undo')) : null,
+              ) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
               ready && !snapshot.writable ? h('p', { className: 'dsh-beam-settings-muted' }, tr('readOnly')) : null,
             );
