@@ -6,11 +6,17 @@
 
 **当前版本：v1.4.0 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
 
+![推理强度面板](assets/screenshot-effort.png)
+
+上：推理强度面板（High 档）
+
 ![忙碌状态的输入框流光](assets/screenshot-busy.png)
+
+中：模型思考 / 输出 / 调用工具时的忙碌态
 
 ![空闲状态的蓝色渐变环](assets/screenshot-idle.png)
 
-（上：模型思考 / 输出 / 调用工具时的忙碌态；下：空闲态。截图为真实 DSH 界面。）
+下：空闲态。截图为真实 DSH 界面（预览图已清理对话背景，仅保留输入框与面板）。
 
 ## 为什么值得一试
 
