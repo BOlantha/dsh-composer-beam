@@ -423,6 +423,45 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-glow-value { flex: none; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }",
       ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-copy,",
       ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-controls { opacity: 0.45; }",
+      ".dsh-beam-settings-presets {",
+      "  display: flex;",
+      "  flex-wrap: wrap;",
+      "  justify-content: flex-end;",
+      "  gap: 8px;",
+      "  max-width: 460px;",
+      "}",
+      ".dsh-beam-settings-preset {",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 6px;",
+      "  height: 30px;",
+      "  padding: 0 10px 0 6px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 999px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  white-space: nowrap;",
+      "  cursor: pointer;",
+      "  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;",
+      "}",
+      ".dsh-beam-settings-preset-swatch {",
+      "  flex: none;",
+      "  width: 20px;",
+      "  height: 20px;",
+      "  border: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l3) 80%, transparent);",
+      "  border-radius: 50%;",
+      "}",
+      ".dsh-beam-settings-preset.is-active {",
+      "  border-color: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 12%, transparent);",
+      "  color: var(--dsw-alias-label-primary);",
+      "}",
+      "@media (hover: hover) { .dsh-beam-settings-preset:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      ".dsh-beam-settings-preset:disabled { opacity: 0.4; cursor: default; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
       "  padding: 2px;",
@@ -1351,6 +1390,13 @@ window.__ModuleLoader__.load({
         glowLength: '光晕长度',
         colorModeLabel: '边框配色',
         colorModeThinking: '推理等级颜色',
+        presetLabel: '配色预设',
+        presetDefault: '默认',
+        presetAurora: '极光',
+        presetMist: '雾蓝',
+        presetDusk: '暮紫',
+        presetMidnight: '暗夜',
+        effortWheelHint: '滚动滚轮切换推理强度',
         colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
@@ -1407,6 +1453,13 @@ window.__ModuleLoader__.load({
         glowLength: 'Glow length',
         colorModeLabel: 'Border colors',
         colorModeThinking: 'Reasoning level color',
+        presetLabel: 'Color presets',
+        presetDefault: 'Default',
+        presetAurora: 'Aurora',
+        presetMist: 'Mist Blue',
+        presetDusk: 'Dusk Violet',
+        presetMidnight: 'Midnight',
+        effortWheelHint: 'Scroll to change reasoning strength',
         colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
@@ -1589,6 +1642,15 @@ window.__ModuleLoader__.load({
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
     /** Each border accepts at most seven colours. */
     const MAX_COLORS = 7;
+    // One-click palette presets. The default entry clears both overrides so the
+    // host theme's blue ring / blue-violet busy palette comes back unchanged.
+    const APPEARANCE_PRESETS = [
+      { id: 'default', labelKey: 'presetDefault', idle: [], busy: [] },
+      { id: 'aurora', labelKey: 'presetAurora', idle: ['#3ed6c4', '#6f8cff'], busy: ['#5be0c4', '#59cfe8', '#5daeff', '#7c8aff', '#b07dff', '#e68ccf'] },
+      { id: 'mist', labelKey: 'presetMist', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'] },
+      { id: 'dusk', labelKey: 'presetDusk', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'] },
+      { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'] },
+    ];
     /** Every attribute this plugin writes onto host markup, with its selector. */
     const DECORATIONS = [
       ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
@@ -2252,7 +2314,34 @@ window.__ModuleLoader__.load({
               }
             };
 
-            const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
+            const presetActive = (preset) => customMode
+              && joinColorList(idleColors) === joinColorList(preset.idle)
+              && joinColorList(busyColors) === joinColorList(preset.busy);
+            const presetSwatch = (preset) => {
+              const idle = preset.idle.length ? preset.idle : ['#4176e6', '#3b82f6'];
+              const busy = preset.busy.length ? preset.busy.slice(0, 4) : ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea'];
+              return 'conic-gradient(from 210deg, ' + ringStops(idle.concat(busy)) + ')';
+            };
+            const applyPreset = (preset) => {
+              if (disabled || presetActive(preset)) return;
+              clearPending();
+              setFailure('');
+              const nextIdle = preset.idle.slice();
+              const nextBusy = preset.busy.slice();
+              const idleJoined = joinColorList(nextIdle);
+              const busyJoined = joinColorList(nextBusy);
+              intent.current.idleColor = idleJoined;
+              intent.current.busyColor = busyJoined;
+              setIdleColors(nextIdle);
+              setBusyColors(nextBusy);
+              setIdleText(idleJoined);
+              setBusyText(busyJoined);
+              writeColor('idleColor', idleJoined);
+              writeColor('busyColor', busyJoined);
+              if (colorMode !== 'custom') setColorMode('custom');
+            };
+
+                        const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
                 h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
                 h('div', { 'data-dsh-composer-beam': '', 'data-state': state, 'aria-hidden': 'true', style },
@@ -2334,6 +2423,27 @@ window.__ModuleLoader__.load({
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('presetLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', { className: 'dsh-beam-settings-presets', role: 'group', 'aria-label': tr('presetLabel') },
+                      APPEARANCE_PRESETS.map(preset => h('button', {
+                        key: preset.id,
+                        type: 'button',
+                        disabled,
+                        className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
+                        'aria-pressed': presetActive(preset) ? 'true' : 'false',
+                        title: tr(preset.labelKey),
+                        onClick: () => applyPreset(preset),
+                      },
+                        h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                        h('span', null, tr(preset.labelKey)),
+                      )),
+                    ),
+                  ),
+                ),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
@@ -2511,6 +2621,7 @@ window.__ModuleLoader__.load({
               const data = props.available === false ? null : sliderChoices(state, tr);
               const [open, setOpen] = React.useState(false);
               const [draft, setDraft] = React.useState(null);
+              const [hoverIndex, setHoverIndex] = React.useState(null);
               const [failed, setFailed] = React.useState(false);
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
@@ -2533,6 +2644,8 @@ window.__ModuleLoader__.load({
               const pending = React.useRef(null);
               const sequence = React.useRef(0);
               const latest = React.useRef(null);
+              const wheelAccumRef = React.useRef(0);
+              const wheelActionRef = React.useRef(null);
               const Portal = props.useDocumentPortal();
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
@@ -2541,6 +2654,7 @@ window.__ModuleLoader__.load({
               const hasPlace = place !== null;
               React.useEffect(() => {
                 setDraft(null);
+                setHoverIndex(null);
               }, [activeIndex, modelKey]);
               React.useEffect(() => {
                 if (!hasData && open) setOpen(false);
@@ -2557,8 +2671,26 @@ window.__ModuleLoader__.load({
                 dragRectRef.current = null;
                 settlingRef.current = null;
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
+                wheelAccumRef.current = 0;
+                setHoverIndex(null);
                 setDragging(false);
               }, [open]);
+              // Wheel over the rail steps through levels; the native listener's
+              // passive:false is required so the page doesn't scroll as well.
+              React.useEffect(() => {
+                if (!open || !hasPlace) return undefined;
+                const track = trackRef.current;
+                if (!track) return undefined;
+                const onWheel = (event) => {
+                  if (event.ctrlKey) return;
+                  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+                  if (event.deltaY === 0) return;
+                  event.preventDefault();
+                  if (wheelActionRef.current) wheelActionRef.current(event.deltaY);
+                };
+                track.addEventListener('wheel', onWheel, { passive: false });
+                return () => track.removeEventListener('wheel', onWheel);
+              }, [open, hasPlace]);
               // pointermove is coalesced to the frame rate, so the rAF draw can
               // consume a ratio that is already one frame old. pointerrawupdate
               // feeds the SAME dragRatioRef with the mouse's raw samples, but
@@ -2834,11 +2966,17 @@ window.__ModuleLoader__.load({
               // updates). In that case React must render the same level that
               // the direct DOM updates are showing, not the drag-start draft.
               const liveDragIndex = draggingRef.current && pending.current !== null ? pending.current : null;
+              // Hovering a level label previews that level without committing it.
+              const hoverPreviewIndex = hoverIndex !== null && data && hoverIndex >= 0 && hoverIndex < data.choices.length
+                ? hoverIndex
+                : null;
               const previewIndex = liveDragIndex !== null && data && liveDragIndex >= 0 && liveDragIndex < data.choices.length
                 ? liveDragIndex
-                : draft !== null && draft >= 0 && data && draft < data.choices.length
-                  ? draft
-                  : (data ? data.activeIndex : 0);
+                : hoverPreviewIndex !== null
+                  ? hoverPreviewIndex
+                  : draft !== null && draft >= 0 && data && draft < data.choices.length
+                    ? draft
+                    : (data ? data.activeIndex : 0);
               const previewChoice = data ? (data.choices[previewIndex] || data.choices[data.activeIndex]) : null;
               const previewLevel = previewChoice
                 ? (effortLevelOf(previewChoice.name) || effortLevelOf(previewChoice.id))
@@ -2859,7 +2997,10 @@ window.__ModuleLoader__.load({
               const choices = data.choices;
               const shownIndex = liveDragIndex !== null && liveDragIndex >= 0 && liveDragIndex < choices.length
                 ? liveDragIndex
-                : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+                : hoverPreviewIndex !== null
+                  ? hoverPreviewIndex
+                  : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+              const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
               const activeChoice = choices[shownIndex] || choices[data.activeIndex];
               const currentName = activeChoice ? activeChoice.name : '';
               const currentDescription = choiceDescription(activeChoice, tr);
@@ -2912,6 +3053,7 @@ window.__ModuleLoader__.load({
               const choose = (index) => {
                 if (disabled || index < 0 || index >= choices.length) return;
                 if (index === data.activeIndex && draft === null) return;
+                setHoverIndex(null);
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
                 setFailed(false);
@@ -2984,6 +3126,8 @@ window.__ModuleLoader__.load({
                 const track = trackRef.current;
                 if (!track) return;
                 event.preventDefault();
+                if (hoverIndex !== null) setHoverIndex(null);
+                wheelAccumRef.current = 0;
                 if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
                   try { track.setPointerCapture(event.pointerId); } catch (error) {}
                 }
@@ -3053,17 +3197,31 @@ window.__ModuleLoader__.load({
               };
               const handleKeyDown = (event) => {
                 if (disabled) return;
+                setHoverIndex(null);
                 let next = null;
                 const key = event.key;
-                if (key === 'ArrowLeft' || key === 'ArrowDown') next = shownIndex - 1;
-                else if (key === 'ArrowRight' || key === 'ArrowUp') next = shownIndex + 1;
+                if (key === 'ArrowLeft' || key === 'ArrowDown') next = committedIndex - 1;
+                else if (key === 'ArrowRight' || key === 'ArrowUp') next = committedIndex + 1;
                 else if (key === 'Home' || key === 'PageDown') next = 0;
                 else if (key === 'End' || key === 'PageUp') next = choices.length - 1;
                 if (next === null) return;
                 event.preventDefault();
                 const clamped = Math.max(0, Math.min(choices.length - 1, next));
-                if (clamped === shownIndex && clamped === data.activeIndex) return;
+                if (clamped === committedIndex) return;
                 scheduleCommit(clamped);
+              };
+              // One wheel detent per ~32px; trackpads emit many tiny deltas, so
+              // accumulate them instead of committing every pixel.
+              wheelActionRef.current = (delta) => {
+                if (disabled || draggingRef.current) return;
+                wheelAccumRef.current += delta;
+                if (Math.abs(wheelAccumRef.current) < 32) return;
+                const direction = wheelAccumRef.current > 0 ? -1 : 1;
+                wheelAccumRef.current = 0;
+                const next = Math.max(0, Math.min(choices.length - 1, committedIndex + direction));
+                if (next === committedIndex) return;
+                if (hoverIndex !== null) setHoverIndex(null);
+                scheduleCommit(next);
               };
               const toggleOpen = (event) => {
                 if (disabled) return;
@@ -3076,6 +3234,8 @@ window.__ModuleLoader__.load({
                 if (open) {
                   setOpen(false);
                   setDraft(null);
+                  setHoverIndex(null);
+                  wheelAccumRef.current = 0;
                   setFailed(false);
                   draggingRef.current = false;
                   dragRatioRef.current = null;
@@ -3135,6 +3295,7 @@ window.__ModuleLoader__.load({
                       'aria-valuenow': shownIndex,
                       'aria-valuetext': currentName,
                       'aria-disabled': disabled ? 'true' : undefined,
+                      title: tr('effortWheelHint'),
                       onPointerDown: handlePointerDown,
                       onPointerMove: handlePointerMove,
                       onPointerUp: handlePointerUp,
@@ -3158,8 +3319,8 @@ window.__ModuleLoader__.load({
                           'aria-hidden': 'true',
                           style: { left: thumbPercent.toFixed(1) + '%' },
                         },
-                          dragging ? null : h('span', { key: 'ripple-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-ripple', 'aria-hidden': 'true' }),
-                          h('span', { key: 'core-' + shownIndex, className: 'dsh-beam-effort-panel-thumb-core' },
+                          dragging ? null : h('span', { key: 'ripple-' + committedIndex, className: 'dsh-beam-effort-panel-thumb-ripple', 'aria-hidden': 'true' }),
+                          h('span', { key: 'core-' + committedIndex, className: 'dsh-beam-effort-panel-thumb-core' },
                             h('svg', { className: 'dsh-beam-effort-panel-thumb-icon', viewBox: '0 0 24 24', focusable: 'false' },
                               h('path', { d: 'M12 2.4c.55 5.2 2.35 7 7.6 7.6-5.25.6-7.05 2.4-7.6 7.6-.55-5.2-2.35-7-7.6-7.6 5.25-.6 7.05-2.4 7.6-7.6Z', fill: 'currentColor' }),
                               h('path', { d: 'M19.3 16.1c.22 2.05 1.02 2.85 3.1 3.1-2.08.25-2.88 1.05-3.1 3.1-.22-2.05-1.02-2.85-3.1-3.1 2.08-.25 2.88-1.05 3.1-3.1Z', fill: 'currentColor', opacity: 0.8 }),
@@ -3168,7 +3329,10 @@ window.__ModuleLoader__.load({
                         ),
                       ),
                     ),
-                    h('div', { className: 'dsh-beam-effort-panel-labels' },
+                    h('div', {
+                      className: 'dsh-beam-effort-panel-labels',
+                      onMouseLeave: () => setHoverIndex(null),
+                    },
                       choices.map((choice, index) => h('button', {
                         key: tickKey(choice, index),
                         type: 'button',
@@ -3177,6 +3341,7 @@ window.__ModuleLoader__.load({
                         className: 'dsh-beam-effort-panel-level',
                         'data-active': index === shownIndex ? '' : undefined,
                         style: { left: percentFor(index).toFixed(1) + '%' },
+                        onMouseEnter: () => { if (!disabled) setHoverIndex(index); },
                         onClick: () => choose(index),
                       }, choice.name)),
                     ),
