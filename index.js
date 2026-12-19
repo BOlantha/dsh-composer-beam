@@ -18,6 +18,11 @@ export const Config = z.object({
   glowVerticalLength: z.number().min(0).max(48).default(18).volatile(),
   /** Glow geometry controls: 'separate' keeps per-axis size/length; 'linked' uses one size and one length for both axes. */
   glowGeometryMode: z.string().default('separate').volatile(),
+  /** Frosted-glass composer controls. Defaults match the original 60% / 18px / 145% look. */
+  glass: z.boolean().default(true).volatile(),
+  glassOpacity: z.number().min(0).max(100).default(60).volatile(),
+  glassBlur: z.number().min(0).max(40).default(18).volatile(),
+  glassSaturation: z.number().min(0).max(200).default(145).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
 })
