@@ -421,8 +421,6 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-glow-range { flex: 0 1 200px; width: 200px; min-width: 120px; height: 24px; margin: 0; accent-color: var(--dsw-alias-state-business-primary, #4176e6); cursor: pointer; }",
       ".dsh-beam-settings-glow-range:disabled { opacity: 0.45; cursor: default; }",
       ".dsh-beam-settings-glow-value { flex: none; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }",
-      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-copy,",
-      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-controls { opacity: 0.45; }",
       ".dsh-beam-settings-presets {",
       "  display: flex;",
       "  flex-wrap: wrap;",
@@ -2313,9 +2311,9 @@ window.__ModuleLoader__.load({
               writeOptimistic(updates, () => writeFields(updates))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
-            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide, rowDisabled = false) => {
+            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide) => {
               const id = 'dsh-beam-settings-' + slot;
-              return h('div', { className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: slot },
+              return h('div', { className: 'dsh-beam-settings-row', key: slot },
                 h('div', { className: 'dsh-beam-settings-copy' },
                   h('label', { className: 'dsh-beam-settings-label', htmlFor: id }, tr(labelKey)),
                 ),
@@ -2324,7 +2322,7 @@ window.__ModuleLoader__.load({
                     id, type: 'range', min: 0, max, step: 1,
                     className: 'dsh-beam-settings-glow-range',
                     value: val,
-                    disabled: disabled || rowDisabled,
+                    disabled,
                     'aria-label': tr(labelKey),
                     'aria-valuetext': val + suffix,
                     onChange: (event) => onSlide(Number(event.target.value)),
@@ -2550,8 +2548,10 @@ window.__ModuleLoader__.load({
             );
 
             // Colour swatches, then the add button, then the hex field and reset.
-            const renderRow = ({ field, labelKey, text, current, fallback, rowDisabled }) => h('div', {
-              className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: field,
+            // These rows are only rendered in custom colour mode; thinking mode
+            // hides them instead of showing greyed-out controls.
+            const renderRow = ({ field, labelKey, text, current, fallback }) => h('div', {
+              className: 'dsh-beam-settings-row', key: field,
             },
               h('div', { className: 'dsh-beam-settings-copy' },
                 h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-' + field }, tr(labelKey)),
@@ -2565,13 +2565,13 @@ window.__ModuleLoader__.load({
                     h('input', {
                       type: 'color', className: 'dsh-beam-settings-swatch',
                       value: color,
-                      disabled: disabled || rowDisabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
+                      disabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
                       onChange: event => pickColor(field, index, event.target.value),
                     }),
                     // One colour is the floor; extra slots can be removed.
                     current.length > 1 ? h('button', {
                       type: 'button', className: 'dsh-beam-settings-remove',
-                      disabled: disabled || rowDisabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
+                      disabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
                       onClick: () => removeColor(field, index),
                     }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
                       h('path', { d: 'M4 7h16' }),
@@ -2583,14 +2583,14 @@ window.__ModuleLoader__.load({
                   )),
                   current.length < MAX_COLORS ? h('button', {
                     type: 'button', className: 'dsh-beam-settings-add',
-                    disabled: disabled || rowDisabled, title: tr('addColor'), 'aria-label': tr('addColor'),
+                    disabled, title: tr('addColor'), 'aria-label': tr('addColor'),
                     onClick: () => addColor(field),
                   }, '+') : null,
                 ),
                 h('input', {
                   id: 'dsh-beam-settings-' + field, type: 'text', className: 'dsh-beam-settings-hex',
                   value: text, placeholder: current.length > 0 ? joinColorList(current) : fallback,
-                  disabled: disabled || rowDisabled, spellCheck: false, autoComplete: 'off',
+                  disabled, spellCheck: false, autoComplete: 'off',
                   onChange: event => { setFailure(''); setDraft(field, event.target.value); },
                   onBlur: () => commitText(field, text, joinColorList(current)),
                   onKeyDown: event => {
@@ -2605,7 +2605,7 @@ window.__ModuleLoader__.load({
                 }),
                 h('button', {
                   type: 'button', className: 'dsh-beam-settings-reset',
-                  disabled: disabled || rowDisabled || current.length === 0, onClick: () => resetColor(field),
+                  disabled: disabled || current.length === 0, onClick: () => resetColor(field),
                 }, tr('reset')),
               ),
             );
@@ -2662,8 +2662,10 @@ window.__ModuleLoader__.load({
                     ),
                   ),
                 ),
-                renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: !customMode }),
-                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: !customMode }),
+                // Custom colour controls only make sense in custom mode; in thinking
+                // mode hide them instead of showing greyed-out rows.
+                customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6' }) : null,
+                customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff' }) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow-opacity' }, tr('glowLabel')),
@@ -2738,12 +2740,13 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
-                renderGlowGeometryRow('glassOpacity', 'glassOpacity', glassSettings.glassOpacity, 100, '%',
-                  (v) => setGlassSetting('glassOpacity', v), !glassSettings.glass),
-                renderGlowGeometryRow('glassBlur', 'glassBlur', glassSettings.glassBlur, 40, 'px',
-                  (v) => setGlassSetting('glassBlur', v), !glassSettings.glass),
-                renderGlowGeometryRow('glassSaturation', 'glassSaturation', glassSettings.glassSaturation, 200, '%',
-                  (v) => setGlassSetting('glassSaturation', v), !glassSettings.glass),
+                // Glass detail sliders only apply while glass is enabled.
+                glassSettings.glass ? renderGlowGeometryRow('glassOpacity', 'glassOpacity', glassSettings.glassOpacity, 100, '%',
+                  (v) => setGlassSetting('glassOpacity', v)) : null,
+                glassSettings.glass ? renderGlowGeometryRow('glassBlur', 'glassBlur', glassSettings.glassBlur, 40, 'px',
+                  (v) => setGlassSetting('glassBlur', v)) : null,
+                glassSettings.glass ? renderGlowGeometryRow('glassSaturation', 'glassSaturation', glassSettings.glassSaturation, 200, '%',
+                  (v) => setGlassSetting('glassSaturation', v)) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('span', { className: 'dsh-beam-settings-label' }, tr('backupLabel')),
