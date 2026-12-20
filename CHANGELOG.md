@@ -1,6 +1,9 @@
 # 更新记录
 
-## 未发布（main）
+## 1.4.8（2026-12-21）
+
+- 首次发布到 npm：`dsh-composer-beam@1.4.8`，可用 `dsh plugin add dsh-composer-beam@1.4.8` 安装；插件市场条目也补上 npm 来源。
+
 
 - 设置页新增「减少动态效果」提示：系统 `prefers-reduced-motion: reduce` 生效或手动低动态模式开启时，明确说明扫入 / 收回衔接动画不会播放，并提示可在系统辅助功能或本页低动态模式里调整。
 - README 新增常见问题：解释看不到衔接动画的两种原因，以及市场安装遇到 `VERIFY_LEAF_SIGNATURE` 时的代理 / 加速器 TLS 原因与手动安装兜底。
