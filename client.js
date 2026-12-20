@@ -1147,6 +1147,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten the original single-row controls on the right only; the left tools group is unchanged. */",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 6px !important; }",
+      ".dsh-beam-settings-motion-notice { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 28%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 8%, transparent); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }",
     ].join('\n');
 
     // Flowing border for the session todo strip. Active work is a blue-violet
@@ -1702,6 +1703,7 @@ window.__ModuleLoader__.load({
       zh: {
         title: '输入框流光描边',
         description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光，更改会立即生效。',
+        motionNotice: '当前正在减少动态效果：扫入 / 收回衔接动画不会播放。可在系统辅助功能或本页「低动态模式」里调整。',
         previewText: '输入框预览',
         previewIdle: '空闲',
         previewBusy: '忙碌',
@@ -1806,6 +1808,7 @@ window.__ModuleLoader__.load({
       en: {
         title: 'Composer border beam',
         description: 'Customize the composer border colors; leave a field empty to keep the default blue-violet beam. Changes apply immediately.',
+        motionNotice: 'Reduced motion is active: the sweep-in / retract transition is not played. Change your system animation setting or turn off Low-motion mode below.',
         previewText: 'Composer preview',
         previewIdle: 'Idle',
         previewBusy: 'Busy',
@@ -2651,6 +2654,7 @@ window.__ModuleLoader__.load({
             const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
             const [notice, setNotice] = React.useState('');
+            const [reducedMotionActive, setReducedMotionActive] = React.useState(() => prefersReducedMotion());
             const [presetNaming, setPresetNaming] = React.useState(false);
             const [presetNameDraft, setPresetNameDraft] = React.useState('');
             const [undoReset, setUndoReset] = React.useState(null);
@@ -2672,6 +2676,26 @@ window.__ModuleLoader__.load({
             const pending = React.useRef(null);
             React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
             React.useEffect(() => { if (failure !== '') setNotice(''); }, [failure]);
+            React.useEffect(() => {
+              if (typeof window === 'undefined') return undefined;
+              const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+              const syncMotion = () => setReducedMotionActive(prefersReducedMotion());
+              if (media) {
+                if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMotion);
+                else if (typeof media.addListener === 'function') media.addListener(syncMotion);
+              }
+              const observer = typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement
+                ? new MutationObserver(syncMotion) : null;
+              if (observer) observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion'] });
+              syncMotion();
+              return () => {
+                if (media) {
+                  if (typeof media.removeEventListener === 'function') media.removeEventListener('change', syncMotion);
+                  else if (typeof media.removeListener === 'function') media.removeListener(syncMotion);
+                }
+                if (observer) observer.disconnect();
+              };
+            }, []);
             // The colour text this component is trying to persist, per field. The
             // mirror effect below skips a persisted value that is still stale so the
             // swatches never bounce backwards before the debounced write lands.
@@ -3593,6 +3617,7 @@ window.__ModuleLoader__.load({
             return h('div', { className: 'dsh-beam-settings' },
               h('h2', { className: 'dsh-beam-settings-title' }, tr('title')),
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
+              reducedMotionActive ? h('p', { className: 'dsh-beam-settings-motion-notice', role: 'status' }, tr('motionNotice')) : null,
               h('div', { className: 'dsh-beam-settings-preview-row' },
                 renderPreview('idle', 'previewIdle'),
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),

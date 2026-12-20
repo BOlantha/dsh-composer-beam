@@ -69,6 +69,15 @@
 
 详细版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 常见问题
+
+### 为什么看不到扫入 / 收回的衔接动画？
+
+插件遵循系统的「减少动态效果」设置，开启后或本页「低动态模式」开启时，不会播放扫入 / 收回衔接动画；设置页顶部会显示提示。Windows 可在 **设置 → 辅助功能 → 视觉效果 → 动画效果** 打开系统动画。
+
+### 从插件市场安装时报 `VERIFY_LEAF_SIGNATURE` 怎么办？
+
+这通常不是插件包或 Release 地址有问题。Steam++ / Watt Toolkit 等 GitHub 加速工具会通过本地代理并替换 HTTPS 证书，而 Node 默认不信任它的根证书。可先临时关闭加速或代理再重试；也可以从浏览器手动下载 Release 的 tgz 后本地安装。若网络环境需要，可让 DSH 使用的 Node 加载系统证书（如 `NODE_OPTIONS=--use-system-ca`）。
 ## 致谢与许可
 
 - 光效气质参考 Gemini 的雾感「neural expressive」设计；不使用 Gemini 的品牌色或素材。
