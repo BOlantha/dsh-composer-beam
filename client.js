@@ -87,7 +87,7 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
-      // Inward glow: the ring's own gradient blurred so it is brightest at the
+      // Glow: the ring's own gradient blurred so it is brightest at the
       // border and dissolves before reaching the text. There is one glow layer
       // per ring, each with that ring's fixed spin duration, so it stays
       // phase-locked with its ring. State changes only cross-fade opacity; they
@@ -97,11 +97,12 @@ window.__ModuleLoader__.load({
       // inherits the card's border-radius and corner-shape (DSH uses
       // superellipse(1.5) for smooth corners), so it follows the exact same
       // curve as the ring on straight edges and corners. Blurring the wrapper
-      // and clipping at the beam root produces a soft inward halo: rectangular
-      // masks used to fade out / cut off at corners, and circular radial masks
-      // did not match superellipse corners, leaving a gap beside the border.
+      // without clipping at the beam root produces a soft halo both inward and
+      // outward: rectangular masks used to fade out / cut off at corners, and
+      // circular radial masks did not match superellipse corners, leaving a gap
+      // beside the border.
       "[data-dsh-composer-beam] {",
-      "  overflow: hidden;",
+      "  overflow: visible;",
       "  corner-shape: inherit;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow {",
