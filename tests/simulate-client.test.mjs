@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+const reducedMotion = process.argv.includes('--reduced-motion');
 const code = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 let loaded = null;
 let fakeNow = 0;
@@ -12,7 +13,7 @@ globalThis.cancelAnimationFrame = (id) => { rafQueue.delete(id); };
 function stepRaf(ts) { const entries = [...rafQueue]; rafQueue.clear(); for (const [, fn] of entries) fn(ts); }
 globalThis.window = {
   __ModuleLoader__: { load(def) { loaded = def; } },
-  matchMedia: () => ({ matches: false }),
+  matchMedia: () => ({ matches: reducedMotion }),
   setTimeout(fn, ms) { const id = ++timerSeq; timers.set(id, { fn, at: fakeNow + ms }); return id; },
 };
 globalThis.setTimeout = globalThis.window.setTimeout;
@@ -177,6 +178,23 @@ const out = render();
 if (!out || out.type !== 'span' || out.props.hidden !== true) throw new Error('bad render');
 const beam = made.beams[0];
 if (!beam) throw new Error('beam not attached');
+if (reducedMotion) {
+  // With reduced motion, the JS reveal must jump straight to each final state.
+  if (beam.attrs['data-state'] !== 'idle') throw new Error('reduced motion: startup should settle to idle immediately, got ' + beam.attrs['data-state']);
+  if (parseFloat(beam.style.props['--dsh-composer-beam-reveal'] || '0') > 0.01) throw new Error('reduced motion: startup reveal should stay at 0');
+  if (rafQueue.size !== 0) throw new Error('reduced motion: startup sweep should not schedule rAF');
+  sessionRunning = true; render();
+  if (beam.attrs['data-state'] !== 'busy') throw new Error('reduced motion: expected immediate busy');
+  if (Math.abs(parseFloat(beam.style.props['--dsh-composer-beam-reveal']) - 360) > 0.01) throw new Error('reduced motion: busy reveal should jump to 360');
+  if (rafQueue.size !== 0) throw new Error('reduced motion: busy sweep should not schedule rAF');
+  sessionRunning = false; render(); advance(3000);
+  if (beam.attrs['data-state'] !== 'idle') throw new Error('reduced motion: expected idle after hold, got ' + beam.attrs['data-state']);
+  if (parseFloat(beam.style.props['--dsh-composer-beam-reveal'] || '0') > 0.01) throw new Error('reduced motion: reveal should reset to 0 on leaving');
+  for (const e of hookState.effects) if (e && typeof e.cleanup === 'function') e.cleanup();
+  if (!beam.removed) throw new Error('reduced motion: beam not removed on cleanup');
+  console.log('SIM_REDUCED_MOTION_OK', JSON.stringify({ state: 'idle', directBusy: true, noSweepRaf: true }));
+  process.exit(0);
+}
 if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb') throw new Error('expected glow-idle+glow-busy+cool+rgb layers');
 // Startup sweep: mounting into an idle session sweeps the blue look in from the bottom-right.
 if (beam.attrs['data-state'] !== 'starting') throw new Error('expected starting on mount, got ' + beam.attrs['data-state']);
