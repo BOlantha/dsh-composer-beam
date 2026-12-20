@@ -1032,6 +1032,58 @@ window.__ModuleLoader__.load({
       "@keyframes dsh-beam-queue-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }",
       "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
       "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
+
+      // Sent user messages get the composer's running-light border only: a pure
+      // conic-gradient marquee around the already-sent bubble, with no glow
+      // layer, blur or shadow. The host bubble ([data-message-bubble]) already
+      // owns the rounded shape and keeps the text inside; the ring is a
+      // pointer-events-none ::after painted as a 1.5px border band (masked out
+      // of a spinning conic gradient, same @property angle + keyframes as the
+      // composer beam). Pending steering and optimistic echo bubbles are marked
+      // on their row by the host and are deliberately left without the ring, so
+      // only actually-sent messages show it. Colours follow the idle ring:
+      // default cool blue, custom idle colours when set, or the committed
+      // reasoning hue in thinking mode. Off-viewport rings are paused by the
+      // decorator so a long history does not spin dozens of gradients.
+      "[data-dsh-beam-msg-marquee] {",
+      "  position: relative;",
+      "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
+      "  --dsh-beam-cool-stops:",
+      "    var(--dsh-beam-cool-a) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 84%, transparent) 45deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 72%, transparent) 90deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 58%, transparent) 135deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 38%, transparent) 180deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 46%, transparent) 225deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 66%, transparent) 270deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
+      "    var(--dsh-beam-cool-a) 360deg;",
+      "}",
+      "[data-dsh-beam-msg-marquee]::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  box-sizing: border-box;",
+      "  padding: 1.5px;",
+      "  border-radius: inherit;",
+      "  corner-shape: inherit;",
+      "  pointer-events: none;",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  opacity: 0.95;",
+      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-duration, 9s) linear infinite;",
+      "  animation-play-state: paused;",
+      "}",
+      "[data-dsh-beam-msg-marquee=\"run\"]::after {",
+      "  animation-play-state: running;",
+      "}",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  [data-dsh-beam-msg-marquee]::after { animation: none; }",
+      "}",
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -1108,6 +1160,57 @@ window.__ModuleLoader__.load({
         const modelId = node.getAttribute('data-model-id') || '';
         const key = modelLogoKey(providerId, modelId, node.textContent || '');
         if (node.getAttribute('data-dsh-model-logo') !== key) node.setAttribute('data-dsh-model-logo', key);
+      }
+    }
+    // Sent user-message marquee: tag only real, already-sent bubbles. The host
+    // marks in-flight steering and optimistic echoes on the row that contains
+    // the bubble, so those rows keep their bubble untouched until the message
+    // has actually landed. Everything else on the row (attachments, actions)
+    // is outside the bubble and is never decorated.
+    // Latest committed reasoning hue, mirrored onto sent bubbles by the
+    // EffortPanel below so their idle ring follows the same colours as the
+    // composer ring even when a bubble mounts after the panel's last render.
+    let committedThinkingHue = '';
+    let messageVisibility = null;
+    // Bubbles currently handed to the IntersectionObserver. Observed targets
+    // are held strongly by the observer, so removed/replaced rows must be
+    // unobserved (a long virtualised chat would otherwise retain old nodes).
+    const observedMessageBubbles = new Set();
+    function decorateMessageMarquees() {
+      const bubbles = document.querySelectorAll('[data-message-bubble]');
+      const live = [];
+      for (const bubble of bubbles) {
+        const skip = bubble.closest('[data-pending-steering], [data-submission-echo]') !== null;
+        if (skip) {
+          if (bubble.hasAttribute('data-dsh-beam-msg-marquee')) bubble.removeAttribute('data-dsh-beam-msg-marquee');
+          continue;
+        }
+        live.push(bubble);
+        if (!bubble.hasAttribute('data-dsh-beam-msg-marquee')) {
+          // Without IntersectionObserver (old engines, tests) run everything.
+          bubble.setAttribute('data-dsh-beam-msg-marquee', messageVisibility === null ? 'run' : '');
+        }
+        if (messageVisibility !== null && !observedMessageBubbles.has(bubble)) {
+          observedMessageBubbles.add(bubble);
+          messageVisibility.observe(bubble);
+        }
+        if (committedThinkingHue !== ''
+          && bubble.style.getPropertyValue('--dsh-beam-thinking-hue') !== committedThinkingHue) {
+          bubble.style.setProperty('--dsh-beam-thinking-hue', committedThinkingHue);
+        }
+      }
+      if (observedMessageBubbles.size > 0) {
+        for (const seen of [...observedMessageBubbles]) {
+          if (live.includes(seen)) continue;
+          observedMessageBubbles.delete(seen);
+          if (messageVisibility !== null) messageVisibility.unobserve(seen);
+          if (!seen.hasAttribute('data-message-bubble')) seen.removeAttribute('data-dsh-beam-msg-marquee');
+        }
+      }
+      for (const stale of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+        if (!stale.hasAttribute('data-message-bubble')) {
+          stale.removeAttribute('data-dsh-beam-msg-marquee');
+        }
       }
     }
     // Reasoning-effort chip: the host prints the effort name as flat caption
@@ -1741,6 +1844,11 @@ window.__ModuleLoader__.load({
           + '--dsh-beam-cool-a: ' + hue + '; '
           + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
           + '--dsh-beam-busy-stops: ' + busyStops + '; }');
+        // Sent-message marquee follows the same two-tone idle stops as the
+        // composer ring in thinking mode (hue published per bubble by the panel).
+        parts.push('[data-dsh-beam-msg-marquee] { '
+          + '--dsh-beam-cool-a: ' + hue + '; '
+          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); }');
       } else if (idle.length > 0 || busy.length > 0) {
         const declarations = [];
         if (idle.length === 1) {
@@ -1756,6 +1864,12 @@ window.__ModuleLoader__.load({
           declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
         }
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }');
+        if (idle.length > 0) {
+          // Sent-message marquees use the idle palette (or the custom stops
+          // for multi-colour idle rings); busy colours never apply to them.
+          const idleDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-cool-'));
+          parts.push('[data-dsh-beam-msg-marquee] { ' + idleDeclarations.join(' ') + ' }');
+        }
       }
       if (glowStrength <= 0) {
         // Zero hides the glow completely; the ring is untouched.
@@ -1821,6 +1935,7 @@ window.__ModuleLoader__.load({
       ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
       ['[data-dsh-native-effort-row]', 'data-dsh-native-effort-row'],
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
+      ['[data-dsh-beam-msg-marquee]', 'data-dsh-beam-msg-marquee'],
     ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker. Both
@@ -2121,20 +2236,36 @@ window.__ModuleLoader__.load({
           let raf = 0;
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); decorateMessageMarquees(); });
           };
+          // Only bubbles currently intersecting the viewport keep the marquee
+          // running; scrolled-away history pauses so long chats stay cheap.
+          if (typeof IntersectionObserver === 'function') {
+            messageVisibility = new IntersectionObserver((entries) => {
+              for (const entry of entries) {
+                const node = entry.target;
+                if (!node.hasAttribute('data-dsh-beam-msg-marquee')) continue;
+                if (entry.isIntersecting) node.setAttribute('data-dsh-beam-msg-marquee', 'run');
+                else if (node.getAttribute('data-dsh-beam-msg-marquee') !== '') node.setAttribute('data-dsh-beam-msg-marquee', '');
+              }
+            }, { rootMargin: '120px 0px' });
+          }
           decorateModelLogos();
           decorateEfforts();
+          decorateMessageMarquees();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
           if (observer !== null) {
             observer.observe(document.body, {
               subtree: true, childList: true, characterData: true,
-              attributes: true, attributeFilter: ['data-model-id', 'data-provider-id'],
+              attributes: true, attributeFilter: ['data-model-id', 'data-provider-id', 'data-pending-steering', 'data-submission-echo', 'data-message-bubble'],
             });
           }
           return () => {
             if (observer !== null) observer.disconnect();
+            if (messageVisibility !== null) { messageVisibility.disconnect(); messageVisibility = null; }
+            observedMessageBubbles.clear();
+            committedThinkingHue = '';
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
@@ -2143,6 +2274,11 @@ window.__ModuleLoader__.load({
             }
             for (const [selector, attribute] of DECORATIONS) {
               for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
+            }
+            // The thinking hue is an inline style, not a decoration attribute,
+            // so strip it from whatever bubbles are still in the document too.
+            for (const bubble of document.querySelectorAll('[data-message-bubble]')) {
+              bubble.style.removeProperty('--dsh-beam-thinking-hue');
             }
           };
         });
@@ -3364,16 +3500,15 @@ window.__ModuleLoader__.load({
                 : null;
               const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
               liveHueRef.current = previewHue;
-              if (!data || props.available === false) return null;
-              const choices = data.choices;
+              const choices = data ? data.choices : [];
               const shownIndex = liveDragIndex !== null && liveDragIndex >= 0 && liveDragIndex < choices.length
                 ? liveDragIndex
                 : hoverPreviewIndex !== null
                   ? hoverPreviewIndex
-                  : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
-              const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
-              const activeChoice = choices[shownIndex] || choices[data.activeIndex];
-              const committedChoice = choices[committedIndex] || choices[data.activeIndex];
+                  : draft !== null && draft >= 0 && draft < choices.length ? draft : (data ? data.activeIndex : 0);
+              const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : (data ? data.activeIndex : 0);
+              const activeChoice = data ? (choices[shownIndex] || choices[data.activeIndex]) : null;
+              const committedChoice = data ? (choices[committedIndex] || choices[data.activeIndex]) : null;
               const currentName = activeChoice ? activeChoice.name : '';
               const committedName = committedChoice ? committedChoice.name : '';
               const committedLevel = committedChoice
@@ -3386,16 +3521,26 @@ window.__ModuleLoader__.load({
               React.useEffect(() => {
                 // Keep the hue variable scoped to the actual beam element(s).
                 // Writing it on documentElement invalidates inherited styles for
-                // the entire DSH document on every level switch.
+                // the entire DSH document on every level switch. Sent-message
+                // marquee rings follow the same committed hue in thinking mode.
+                committedThinkingHue = committedHue;
                 for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
                   beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
                 }
+                for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+                  bubble.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                }
               }, [committedHue]);
               React.useEffect(() => () => {
+                committedThinkingHue = '';
                 for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
                   beam.style.removeProperty('--dsh-beam-thinking-hue');
                 }
+                for (const bubble of document.querySelectorAll('[data-message-bubble]')) {
+                  bubble.style.removeProperty('--dsh-beam-thinking-hue');
+                }
               }, []);
+              if (!data || props.available === false) return null;
               const currentDescription = choiceDescription(activeChoice, tr);
               const infoKey = effortInfoKey(activeChoice);
               const currentBudget = infoKey && EFFORT_INFO_KEYS[infoKey] ? tr(EFFORT_INFO_KEYS[infoKey].budget) : '';
