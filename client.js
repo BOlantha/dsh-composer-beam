@@ -1112,7 +1112,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten the original single-row controls on the right only; the left tools group is unchanged. */",
-      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 8px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 6px !important; }",
     ].join('\n');
 
     // Flowing border for the session todo strip. Active work is a blue-violet
