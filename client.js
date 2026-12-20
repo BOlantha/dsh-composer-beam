@@ -1111,7 +1111,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
-      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"row\"]:has(> [class*=\"tools\"]) { align-items: flex-end !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"row\"]:has(> [class*=\"tools\"]) { align-items: center !important; }",
       "[data-composer-card] [class*=\"row\"] > [class*=\"trailing\"]:has([data-dsh-beam-effort-trigger]) { display: flex !important; flex: 1 1 auto !important; flex-wrap: wrap !important; justify-content: flex-end !important; align-items: center !important; align-content: center !important; column-gap: 10px !important; row-gap: 2px !important; margin-left: auto !important; min-width: 0 !important; position: relative !important; padding-right: 42px !important; }",
       "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"]:not([hidden]) { display: contents !important; }",
       "[data-composer-card] [class*=\"trailing\"] .dsm-workbuddy-composer-credits { order: 1; flex: none; }",
