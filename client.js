@@ -1047,6 +1047,10 @@ window.__ModuleLoader__.load({
       // decorator so a long history does not spin dozens of gradients.
       "[data-dsh-beam-msg-marquee] {",
       "  position: relative;",
+      // Pinned rather than inherited: the decorator copies the composer ring's
+      // animation startTime onto this ring, which only holds the two highlights
+      // at the same angle while both spin at the same speed.
+      "  --dsh-beam-msg-duration: 9s;",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
       "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
       "  --dsh-beam-cool-stops:",
@@ -1176,9 +1180,80 @@ window.__ModuleLoader__.load({
     // are held strongly by the observer, so removed/replaced rows must be
     // unobserved (a long virtualised chat would otherwise retain old nodes).
     const observedMessageBubbles = new Set();
+    // Bubbles whose ring already spins on the composer's clock, keyed by the
+    // startTime it was locked to, so repeated decoration passes stay cheap.
+    // Replaced on cleanup: unmounting pauses every ring again.
+    let marqueePhaseLocks = new WeakMap();
+    // Every CSS animation starts its own clock, so a bubble ring created at a
+    // different moment than the composer ring spins with an unrelated angle and
+    // the two running lights never line up. Both rings drive the same
+    // @property angle with the same 9s linear spin, so handing the bubble's
+    // animation the composer's startTime puts them at the same angle for as
+    // long as neither animation is recreated. Pausing a bubble off-viewport
+    // clears its startTime, and a new composer (new session) starts a new
+    // animation, so the lock is re-applied whenever either of those happens.
+    function beamSpinAnimation(root, pseudo) {
+      if (typeof root.getAnimations !== 'function') return null;
+      let animations;
+      try {
+        animations = root.getAnimations({ subtree: true });
+      } catch (error) {
+        return null;
+      }
+      for (const animation of animations) {
+        if (animation.animationName !== 'dsh-composer-beam-spin') continue;
+        const effect = animation.effect;
+        if (effect !== null && effect !== undefined && effect.pseudoElement === pseudo) return animation;
+      }
+      return null;
+    }
+    // The idle ring is the one the bubbles copy: it is never paused and always
+    // spins at the base 9s duration, unlike the busy layer.
+    function marqueePhaseReference() {
+      const cool = document.querySelector('[data-composer-card] [data-dsh-composer-beam] > .dsh-beam-cool');
+      if (cool === null) return null;
+      const animation = beamSpinAnimation(cool, '::before');
+      if (animation === null || typeof animation.startTime !== 'number') return null;
+      return animation;
+    }
+    // Returns true once the ring either matches the reference or cannot be
+    // aligned at all, false only while the engine has yet to start the ring.
+    function syncMessageMarqueePhase(bubble, reference) {
+      if (reference === null || typeof reference.startTime !== 'number') return true;
+      const ring = beamSpinAnimation(bubble, '::after');
+      if (ring === null) return true;
+      // A paused ring is not moving, so it needs no phase, and writing
+      // startTime while paused is what the engine clears back to null.
+      if (ring.playState !== 'running') return true;
+      if (ring.startTime !== reference.startTime) ring.startTime = reference.startTime;
+      if (typeof ring.startTime !== 'number') return false;
+      // The engine snaps the assigned value to its own time resolution (a
+      // fraction of a millisecond, far below one degree), so remember the clock
+      // that was asked for rather than the value read back.
+      marqueePhaseLocks.set(bubble, reference.startTime);
+      return true;
+    }
+    // Cheap gate for the frequent passes: once a bubble's ring is locked to the
+    // current composer clock there is nothing to do until that clock changes
+    // (new session) or the ring is restarted (paused off screen, then resumed).
+    function ensureMessageMarqueePhase(bubble, reference) {
+      if (reference !== null && marqueePhaseLocks.get(bubble) === reference.startTime) return;
+      requestMessageMarqueeSync(bubble, reference);
+    }
+    // The engine only assigns startTime once the ring actually runs, so the lock
+    // is retried over the next few frames instead of being applied just once.
+    // Retries re-read the composer ring: a new session replaces it.
+    function requestMessageMarqueeSync(bubble, reference, frames) {
+      const source = reference === undefined ? marqueePhaseReference() : reference;
+      if (syncMessageMarqueePhase(bubble, source)) return;
+      const left = frames === undefined ? 4 : frames;
+      if (left <= 0 || typeof requestAnimationFrame !== 'function') return;
+      requestAnimationFrame(() => requestMessageMarqueeSync(bubble, undefined, left - 1));
+    }
     function decorateMessageMarquees() {
       const bubbles = document.querySelectorAll('[data-message-bubble]');
       const live = [];
+      const reference = marqueePhaseReference();
       for (const bubble of bubbles) {
         const skip = bubble.closest('[data-pending-steering], [data-submission-echo]') !== null;
         if (skip) {
@@ -1197,6 +1272,9 @@ window.__ModuleLoader__.load({
         if (committedThinkingHue !== ''
           && bubble.style.getPropertyValue('--dsh-beam-thinking-hue') !== committedThinkingHue) {
           bubble.style.setProperty('--dsh-beam-thinking-hue', committedThinkingHue);
+        }
+        if (bubble.getAttribute('data-dsh-beam-msg-marquee') === 'run') {
+          ensureMessageMarqueePhase(bubble, reference);
         }
       }
       if (observedMessageBubbles.size > 0) {
@@ -2242,11 +2320,18 @@ window.__ModuleLoader__.load({
           // running; scrolled-away history pauses so long chats stay cheap.
           if (typeof IntersectionObserver === 'function') {
             messageVisibility = new IntersectionObserver((entries) => {
+              const reference = marqueePhaseReference();
               for (const entry of entries) {
                 const node = entry.target;
                 if (!node.hasAttribute('data-dsh-beam-msg-marquee')) continue;
-                if (entry.isIntersecting) node.setAttribute('data-dsh-beam-msg-marquee', 'run');
-                else if (node.getAttribute('data-dsh-beam-msg-marquee') !== '') node.setAttribute('data-dsh-beam-msg-marquee', '');
+                if (entry.isIntersecting) {
+                  node.setAttribute('data-dsh-beam-msg-marquee', 'run');
+                  // Coming back on screen restarts the ring, so it needs the
+                  // phase again; going off screen leaves nothing to align.
+                  requestMessageMarqueeSync(node, reference);
+                } else if (node.getAttribute('data-dsh-beam-msg-marquee') !== '') {
+                  node.setAttribute('data-dsh-beam-msg-marquee', '');
+                }
               }
             }, { rootMargin: '120px 0px' });
           }
@@ -2265,6 +2350,7 @@ window.__ModuleLoader__.load({
             if (observer !== null) observer.disconnect();
             if (messageVisibility !== null) { messageVisibility.disconnect(); messageVisibility = null; }
             observedMessageBubbles.clear();
+            marqueePhaseLocks = new WeakMap();
             committedThinkingHue = '';
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
