@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布（main）
+
+- 将客户端回归测试纳入仓库（设置页渲染 / 减少动态效果提示 / 状态机扫入与收回 / 外向 `::after` 光带暂停与降级规则），添加 `npm test` 与 GitHub Actions CI（Node 22 / 24）。
+
 ## 1.4.8（2026-12-21）
 
 - 首次发布到 npm：`dsh-composer-beam@1.4.8`，可用 `dsh plugin add dsh-composer-beam@1.4.8` 安装；插件市场条目也补上 npm 来源。

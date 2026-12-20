@@ -68,5 +68,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": "^3.20.0-alpha.3"
+  },
+  "scripts": {
+    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs"
   }
 }
