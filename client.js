@@ -1122,6 +1122,8 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) > button [class*=\"triggerLabel\"] { color: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; }",
       "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) > button[aria-expanded=\"true\"] { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,0.06)) !important; }",
       "[data-composer-card] .dsm-workbuddy-composer-credits-trigger { color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 70%, var(--dsw-alias-label-primary, #f4f4f5)) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) { gap: 2px !important; padding-top: 4px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"row\"]:has(> [class*=\"tools\"]) { padding-top: 0 !important; padding-bottom: 0 !important; row-gap: 0 !important; }",
     ].join('\n');
 
     // Flowing border for the session todo strip. Active work is a blue-violet
