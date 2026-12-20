@@ -582,7 +582,7 @@ window.__ModuleLoader__.load({
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: nowrap !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
@@ -1111,6 +1111,17 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
+      "/* Right-zone restyle: keep the left tools group flush-left and build the right controls into a right-aligned two-tier block. */",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"row\"]:has(> [class*=\"tools\"]) { align-items: flex-end !important; }",
+      "[data-composer-card] [class*=\"row\"] > [class*=\"trailing\"]:has([data-dsh-beam-effort-trigger]) { display: grid !important; grid-template-columns: auto auto auto !important; grid-template-areas: \"balance effort primary\" \"model model primary\" !important; align-items: center !important; justify-content: end !important; column-gap: 10px !important; row-gap: 2px !important; margin-left: auto !important; min-width: 0 !important; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"]:not([hidden]) { display: contents !important; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) { grid-area: model; justify-self: end; min-width: 0; }",
+      "[data-composer-card] [class*=\"trailing\"] .dsm-workbuddy-composer-credits { grid-area: balance; justify-self: end; min-width: 0; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"activity\"]:has([data-dsh-beam-effort-trigger]) { grid-area: effort; justify-self: end; align-self: end; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"primary\"] { grid-area: primary; justify-self: end; align-self: center; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) > button { height: auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--dsw-alias-label-primary, #f4f4f5) !important; font-size: 18px !important; font-weight: 600 !important; line-height: 24px !important; gap: 6px !important; }",
+      "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) > button [class*=\"triggerLabel\"] { color: inherit !important; font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; }",
+      "[data-composer-card] .dsm-workbuddy-composer-credits-trigger { color: color-mix(in srgb, var(--dsw-alias-state-business-primary, #4176e6) 70%, var(--dsw-alias-label-primary, #f4f4f5)) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important; }",
     ].join('\n');
 
     // Flowing border for the session todo strip. Active work is a blue-violet
