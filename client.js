@@ -582,7 +582,7 @@ window.__ModuleLoader__.load({
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: nowrap !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
@@ -1112,7 +1112,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"row\"]:has(> [class*=\"tools\"]) { align-items: center !important; }",
-      "[data-composer-card] [class*=\"row\"] > [class*=\"trailing\"]:has([data-dsh-beam-effort-trigger]) { display: flex !important; flex: 1 1 auto !important; flex-wrap: wrap !important; justify-content: flex-end !important; align-items: center !important; align-content: center !important; column-gap: 10px !important; row-gap: 2px !important; margin-left: auto !important; min-width: 0 !important; position: relative !important; padding-right: 42px !important; }",
+      "[data-composer-card] [class*=\"row\"] > [class*=\"trailing\"]:has([data-dsh-beam-effort-trigger]) { display: flex !important; flex: 0 1 auto !important; flex-wrap: wrap !important; justify-content: flex-end !important; align-items: center !important; align-content: center !important; column-gap: 10px !important; row-gap: 2px !important; margin-left: auto !important; min-width: 0 !important; position: relative !important; padding-right: 42px !important; }",
       "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"]:not([hidden]) { display: contents !important; }",
       "[data-composer-card] [class*=\"trailing\"] .dsm-workbuddy-composer-credits { order: 1; flex: none; }",
       "[data-composer-card] [class*=\"trailing\"] > [class*=\"standardControls\"] > * > *:has([data-model-id]) { order: 3; flex: 0 0 100%; width: 100%; display: flex; justify-content: flex-end; min-width: 0; }",
