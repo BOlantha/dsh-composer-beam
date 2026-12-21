@@ -27,16 +27,21 @@ jobs:
           fi
       - name: Syntax checks and regression tests
         run: npm test
-      - name: Build the npm tarball asset
+      - name: Build the npm tarball assets
         id: pack
         shell: bash
-        run: echo "file=$(npm pack --silent)" >> "$GITHUB_OUTPUT"
+        run: |
+          FILE="$(npm pack --silent)"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          # Stable asset name for releases/latest/download/dsh-composer-beam.tgz
+          # so dsh-market can detect future published updates.
+          cp "$FILE" dsh-composer-beam.tgz
       - name: Create or update the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" dsh-composer-beam.tgz --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" --verify-tag --generate-notes --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+            gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" dsh-composer-beam.tgz --verify-tag --generate-notes --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
           fi

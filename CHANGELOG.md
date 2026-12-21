@@ -2,6 +2,7 @@
 
 ## 未发布（main）
 
+- GitHub Release 现在同时上传带版本号的文件和稳定别名 `dsh-composer-beam.tgz`；插件市场条目使用 `releases/latest/download/dsh-composer-beam.tgz` 后，dsh-market 才能对比已安装的旧版并提示更新。发布工作流也会自动上传这两个资产。
 - 新增 GitHub Release 工作流：推送 `v*` tag 自动校验 `package.json` 版本、执行 `npm test`、打包并上传 tgz 到 GitHub Release（不碰 npm）。
 - 将客户端回归测试纳入仓库（设置页渲染 / 减少动态效果提示 / 状态机扫入与收回 / 减少动态效果下的状态直达 / 内外两层 `::after` 光带暂停与降级规则 / effort 悬停隔离契约），添加 `npm test` 与 GitHub Actions CI（Node 22 / 24）。
 

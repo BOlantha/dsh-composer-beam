@@ -76,7 +76,7 @@
 npm test
 ```
 
-测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack` 并把 tgz 上传到 GitHub Release（不发布 npm）。
+测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release（不发布 npm）。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
 
 ## 常见问题
 
