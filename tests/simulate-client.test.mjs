@@ -161,7 +161,6 @@ for (const needle of ['conic-gradient', 'data-state="busy"', 'data-state="leavin
 for (const needle of [
   '.dsh-beam-glow::after {',
   '[data-state="leaving"] > .dsh-beam-glow-busy::after',
-  '[data-state="leaving"] > .dsh-beam-glow-idle::after',
   '[data-state="leaving"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }',
   '.dsh-beam-glow::after { animation: none; }',
   '.dsh-beam-glow::after { animation-play-state: paused !important; }',
@@ -170,6 +169,7 @@ for (const needle of [
   if (!styleText.includes(needle)) throw new Error('style missing after-layer coverage: ' + needle);
 }
 if (!styleText.includes('.dsh-beam-rgb { opacity: 0; will-change: opacity; }')) throw new Error('busy ring prewarm/compositor hint missing');
+if (styleText.includes('[data-state="leaving"] > .dsh-beam-glow-idle::after')) throw new Error('idle halo must keep flowing with the ring during the success phase');
 render();
 const out = render();
 if (!out || out.type !== 'span' || out.props.hidden !== true) throw new Error('bad render');
@@ -231,7 +231,7 @@ const expectedAt = (p) => {
 };
 if (rafQueue.size === 0) throw new Error('sweep rAF not scheduled');
 const SWEEP_MS = 320;
-const REVERSE_SWEEP_MS = 1600;
+const REVERSE_SWEEP_MS = 1000;
 const reveals = [];
 const times = [];
 stepRaf(0);

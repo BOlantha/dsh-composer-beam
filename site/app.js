@@ -225,7 +225,7 @@
       successTimer = 0;
       beam.setAttribute('data-state', 'leaving');
       var start = 0;
-      var duration = 1600;
+      var duration = 1000;
       function tick(now) {
         if (!start) start = now;
         var progress = Math.min(1, (now - start) / duration);
@@ -236,7 +236,7 @@
         successTimer = setTimeout(function () {
           successTimer = 0;
           beam.removeAttribute('data-dsh-beam-success');
-        }, 460);
+        }, 260);
       }
       successRaf = requestAnimationFrame(tick);
     }, 240);

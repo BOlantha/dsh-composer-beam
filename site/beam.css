@@ -64,7 +64,7 @@
   mask-composite: exclude;
   animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;
 }
-[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease; }
+[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease; }
 [data-dsh-composer-beam] > .dsh-beam-cool::before {
   background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));
 }
@@ -91,7 +91,7 @@
   --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);
   --dsh-beam-glow-gain: 1.7;
   filter: blur(var(--dsh-beam-glow-blur));
-  transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease;
+  transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease;
   will-change: opacity;
 }
 [data-dsh-composer-beam] > .dsh-beam-glow::before {
@@ -181,7 +181,7 @@
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-rgb, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-rgb { opacity: 0.002; }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy { opacity: 0.002; }
-[data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }
+[data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::after, { animation-play-state: paused; }
 @keyframes dsh-beam-feedback-presence { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 [data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }
 [data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; padding: 2.5px; }

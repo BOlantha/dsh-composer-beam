@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
       "  mask-composite: exclude;",
       "  animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease; }",
+      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease; }",
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
@@ -119,7 +119,7 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
-      "  transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease;",
+      "  transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease;",
       "  will-change: opacity;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
@@ -224,7 +224,7 @@ window.__ModuleLoader__.load({
       // spinning; their angle animations otherwise repaint conic gradients on
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, { animation-play-state: paused; }",
       "@keyframes dsh-beam-feedback-presence { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; padding: 2.5px; }",
@@ -2882,7 +2882,7 @@ window.__ModuleLoader__.load({
         if (resize !== null) resize.observe(card);
 
         const SWEEP_MS = 320;
-        const REVERSE_SWEEP_MS = 1600;
+        const REVERSE_SWEEP_MS = 1000;
         let sweepRaf = 0;
         let reverseToken = 0;
         const setReveal = (deg) => beam.style.setProperty('--dsh-composer-beam-reveal', deg.toFixed(2) + 'deg');
@@ -2970,7 +2970,7 @@ window.__ModuleLoader__.load({
             successHoldTimer = window.setTimeout(() => {
               successHoldTimer = 0;
               beam.removeAttribute('data-dsh-beam-success');
-            }, 460);
+            }, 260);
           }
         };
         const applyState = (on) => {
