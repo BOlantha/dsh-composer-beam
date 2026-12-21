@@ -8,11 +8,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const flags = new Set(argv.filter(a => a.startsWith('--')));
 const positional = argv.filter(a => !a.startsWith('--'));
-const known = new Set(['--dry-run', '--no-push']);
-for (const f of flags) if (!known.has(f) && !f.startsWith('--date=')) fail('未知参数: ' + f + '\n可用参数: --dry-run, --no-push, --date=YYYY-MM-DD');
-if (positional.length !== 1) fail('用法: node scripts/release.mjs <x.y.z> [--dry-run] [--no-push]');
+const known = new Set(['--dry-run', '--no-push', '--prerelease']);
+for (const f of flags) if (!known.has(f) && !f.startsWith('--date=')) fail('未知参数: ' + f + '\n可用参数: --dry-run, --no-push, --prerelease, --date=YYYY-MM-DD');
+if (positional.length !== 1) fail('用法: node scripts/release.mjs <x.y.z[-label]> [--dry-run] [--no-push] [--prerelease]');
 const version = positional[0].replace(/^v/, '');
-if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) fail('版本号必须为稳定的 x.y.z，例如 1.4.10');
+if (!/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) fail('版本号必须为 semver x.y.z 或 x.y.z-label，例如 1.4.10-fix1');
 const dryRun = flags.has('--dry-run');
 const push = !flags.has('--no-push') && !dryRun;
 const dateArg = argv.find(a => a.startsWith('--date='));
@@ -49,8 +49,34 @@ const catalogPath = path.join(root, 'dsh-market-catalog.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 const oldVersion = pkg.version;
 if (version === oldVersion) fail('版本号已经是 ' + version);
-const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
-if (cmp(version, oldVersion) <= 0) fail('新版本 ' + version + ' 必须高于当前版本 ' + oldVersion);
+function parseSemver(v) {
+  const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(v);
+  if (!m) return null;
+  return { core: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] === undefined ? [] : m[4].split('.') };
+}
+function compareSemver(a, b) {
+  const x = parseSemver(a), y = parseSemver(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
+  if (x.pre.length === 0 || y.pre.length === 0) return y.pre.length - x.pre.length;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    if (x.pre[i] === undefined) return -1;
+    if (y.pre[i] === undefined) return 1;
+    if (x.pre[i] === y.pre[i]) continue;
+    const nx = /^\d+$/.test(x.pre[i]), ny = /^\d+$/.test(y.pre[i]);
+    if (nx && ny) return Number(x.pre[i]) - Number(y.pre[i]);
+    if (nx !== ny) return nx ? -1 : 1;
+    return x.pre[i] < y.pre[i] ? -1 : 1;
+  }
+  return 0;
+}
+const newSemver = parseSemver(version);
+if (!parseSemver(oldVersion)) fail('当前 package.json 版本号不可比较: ' + oldVersion);
+const order = compareSemver(version, oldVersion);
+const isPrerelease = newSemver.pre.length > 0;
+if (order < 0 && !flags.has('--prerelease')) fail('新版本 ' + version + ' 的 semver 优先级低于当前版本 ' + oldVersion + '；同核心热修/预发布需显式加 --prerelease');
+if (order > 0 && isPrerelease && !flags.has('--prerelease')) fail('预发布版本需要显式加 --prerelease: ' + version);
+if (order <= 0 && order !== null) console.warn('注意: semver 优先级 ' + version + ' 低于 ' + oldVersion + '；npm/dist-tag 与 dsh-market 的升级判断可能不会把它当最新正式版。');
 
 const dirty = git(['status', '--porcelain'], { capture: true }).stdout.trim();
 if (dirty && !dryRun) fail('工作区不干净，请先提交或清理：\n' + dirty);
@@ -70,7 +96,7 @@ const readmeUpdates = [
 ];
 let nextReadme = readme;
 for (const [from, to] of readmeUpdates) nextReadme = replaceRequired(nextReadme, from, to, 'README 版本引用');
-if (nextReadme.includes(oldVersion)) throw new Error('README 仍残留旧版本号 ' + oldVersion + '，请先确认要保留的是历史记录还是当前版本引用');
+if (nextReadme.split(version).join('').includes(oldVersion)) throw new Error('README 仍残留旧版本号 ' + oldVersion + '，请先确认要保留的是历史记录还是当前版本引用');
 
 const changelog = readText(changelogPath);
 if (!/^## 未发布（main）\r?\n/m.test(changelog)) throw new Error('CHANGELOG.md 缺少 "## 未发布（main）" 段；请先写好本版变更');

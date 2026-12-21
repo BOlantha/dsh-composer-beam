@@ -114,6 +114,8 @@ node scripts/release.mjs <新版本号>
 首次运行前确认 Git 提交身份已配置（`git config user.name` / `git config user.email`）。
 脚本会校验版本高于当前版本、更新 `package.json` / README / 市场目录 / CHANGELOG 日期，跑完整测试，然后提交、打对应的 `v<新版本号>` tag 并推送；推送 tag 会触发 Trusted Publishing 发布 npm 与 GitHub Release。`--dry-run` 只打印计划，`--no-push` 停在本地提交和 tag。
 
+预发布或同核心热修标签（如稳定版后的 `-fix1`）需要额外加 `--prerelease`；脚本会提示其 semver 优先级可能使 dsh-market 不视为正式升级。
+
 ## 常见问题
 
 ### 为什么看不到扫入 / 收回的衔接动画？
