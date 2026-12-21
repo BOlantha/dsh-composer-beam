@@ -154,13 +154,14 @@ if (!activityRegistered || activityRegistered.opts.name !== 'conversation.input.
 if (!activityHintRegistered || activityHintRegistered.opts.id !== 'dsh-composer-beam-activity-hint') throw new Error('session activity hint not registered');
 if (modelNode.attrs['data-dsh-model-logo'] !== 'deepseek') throw new Error('expected deepseek logo, got ' + modelNode.attrs['data-dsh-model-logo']);
 const styleText = made.styles[0].textContent;
-for (const needle of ['conic-gradient', 'data-state="busy"', 'data-state="leaving"', 'animation-play-state: paused', 'dsh-beam-rgb', 'dsh-beam-glow', 'dsh-beam-cool', 'dsh-beam-feedback-success']) {
+for (const needle of ['conic-gradient', 'data-state="busy"', 'data-state="leaving"', 'animation-play-state: paused', 'dsh-beam-rgb', 'dsh-beam-glow', 'dsh-beam-cool']) {
   if (!styleText.includes(needle)) throw new Error('style missing ' + needle);
 }
 // Regression coverage for the merged PR #5/1.4.7 glow layers:
 for (const needle of [
   '.dsh-beam-glow::after {',
   '[data-state="leaving"] > .dsh-beam-glow-busy::after',
+  '[data-state="leaving"] > .dsh-beam-glow-idle::after',
   '[data-state="leaving"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }',
   '.dsh-beam-glow::after { animation: none; }',
   '.dsh-beam-glow::after { animation-play-state: paused !important; }',
@@ -169,7 +170,6 @@ for (const needle of [
   if (!styleText.includes(needle)) throw new Error('style missing after-layer coverage: ' + needle);
 }
 if (!styleText.includes('.dsh-beam-rgb { opacity: 0; will-change: opacity; }')) throw new Error('busy ring prewarm/compositor hint missing');
-if (styleText.includes('[data-state="leaving"] > .dsh-beam-glow-idle::after')) throw new Error('idle halo must keep flowing with the ring during the success phase');
 render();
 const out = render();
 if (!out || out.type !== 'span' || out.props.hidden !== true) throw new Error('bad render');
@@ -192,7 +192,7 @@ if (reducedMotion) {
   console.log('SIM_REDUCED_MOTION_OK', JSON.stringify({ state: 'idle', directBusy: true, noSweepRaf: true }));
   process.exit(0);
 }
-if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-success,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring, success arc and error-feedback layers');
+if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-success,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring and feedback layers');
 // Startup sweep: mounting into an idle session sweeps the blue look in from the bottom-right.
 if (beam.attrs['data-state'] !== 'starting') throw new Error('expected starting on mount, got ' + beam.attrs['data-state']);
 const origin = parseFloat(beam.style.props['--dsh-composer-beam-origin']);
@@ -231,7 +231,6 @@ const expectedAt = (p) => {
 };
 if (rafQueue.size === 0) throw new Error('sweep rAF not scheduled');
 const SWEEP_MS = 320;
-const REVERSE_SWEEP_MS = 1000;
 const reveals = [];
 const times = [];
 stepRaf(0);
@@ -252,17 +251,16 @@ if (beam.attrs['data-state'] !== 'busy') throw new Error('busy state left before
 // Stops quickly: RGB must linger for the minimum visible time, then retract in reverse.
 sessionRunning = false; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy to linger');
-if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected success arc to be armed for the reverse wipe');
 advance(699);
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy still just before MIN_VISIBLE');
-if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('success should use the slow reverse wipe, not an overlay');
+if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected green success pulse after a run completes');
 advance(1);
 // Hold elapsed: state is leaving while the reverse reveal plays.
 if (beam.attrs['data-state'] !== 'leaving') throw new Error('expected leaving state during reverse, got ' + beam.attrs['data-state']);
 if (parseFloat(beam.style.props['--dsh-composer-beam-reveal']) < 359) throw new Error('reveal was not full before exit');
 const reverseSeen = [];
 let rts = ts;
-for (let i = 0; i < 40 && rafQueue.size > 0; i++) {
+for (let i = 0; i < 14 && rafQueue.size > 0; i++) {
   rts += 50;
   stepRaf(rts);
   reverseSeen.push(parseFloat(beam.style.props['--dsh-composer-beam-reveal']));
@@ -270,13 +268,12 @@ for (let i = 0; i < 40 && rafQueue.size > 0; i++) {
 if (!(reverseSeen.length >= 5)) throw new Error('reverse animation did not advance');
 if (!(reverseSeen[reverseSeen.length - 1] < reverseSeen[0])) throw new Error('reveal did not shrink during reverse');
 for (let i = 0; i < reverseSeen.length; i++) {
-  const back = Math.max(0, 1 - i * 50 / REVERSE_SWEEP_MS);
+  const back = Math.max(0, 1 - i * 50 / SWEEP_MS);
   const exp = back <= 0 ? 0 : back >= 1 ? 360 : expectedAt(back);
   if (Math.abs(reverseSeen[i] - exp) > 0.5) throw new Error('reverse reveal ' + reverseSeen[i] + ' != expected ' + exp + ' (i=' + i + ')');
 }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after reverse, got ' + beam.attrs['data-state']);
 if (parseFloat(beam.style.props['--dsh-composer-beam-reveal']) > 0.01) throw new Error('reveal not reset after idle');
-if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('success arc should clear when leaving ends');
 // Short gap between busy bursts must not drop the busy state.
 sessionRunning = true; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy on second run');
@@ -289,7 +286,7 @@ const runningDuringGap = parseFloat(beam.style.props['--dsh-composer-beam-reveal
 if (!(runningDuringGap > 0 && runningDuringGap <= 360)) throw new Error('brief gap reset the active sweep unexpectedly: ' + runningDuringGap);
 sessionRunning = false; render();
 advance(3000);
-for (let i = 0; i < 60 && rafQueue.size > 0; i++) { rts += 50; stepRaf(rts); }
+for (let i = 0; i < 16 && rafQueue.size > 0; i++) { rts += 50; stepRaf(rts); }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after final hold, got ' + beam.attrs['data-state']);
 // Mid-retract busy: the reverse must finish first, then a fresh forward sweep starts from the origin.
 // Leave any queued frames/timers from earlier sections idle first.
@@ -322,21 +319,16 @@ sessionRunning = true; render();
 sessionError = 'simulated failure'; render();
 if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('expected rose error pulse');
 sessionRunning = false; render();
-if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('error completion must not tint success');
 advance(300);
 if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('error pulse must not be replaced by success');
-// Let the rose pulse expire, then a clean retry should end with the slow busy→blue wipe and no error overlay.
-advance(1400);
+// A later clean run clears the previous error and completes with the green pulse.
 sessionError = ''; render();
 sessionRunning = true; render();
 sessionRunning = false; render();
-if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('clean retry should arm the success tint');
-advance(3000);
-for (let i = 0; i < 60 && (rafQueue.size > 0 || timers.size > 0); i++) { rts += 50; stepRaf(rts); advance(50); }
-if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after clean retry wipe, got ' + beam.attrs['data-state']);
-if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('clean retry should not replay the error overlay');
+advance(300);
+if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected success pulse after a clean retry');
 for (const e of hookState.effects) if (e && typeof e.cleanup === 'function') e.cleanup();
 if (!beam.removed) throw new Error('beam not removed on cleanup');
 if (timers.size !== 0) throw new Error('timers leaked: ' + timers.size);
 if (rafQueue.size !== 0) throw new Error('rAF leaked: ' + rafQueue.size);
-console.log('SIM_OK', JSON.stringify({ slot: registered.opts.name, styleInjected: made.styles.length, busyFromRunning: true, minVisibleMs: 700, lingerMs: 260, sweepMs: SWEEP_MS, reverseSweepMs: REVERSE_SWEEP_MS, originAngle: +origin.toFixed(2), reverseExit: true, cleanup: true }));
+console.log('SIM_OK', JSON.stringify({ slot: registered.opts.name, styleInjected: made.styles.length, busyFromRunning: true, minVisibleMs: 700, lingerMs: 260, sweepMs: SWEEP_MS, originAngle: +origin.toFixed(2), reverseExit: true, cleanup: true }));

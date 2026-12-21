@@ -192,19 +192,7 @@ window.__ModuleLoader__.load({
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "}",
-      // During the busy→idle reveal the halos follow the same wipe front as the ring.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
       "  opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));",
@@ -219,27 +207,18 @@ window.__ModuleLoader__.load({
       // spinning; their angle animations otherwise repaint conic gradients on
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }",
-      "@keyframes dsh-beam-feedback-presence { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
+      "@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 10% { opacity: 1; } 45% { opacity: 0.35; } 62% { opacity: 0.95; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
-      "[data-dsh-composer-beam] > .dsh-beam-feedback-success { transition: none; }",
-      "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; padding: 2.5px; }",
-      "[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 9px rgba(251,113,133,0.9)); }",
-      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-presence 1300ms ease-out both; }",
-      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 0deg) + var(--dsh-composer-beam-angle, 0deg)), #fff1f2 0deg, #fb7185 26deg, #fb923c 62deg, transparent 125deg); animation: dsh-composer-beam-spin 850ms cubic-bezier(0.2,0.75,0.25,1) both; }",
-      // Success accent: a short green-cyan arc trails the reveal front while the
-      // real idle blue ring + halos enter behind it. The arc rides the same
-      // --dsh-composer-beam-reveal boundary and disappears when leaving ends.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"][data-dsh-beam-success] > .dsh-beam-feedback-success {",
-      "  opacity: 1;",
-      "  filter: drop-shadow(0 0 9px rgba(94,234,212,0.9));",
-      "  transition: none;",
-      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
-      "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"][data-dsh-beam-success] > .dsh-beam-feedback-success::before {",
-      "  background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 98deg) + var(--dsh-composer-beam-reveal, 0deg)), #ecfdf5 0deg, #5eead4 16deg, #67e8f9 44deg, rgba(103,232,249,0.45) 78deg, transparent 104deg);",
-      "}",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-success { filter: drop-shadow(0 0 5px rgba(52,211,153,0.65)); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 5px rgba(251,113,133,0.65)); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-success::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #34d399 0deg, #6ee7b7 70deg, rgba(110,231,183,0.2) 140deg, rgba(52,211,153,0.1) 230deg, #34d399 360deg); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-error::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #fb7185 0deg, #fb923c 70deg, rgba(251,146,60,0.18) 155deg, rgba(251,113,133,0.12) 240deg, #fb7185 360deg); }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success { animation: dsh-beam-feedback-flash 1300ms ease-out both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-flash 1500ms ease-out both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success::before { animation: dsh-composer-beam-spin 1300ms linear both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { animation: dsh-composer-beam-spin 900ms linear both; }",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
@@ -2769,6 +2748,7 @@ window.__ModuleLoader__.load({
       const syncRef = React.useRef(null);
       const feedbackRef = React.useRef(null);
       const feedbackStateRef = React.useRef(null);
+      const successTimerRef = React.useRef(0);
 
       React.useEffect(() => {
         const anchor = anchorRef.current;
@@ -2794,11 +2774,11 @@ window.__ModuleLoader__.load({
         const glowBusy = document.createElement('span');
         glowBusy.className = 'dsh-beam-glow dsh-beam-glow-busy';
         glowBusy.setAttribute('aria-hidden', 'true');
+        beam.appendChild(glowIdle);
+        beam.appendChild(glowBusy);
         const feedbackSuccess = document.createElement('span');
         feedbackSuccess.className = 'dsh-beam-feedback dsh-beam-feedback-success';
         feedbackSuccess.setAttribute('aria-hidden', 'true');
-        beam.appendChild(glowIdle);
-        beam.appendChild(glowBusy);
         const feedbackError = document.createElement('span');
         feedbackError.className = 'dsh-beam-feedback dsh-beam-feedback-error';
         feedbackError.setAttribute('aria-hidden', 'true');
@@ -2810,21 +2790,11 @@ window.__ModuleLoader__.load({
         if (existing !== null) existing.remove();
         beam.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         card.appendChild(beam);
-        // Error feedback is a rose sweep overlay. Success feedback instead tints
-        // the real idle ring + halos for the duration of the slow busy→idle wipe,
-        // then eases the hue back to the original idle palette.
+        // Completion / failure pulse (success green, error rose). The attribute
+        // is removed after the fade by this timer, then re-added on the next
+        // event after a reflow so CSS restarts the same animation.
         let feedbackTimer = 0;
-        let successHoldTimer = 0;
-        const clearSuccessTint = () => {
-          if (successHoldTimer !== 0) { window.clearTimeout(successHoldTimer); successHoldTimer = 0; }
-          beam.removeAttribute('data-dsh-beam-success');
-        };
         feedbackRef.current = (kind) => {
-          if (kind === 'success') {
-            if (!prefersReducedMotion()) beam.setAttribute('data-dsh-beam-success', '');
-            return;
-          }
-          clearSuccessTint();
           if (feedbackTimer !== 0) { window.clearTimeout(feedbackTimer); feedbackTimer = 0; }
           beam.removeAttribute('data-dsh-beam-feedback');
           void beam.offsetWidth;
@@ -2832,7 +2802,7 @@ window.__ModuleLoader__.load({
           feedbackTimer = window.setTimeout(() => {
             feedbackTimer = 0;
             beam.removeAttribute('data-dsh-beam-feedback');
-          }, 1600);
+          }, kind === 'error' ? 1600 : 1400);
         };
 
         // Geometry helpers: point on the rounded-rect border at a given arc length,
@@ -2895,7 +2865,6 @@ window.__ModuleLoader__.load({
         if (resize !== null) resize.observe(card);
 
         const SWEEP_MS = 320;
-        const REVERSE_SWEEP_MS = 1000;
         let sweepRaf = 0;
         let reverseToken = 0;
         const setReveal = (deg) => beam.style.setProperty('--dsh-composer-beam-reveal', deg.toFixed(2) + 'deg');
@@ -2906,7 +2875,7 @@ window.__ModuleLoader__.load({
         };
         // Animate the reveal wedge between two angles along border arc length so
         // the sweep front moves at constant perimeter speed in either direction.
-        const animateReveal = (fromDeg, toDeg, token, durationMs = SWEEP_MS) => {
+        const animateReveal = (fromDeg, toDeg, token) => {
           if (sweepRaf !== 0) { cancelAnimationFrame(sweepRaf); sweepRaf = 0; }
           const reduced = prefersReducedMotion();
           const g = geometry();
@@ -2921,7 +2890,7 @@ window.__ModuleLoader__.load({
           const tick = (ts) => {
             if (token !== reverseToken) { sweepRaf = 0; return; }
             if (t0 < 0) t0 = ts;
-            const progress = Math.min(1, (ts - t0) / durationMs);
+            const progress = Math.min(1, (ts - t0) / SWEEP_MS);
             const p = fromP + (toP - fromP) * progress;
             let delta;
             if (p >= 1) delta = 360;
@@ -2946,7 +2915,7 @@ window.__ModuleLoader__.load({
         const startReverse = (done) => {
           reverseToken += 1;
           const token = reverseToken;
-          const animated = animateReveal(currentReveal(), 0, token, REVERSE_SWEEP_MS);
+          const animated = animateReveal(currentReveal(), 0, token);
           if (!animated) { done(); return; }
           const watch = () => {
             if (token !== reverseToken) return;
@@ -2968,7 +2937,6 @@ window.__ModuleLoader__.load({
           pendingBusy = false;
           beam.setAttribute('data-state', 'idle');
           setReveal(0);
-          clearSuccessTint();
           if (resume) {
             // The model started working again while the rainbow was retracting.
             // Finish the retract first, then sweep the rainbow back in from the
@@ -2982,7 +2950,6 @@ window.__ModuleLoader__.load({
         };
         const applyState = (on) => {
           if (on) {
-            clearSuccessTint();
             leaving = false;
             pendingBusy = false;
             beam.setAttribute('data-state', 'busy');
@@ -3055,17 +3022,20 @@ window.__ModuleLoader__.load({
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
           if (feedbackTimer !== 0) clearTimeout(feedbackTimer);
-          if (successHoldTimer !== 0) clearTimeout(successHoldTimer);
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
           beam.remove();
         };
       }, []);
 
-      // This effect is intentionally before the running sync below: on a clean
-      // stop it marks the success tint before sync starts the busy→idle wipe.
+      React.useEffect(() => {
+        if (syncRef.current !== null) syncRef.current(running);
+      }, [running]);
+
       React.useEffect(() => {
         const prev = feedbackStateRef.current;
         const sig = errorSig || '';
         if (prev === null || prev.sessionId !== sessionId) {
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
           feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, runError: false };
           return;
         }
@@ -3074,17 +3044,23 @@ window.__ModuleLoader__.load({
           prev.errorSig = sig;
           if (sig !== '') { prev.runError = true; newError = true; }
         }
-        if (running && !prev.wasRunning) prev.runError = false;
-        if (newError && feedbackRef.current !== null) feedbackRef.current('error');
-        if (prev.wasRunning && !running && !prev.runError && feedbackRef.current !== null) {
-          feedbackRef.current('success');
+        if (running && !prev.wasRunning) {
+          prev.runError = false;
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
+        }
+        if (newError) {
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
+          if (feedbackRef.current !== null) feedbackRef.current('error');
+        }
+        if (prev.wasRunning && !running && !prev.runError) {
+          if (successTimerRef.current !== 0) window.clearTimeout(successTimerRef.current);
+          successTimerRef.current = window.setTimeout(() => {
+            successTimerRef.current = 0;
+            if (feedbackRef.current !== null) feedbackRef.current('success');
+          }, 160);
         }
         prev.wasRunning = running;
       }, [running, sessionId, errorSig]);
-
-      React.useEffect(() => {
-        if (syncRef.current !== null) syncRef.current(running);
-      }, [running]);
 
       return h('span', { ref: anchorRef, hidden: true, 'aria-hidden': 'true' });
     }
