@@ -1109,7 +1109,7 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #a96500 0deg, #bf7a00 68deg, #e4b42f 118deg, #d89400 166deg, #b97100 232deg, #c47a00 300deg, #a96500 360deg);",
       "}",
       "@media (forced-colors: active) {",
-      "  [data-dsh-composer-beam] > span, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
+      "  [data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-marquee]::after, [data-dsh-composer-beam] > span, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
       "  .dsh-beam-settings-preset.is-active, .dsh-beam-settings-segment-button.is-active, .dsh-beam-effort-panel-level[data-active] { outline: 2px solid Highlight !important; outline-offset: 1px; }",
       "  .dsh-beam-settings-switch[aria-checked=\"true\"] { background: Highlight !important; border-color: Highlight !important; }",
       "  .dsh-beam-settings-switch[aria-checked=\"true\"]::after { background: HighlightText; }",
@@ -1563,19 +1563,22 @@ window.__ModuleLoader__.load({
         marqueePhaseLocks = new WeakMap();
         for (const node of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) node.removeAttribute('data-dsh-beam-msg-marquee');
         for (const node of document.querySelectorAll('[data-dsh-beam-msg-state]')) node.removeAttribute('data-dsh-beam-msg-state');
+        for (const node of document.querySelectorAll('[data-message-bubble]')) node.style.removeProperty('--dsh-beam-thinking-hue');
         return;
       }
       const bubbles = document.querySelectorAll('[data-message-bubble]');
-      const live = [];
+      const live = new Set();
       const look = composerMessageLook();
       for (const bubble of bubbles) {
         const skip = bubble.closest('[data-pending-steering], [data-submission-echo]') !== null;
         if (skip) {
           if (bubble.hasAttribute('data-dsh-beam-msg-marquee')) bubble.removeAttribute('data-dsh-beam-msg-marquee');
           if (bubble.hasAttribute('data-dsh-beam-msg-state')) bubble.removeAttribute('data-dsh-beam-msg-state');
+          marqueePhaseLocks.delete(bubble);
+          bubble.style.removeProperty('--dsh-beam-thinking-hue');
           continue;
         }
-        live.push(bubble);
+        live.add(bubble);
         if (!bubble.hasAttribute('data-dsh-beam-msg-marquee')) {
           // Without IntersectionObserver (old engines, tests) run everything.
           bubble.setAttribute('data-dsh-beam-msg-marquee', messageVisibility === null ? 'run' : '');
@@ -1602,15 +1605,23 @@ window.__ModuleLoader__.load({
       }
       if (observedMessageBubbles.size > 0) {
         for (const seen of [...observedMessageBubbles]) {
-          if (live.includes(seen)) continue;
+          if (live.has(seen)) continue;
           observedMessageBubbles.delete(seen);
           if (messageVisibility !== null) messageVisibility.unobserve(seen);
-          if (!seen.hasAttribute('data-message-bubble')) seen.removeAttribute('data-dsh-beam-msg-marquee');
+          marqueePhaseLocks.delete(seen);
+          if (!seen.hasAttribute('data-message-bubble')) {
+            seen.removeAttribute('data-dsh-beam-msg-marquee');
+            seen.removeAttribute('data-dsh-beam-msg-state');
+            seen.style.removeProperty('--dsh-beam-thinking-hue');
+          }
         }
       }
-      for (const stale of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+      for (const stale of document.querySelectorAll('[data-dsh-beam-msg-marquee], [data-dsh-beam-msg-state]')) {
         if (!stale.hasAttribute('data-message-bubble')) {
           stale.removeAttribute('data-dsh-beam-msg-marquee');
+          stale.removeAttribute('data-dsh-beam-msg-state');
+          stale.style.removeProperty('--dsh-beam-thinking-hue');
+          marqueePhaseLocks.delete(stale);
         }
       }
     }
@@ -2882,7 +2893,9 @@ window.__ModuleLoader__.load({
               const look = composerMessageLook();
               for (const entry of entries) {
                 const node = entry.target;
-                if (!node.hasAttribute('data-dsh-beam-msg-marquee')) continue;
+                if (!messageMarqueeEnabled || !node.hasAttribute('data-dsh-beam-msg-marquee')
+                  || !node.hasAttribute('data-message-bubble')
+                  || node.closest('[data-pending-steering], [data-submission-echo]') !== null) continue;
                 if (entry.isIntersecting) {
                   node.setAttribute('data-dsh-beam-msg-marquee', 'run');
                   // Coming back on screen restarts the ring, so it needs the

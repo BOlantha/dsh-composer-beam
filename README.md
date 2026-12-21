@@ -103,7 +103,7 @@
 npm test
 ```
 
-测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达、真实 `EffortPanel` 的悬停 / 移出 / 点击交互，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`；再通过 npm Trusted Publishing（OIDC，无长期 token）执行 `npm publish --provenance` 发布到 npm，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
+测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达、真实 `EffortPanel` 的悬停 / 移出 / 点击交互，effort 悬停隔离与消息跑马灯关键样式 / 清理规则的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`；再通过 npm Trusted Publishing（OIDC，无长期 token）执行 `npm publish --provenance` 发布到 npm，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
 
 ### 发版
 
