@@ -14,7 +14,6 @@
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![CI](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-composer-beam?style=flat-square&label=npm%20downloads&color=F59E0B)](https://www.npmjs.com/package/dsh-composer-beam)
-[![Network](https://img.shields.io/badge/%E7%BD%91%E7%BB%9C%E8%AF%B7%E6%B1%82-0-lightgrey?style=flat-square)](#兼容与边界)
 
 [安装](#安装) · [效果预览](#效果预览) · [为什么值得一试](#为什么值得一试) · [设置里能调什么](#设置里能调什么) · [常见问题](#常见问题) · [更新日志](CHANGELOG.md)
 
