@@ -14,7 +14,7 @@
 
 <br />
 
-<img src="assets/demo-motion.gif" alt="dsh-composer-beam 真实动态演示：空闲蓝、忙碌蓝紫与推理强度面板（描边旋转）" width="900" />
+<img src="assets/demo-motion-v2.gif" alt="dsh-composer-beam 真实动态演示：空闲蓝、忙碌蓝紫与推理强度面板（描边旋转）" width="900" />
 
 <sub>真实界面截图 + 插件实际流光 CSS 的 9 秒循环动效 · 空闲 → 忙碌 → 推理强度面板</sub>
 
@@ -39,7 +39,7 @@ dsh plugin add dsh-composer-beam
 - **其它细节**：模型 Logo、待处理卡片琥珀流光、活动提示胶囊、任务条扫光、设置导入导出。
 - **性能与适配**：低动态 / 低性能模式、系统减弱动态效果、`forced-colors` 高对比度；纯 Web UI，无网络请求、无遥测。
 
-<img src="assets/preset-gallery.png" alt="五套内置外观：默认、极光、雾蓝、暮紫、暗夜" width="920" />
+<img src="assets/preset-gallery-v2.png" alt="五套内置外观：默认、极光、雾蓝、暮紫、暗夜" width="920" />
 
 <sub>五套内置外观配色示意，可在设置页一键切换。</sub>
 
