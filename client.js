@@ -1219,6 +1219,12 @@ window.__ModuleLoader__.load({
     // composer ring even when a bubble mounts after the panel's last render.
     let committedThinkingHue = '';
     let messageVisibility = null;
+    // Sent-message marquee switch (settings field `messageMarquee`, default on).
+    // When off the decorator strips every trace of the ring from the bubbles and
+    // stops observing them; turning it back on decorates them again. Updated from
+    // the same optimistic settings pipeline as the colours, so the click flips
+    // the page immediately and a failed save rolls it back.
+    let messageMarqueeEnabled = true;
     // Bubbles currently handed to the IntersectionObserver. Observed targets
     // are held strongly by the observer, so removed/replaced rows must be
     // unobserved (a long virtualised chat would otherwise retain old nodes).
@@ -1335,6 +1341,21 @@ window.__ModuleLoader__.load({
       requestAnimationFrame(() => requestMessageMarqueeSync(bubble, undefined, left - 1));
     }
     function decorateMessageMarquees() {
+      if (!messageMarqueeEnabled) {
+        // Off: remove every ring marker (and the state tag) from the bubbles,
+        // stop observing them and drop the phase memory. Re-enabling simply
+        // runs the normal decoration below, which re-tags and re-observes.
+        if (observedMessageBubbles.size > 0) {
+          for (const seen of observedMessageBubbles) {
+            if (messageVisibility !== null) messageVisibility.unobserve(seen);
+          }
+          observedMessageBubbles.clear();
+        }
+        marqueePhaseLocks = new WeakMap();
+        for (const node of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) node.removeAttribute('data-dsh-beam-msg-marquee');
+        for (const node of document.querySelectorAll('[data-dsh-beam-msg-state]')) node.removeAttribute('data-dsh-beam-msg-state');
+        return;
+      }
       const bubbles = document.querySelectorAll('[data-message-bubble]');
       const live = [];
       const look = composerMessageLook();
@@ -1735,6 +1756,17 @@ window.__ModuleLoader__.load({
       }
       return out;
     }
+    // Sent-message marquee switch: only an explicit `false` hides the rings, so
+    // older profiles (no stored field) keep the original on behaviour.
+    function storedMessageMarquee(snapshot) {
+      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object'
+        ? snapshot.value.messageMarquee : undefined;
+      return stored !== false;
+    }
+    function readMessageMarquee(snapshot) {
+      const pending = readPendingField('messageMarquee', snapshot, (s, value) => storedMessageMarquee(s) === value);
+      return pending ? pending.value !== false : storedMessageMarquee(snapshot);
+    }
 
     const SETTINGS_LOCALES = {
       zh: {
@@ -1793,11 +1825,13 @@ window.__ModuleLoader__.load({
         glassOpacity: '毛玻璃不透明度',
         glassBlur: '模糊强度',
         glassSaturation: '饱和度',
+        messageMarqueeLabel: '已发送消息的流光',
+        messageMarqueeHint: '给已发送的用户消息气泡加一圈跑马灯描边，颜色与旋转状态跟随输入框；关闭后输入框本身的流光不受影响。',
         backupLabel: '设置备份',
         exportSettings: '导出设置',
         importSettings: '导入设置',
         resetAllLabel: '恢复默认设置',
-        resetAllHint: '将配色、光晕与毛玻璃全部恢复为默认值。',
+        resetAllHint: '将配色、光晕、毛玻璃与已发送消息流光全部恢复为默认值。',
         resetAllAction: '一键恢复默认',
         resetAllDone: '已恢复默认设置。',
         importInvalid: '无法导入：设置文件格式不正确。',
@@ -1871,11 +1905,13 @@ window.__ModuleLoader__.load({
         glassOpacity: 'Glass opacity',
         glassBlur: 'Blur',
         glassSaturation: 'Saturation',
+        messageMarqueeLabel: 'Sent-message rings',
+        messageMarqueeHint: 'Draw a marquee ring around sent user messages that follows the composer ring’s colors and state. Turning this off leaves the composer ring untouched.',
         backupLabel: 'Settings backup',
         exportSettings: 'Export settings',
         importSettings: 'Import settings',
         resetAllLabel: 'Restore defaults',
-        resetAllHint: 'Reset colors, glow and frosted glass to their defaults.',
+        resetAllHint: 'Reset colors, glow, frosted glass and sent-message rings to their defaults.',
         resetAllAction: 'Restore all defaults',
         resetAllDone: 'Defaults restored.',
         importInvalid: 'Could not import: invalid settings file.',
@@ -2446,6 +2482,7 @@ window.__ModuleLoader__.load({
             observedMessageBubbles.clear();
             marqueePhaseLocks = new WeakMap();
             committedThinkingHue = '';
+            messageMarqueeEnabled = true;
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
@@ -2502,6 +2539,15 @@ window.__ModuleLoader__.load({
             document.head.appendChild(style);
             const applyColors = () => {
               const snapshot = form.getSnapshot();
+              // Mirror the sent-message marquee switch. It shares this effect
+              // because both the form snapshot and optimistic writes notify
+              // here, so the rings appear/disappear with the click and roll
+              // back automatically when the save fails.
+              const enabled = snapshot.status === 'ready' ? readMessageMarquee(snapshot) : messageMarqueeEnabled;
+              if (enabled !== messageMarqueeEnabled) {
+                messageMarqueeEnabled = enabled;
+                decorateMessageMarquees();
+              }
               if (snapshot.status !== 'ready') { style.textContent = ''; return; }
               const effective = Object.assign({}, snapshot.value, {
                 idleColor: readColorField(snapshot, 'idleColor'),
@@ -2715,6 +2761,7 @@ window.__ModuleLoader__.load({
                 { field: 'idleColor', value: '', op: 'unset' },
                 { field: 'busyColor', value: '', op: 'unset' },
                 { field: 'colorMode', value: 'custom' },
+                { field: 'messageMarquee', value: true },
                 { field: 'glow', value: true },
                 { field: 'glowOpacity', value: normalizeGlowStrength(0.3) },
               ];
@@ -2807,6 +2854,14 @@ window.__ModuleLoader__.load({
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
               writeOptimistic([{ field: key, value: normalized }], () => form.set(key, normalized))
+                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+            };
+            const messageMarquee = readMessageMarquee(snapshot);
+            const setMessageMarquee = (next) => {
+              setFailure('');
+              setNotice('');
+              const normalized = next !== false;
+              writeOptimistic([{ field: 'messageMarquee', value: normalized }], () => form.set('messageMarquee', normalized))
                 .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
@@ -2904,6 +2959,11 @@ window.__ModuleLoader__.load({
                 out[key] = normalizeGlassSetting(key, settings[key]);
                 any = true;
               }
+              if (has('messageMarquee')) {
+                if (typeof settings.messageMarquee !== 'boolean') return null;
+                out.messageMarquee = settings.messageMarquee;
+                any = true;
+              }
               return any ? out : null;
             };
             const applyImportedSettings = (next) => {
@@ -2928,6 +2988,7 @@ window.__ModuleLoader__.load({
               for (const key of Object.keys(GLASS_RANGES)) {
                 if (next[key] !== undefined) setGlassSetting(key, next[key]);
               }
+              if (next.messageMarquee !== undefined) setMessageMarquee(next.messageMarquee);
               if (next.colorMode !== undefined) setColorMode(next.colorMode);
               setNotice(tr('importDone'));
             };
@@ -2940,6 +3001,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
+                  messageMarquee,
                 },
               };
               try {
@@ -3063,6 +3125,25 @@ window.__ModuleLoader__.load({
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
+                // The sent-message ring switch is independent of the composer
+                // ring: it only shows/hides the rings on already-sent bubbles.
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-message-marquee' }, tr('messageMarqueeLabel')),
+                    h('span', { className: 'dsh-beam-settings-hint' }, tr('messageMarqueeHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      id: 'dsh-beam-settings-message-marquee',
+                      type: 'button', role: 'switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-label': tr('messageMarqueeLabel'),
+                      'aria-checked': messageMarquee ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setMessageMarquee(!messageMarquee),
+                    }),
+                  ),
+                ),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('presetLabel')),

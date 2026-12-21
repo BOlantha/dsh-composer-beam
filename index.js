@@ -25,6 +25,8 @@ export const Config = z.object({
   glassSaturation: z.number().min(0).max(200).default(145).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
+  /** Show the sent-message marquee ring around user bubbles. Off removes the rings entirely. */
+  messageMarquee: z.boolean().default(true).volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */
