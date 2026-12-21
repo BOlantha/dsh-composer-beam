@@ -44,12 +44,13 @@ h1 em { font-style:normal; background:linear-gradient(100deg,#84c5ff,#9a9fff 45%
 .effort-switch { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 8px; border-radius:10px; background:rgba(123,112,226,.16); color:#d9cfff; }
 .effort-switch i { width:5px; height:5px; border-radius:50%; background:#a99cff; }
 .send-btn { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#7c9fff; color:#0f1733; font-size:22px; font-weight:650; }
-.ring { position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; animation:ring-spin var(--ring-duration) linear infinite; transition:opacity 350ms ease; }
+.ring { position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; animation:ring-spin var(--ring-duration) linear infinite; transition:opacity 350ms ease; isolation:isolate; }
 .ring.idle { --ring-duration:9s; --ring-stops:var(--idle-stops,#4176e6 0deg,#3b82f6 180deg,#4176e6 360deg); --ring-glow:rgba(79,126,255,.48); opacity:.95; }
 .ring.busy { --ring-duration:3.2s; --ring-stops:var(--busy-stops,#86bcff 0deg,#cfa0ea 180deg,#9fd2f5 360deg); --ring-glow:rgba(170,132,255,.48); animation-play-state:paused; }
 .composer-stage.mode-busy .ring.idle { opacity:0; animation-play-state:paused; }
 .composer-stage.mode-busy .ring.busy { opacity:.95; animation-play-state:running; }
-.ring::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px; background:conic-gradient(from var(--angle,0deg), var(--ring-stops)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude; filter:drop-shadow(0 0 var(--glow-px,7px) var(--ring-glow)); }
+.ring::before { content:""; position:absolute; inset:0; box-sizing:border-box; border-radius:inherit; padding:1.5px; background:conic-gradient(from var(--angle,0deg), var(--ring-stops)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude; z-index:1; }
+.ring::after { content:""; position:absolute; inset:-2px; box-sizing:border-box; border-radius:inherit; padding:12px; background:conic-gradient(from var(--angle,0deg), var(--ring-stops)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude; filter:blur(var(--glow-blur,9px)); opacity:var(--glow-opacity,.5); z-index:-1; pointer-events:none; }
 @property --angle { syntax:"<angle>"; inherits:true; initial-value:0deg; }
 @keyframes ring-spin { to { --angle:360deg; } }
 .preview-note { margin:15px 4px 0; color:#76839e; font-size:12px; }

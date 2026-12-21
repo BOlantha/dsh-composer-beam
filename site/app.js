@@ -110,7 +110,8 @@
     stage.style.setProperty('--glass-opacity', a.glass ? a.glassOpacity + '%' : '100%');
     stage.style.setProperty('--glass-blur', a.glass ? a.glassBlur + 'px' : '0px');
     stage.style.setProperty('--glass-sat', a.glass ? a.glassSaturation + '%' : '100%');
-    stage.style.setProperty('--glow-px', (a.glowOpacity * 24).toFixed(1) + 'px');
+    stage.style.setProperty('--glow-opacity', Math.min(1, a.glowOpacity * 1.7).toFixed(2));
+    stage.style.setProperty('--glow-blur', (3 + a.glowOpacity * 20).toFixed(1) + 'px');
     themeCode.value = encodeThemeCode();
     var buttons = presetButtons.querySelectorAll('button');
     for (var i = 0; i < buttons.length; i++) {
