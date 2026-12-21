@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { makeLocaleStub, modelStoreSnapshot } from './helpers/client-fixture.mjs';
 const reducedMotion = process.argv.includes('--reduced-motion');
 const code = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 let loaded = null;
@@ -107,20 +108,14 @@ const ctx = {
     cb({
       effect(fn) { return fn(); },
       slots,
-      locale: {
-        register() { return () => {}; },
-        bind() { return (key) => key; },
-      },
+      locale: makeLocaleStub(),
       configForms: {
         get(id) { if (id !== 'dsh-composer-beam') throw new Error('unexpected form id ' + id); return fakeForm; },
         whileServed(names, register) { return register(new Set(names)); },
       },
       inject(services, callback) {
         if (services.includes('modelDirectories') || services.includes('sessions')) {
-          const store = {
-            getSnapshot() { return { current: { provider: 'deepseek-account', model: 'deepseek-v4.1-flash', reasoningEffort: 'high' }, groups: [{ id: 'deepseek-account', name: 'DeepSeek Account', models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash', reasoning: { defaultEffort: 'high', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }, { id: 'max', name: 'Max' }] } }] }], failures: [], status: 'ready', pending: null, routable: true, error: null }; },
-            subscribe() { return () => {}; },
-          };
+          const store = { getSnapshot: modelStoreSnapshot, subscribe() { return () => {}; } };
           callback({
             effect(fn) { return fn(); },
             slots,
@@ -285,6 +280,7 @@ advance(100);
 sessionRunning = true; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('brief gap dropped busy state');
 const runningDuringGap = parseFloat(beam.style.props['--dsh-composer-beam-reveal']);
+if (!(runningDuringGap > 0 && runningDuringGap <= 360)) throw new Error('brief gap reset the active sweep unexpectedly: ' + runningDuringGap);
 sessionRunning = false; render();
 advance(3000);
 for (let i = 0; i < 16 && rafQueue.size > 0; i++) { rts += 50; stepRaf(rts); }

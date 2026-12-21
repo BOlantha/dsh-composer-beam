@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
     let ReactDOM = null;
-    try { ReactDOM = require('react-dom'); } catch (error) {}
+    try { ReactDOM = require('react-dom'); } catch { /* react-dom is optional */}
 
     const CSS = [
       "@property --dsh-composer-beam-angle { syntax: \"<angle>\"; inherits: false; initial-value: 0deg; }",
@@ -2156,7 +2156,7 @@ window.__ModuleLoader__.load({
       let source = raw;
       if (typeof raw === 'string') {
         if (raw.trim() === '') return [];
-        try { source = JSON.parse(raw); } catch (error) { return []; }
+        try { source = JSON.parse(raw); } catch { return []; }
       }
       if (!Array.isArray(source)) return [];
       const out = [];
@@ -2184,7 +2184,7 @@ window.__ModuleLoader__.load({
       let source = raw;
       if (typeof raw === 'string') {
         if (raw.trim() === '') return [];
-        try { source = JSON.parse(raw); } catch (error) { return null; }
+        try { source = JSON.parse(raw); } catch { return null; }
       }
       if (!Array.isArray(source) || source.length > MAX_CUSTOM_PRESETS) return null;
       const seen = new Set();
@@ -2585,7 +2585,7 @@ window.__ModuleLoader__.load({
               // was using the 0.30 default. Persist that so the old false can't
               // switch its glow back off after this update.
               if (!hasNewGeometry) return;
-              try { Promise.resolve(form.set('glowOpacity', 0.3)).catch(() => {}); } catch (error) {}
+              try { Promise.resolve(form.set('glowOpacity', 0.3)).catch(() => {}); } catch { /* best-effort legacy fallback */}
             };
             migrateLegacyGlow();
             const unsubscribeMigration = form.subscribe(migrateLegacyGlow);
@@ -2737,7 +2737,7 @@ window.__ModuleLoader__.load({
               try {
                 const result = color === '' ? form.unset(field) : form.set(field, color);
                 Promise.resolve(result).then(ok => { if (!ok) failed(); }).catch(failed);
-              } catch (error) { failed(); }
+              } catch { failed(); }
             };
             const flushPending = () => {
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
@@ -2858,7 +2858,7 @@ window.__ModuleLoader__.load({
                   if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
                   setFailure(tr('saveFailed'));
                 });
-              } catch (error) {
+              } catch {
                 if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
                 setFailure(tr('saveFailed'));
               }
@@ -2867,17 +2867,20 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const clamped = normalizeGlowGeometry(key, next);
-              setPendingGlowGeometry(key, clamped);
-              try {
-                const result = form.set(key, clamped);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
-              } catch (error) {
-                clearPendingGlowGeometry(key, clamped);
-                setFailure(tr('saveFailed'));
-              }
+               persistGlowGeometrySetting(key, clamped);
             };
+             function persistGlowGeometrySetting(key, clamped) {
+               setPendingGlowGeometry(key, clamped);
+               try {
+                 const result = form.set(key, clamped);
+                 Promise.resolve(result).then(ok => {
+                   if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
+                 }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
+               } catch {
+                 clearPendingGlowGeometry(key, clamped);
+                 setFailure(tr('saveFailed'));
+               }
+             }
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
@@ -2886,16 +2889,7 @@ window.__ModuleLoader__.load({
               setFailure('');
               for (const key of keys) {
                 const clamped = normalizeGlowGeometry(key, next);
-                setPendingGlowGeometry(key, clamped);
-                try {
-                  const result = form.set(key, clamped);
-                  Promise.resolve(result).then(ok => {
-                    if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
-                  }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
-                } catch (error) {
-                  clearPendingGlowGeometry(key, clamped);
-                  setFailure(tr('saveFailed'));
-                }
+                 persistGlowGeometrySetting(key, clamped);
               }
             };
             const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide, rowDisabled = false) => {
@@ -2948,7 +2942,7 @@ window.__ModuleLoader__.load({
                   if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
                   setFailure(tr('saveFailed'));
                 });
-              } catch (error) {
+              } catch {
                 if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
                 setFailure(tr('saveFailed'));
               }
@@ -2965,7 +2959,7 @@ window.__ModuleLoader__.load({
                 Promise.resolve(result).then(ok => {
                   if (!ok) { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); });
-              } catch (error) {
+              } catch {
                 clearPendingGlass(key, normalized);
                 setFailure(tr('saveFailed'));
               }
@@ -2982,7 +2976,7 @@ window.__ModuleLoader__.load({
                 Promise.resolve(result).then(ok => {
                   if (!ok) { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingLowMotion(value); setFailure(tr('saveFailed')); });
-              } catch (error) { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
+              } catch { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
             };
             const lowPerformance = readLowPerformance(snapshot);
             const setLowPerformance = (next) => {
@@ -2996,7 +2990,7 @@ window.__ModuleLoader__.load({
                 Promise.resolve(result).then(ok => {
                   if (!ok) { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); });
-              } catch (error) { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
+              } catch { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
@@ -3010,7 +3004,7 @@ window.__ModuleLoader__.load({
                 Promise.resolve(result).then(ok => {
                   if (!ok) { clearPendingModelAccent(value); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingModelAccent(value); setFailure(tr('saveFailed')); });
-              } catch (error) { clearPendingModelAccent(value); setFailure(tr('saveFailed')); }
+              } catch { clearPendingModelAccent(value); setFailure(tr('saveFailed')); }
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -3040,7 +3034,7 @@ window.__ModuleLoader__.load({
                   if (pendingColorMode === mode) setPendingColorMode(null);
                   setFailure(tr('saveFailed'));
                 });
-              } catch (error) {
+              } catch {
                 if (pendingColorMode === mode) setPendingColorMode(null);
                 setFailure(tr('saveFailed'));
               }
@@ -3133,7 +3127,7 @@ window.__ModuleLoader__.load({
                 Promise.resolve(result).then(ok => {
                   if (!ok) { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); }
                 }).catch(() => { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); });
-              } catch (error) {
+              } catch {
                 clearPendingCustomPresets(serialized);
                 setFailure(tr('saveFailed'));
               }
@@ -3453,7 +3447,7 @@ window.__ModuleLoader__.load({
                   failed();
                   return false;
                 }).catch(() => { failed(); return false; });
-              } catch (error) {
+              } catch {
                 failed();
                 return Promise.resolve(false);
               }
@@ -3510,7 +3504,7 @@ window.__ModuleLoader__.load({
                 link.remove();
                 window.setTimeout(() => URL.revokeObjectURL(href), 1000);
                 setNotice(tr('exportDone'));
-              } catch (error) {
+              } catch {
                 setFailure(tr('exportFailed'));
               }
             };
@@ -3519,7 +3513,7 @@ window.__ModuleLoader__.load({
               const input = event.currentTarget;
               const file = input.files && input.files[0];
               if (!file) return;
-              const clearInput = () => { try { input.value = ''; } catch (error) {} };
+              const clearInput = () => { try { input.value = ''; } catch { /* ignore unavailable input */} };
               setFailure('');
               setNotice('');
               const reader = new FileReader();
@@ -3529,7 +3523,7 @@ window.__ModuleLoader__.load({
                   const next = importPayload(raw);
                   if (next === null) { setFailure(tr('importInvalid')); clearInput(); return; }
                   applyImportedSettings(next);
-                } catch (error) { setFailure(tr('importInvalid')); }
+                } catch { setFailure(tr('importInvalid')); }
                 clearInput();
               };
               reader.onerror = () => { setFailure(tr('importInvalid')); clearInput(); };
@@ -3614,6 +3608,23 @@ window.__ModuleLoader__.load({
               ),
             );
 
+            const renderPresetChoice = (preset, label, title, trailing = null) => h('span', {
+              key: preset.id, className: 'dsh-beam-settings-preset-wrap',
+            },
+              h('button', {
+                type: 'button',
+                disabled,
+                className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
+                'aria-pressed': presetActive(preset) ? 'true' : 'false',
+                title,
+                onClick: () => applyPreset(preset),
+              },
+                h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                h('span', null, label),
+              ),
+              trailing,
+            );
+
             return h('div', { className: 'dsh-beam-settings' },
               h('h2', { className: 'dsh-beam-settings-title' }, tr('title')),
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
@@ -3629,31 +3640,11 @@ window.__ModuleLoader__.load({
                   ),
                   h('div', { className: 'dsh-beam-settings-controls dsh-beam-settings-preset-controls' },
                     h('div', { className: 'dsh-beam-settings-presets', role: 'group', 'aria-label': tr('presetLabel') },
-                      APPEARANCE_PRESETS.map(preset => h('span', { key: preset.id, className: 'dsh-beam-settings-preset-wrap' },
-                        h('button', {
-                          type: 'button',
-                          disabled,
-                          className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
-                          'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                          title: presetTitle(preset, tr(preset.labelKey)),
-                          onClick: () => applyPreset(preset),
-                        },
-                          h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
-                          h('span', null, tr(preset.labelKey)),
-                        ),
+                      APPEARANCE_PRESETS.map(preset => renderPresetChoice(
+                        preset, tr(preset.labelKey), presetTitle(preset, tr(preset.labelKey)),
                       )),
-                      customPresets.map(preset => h('span', { key: preset.id, className: 'dsh-beam-settings-preset-wrap' },
-                        h('button', {
-                          type: 'button',
-                          disabled,
-                          className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
-                          'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                          title: presetTitle(preset, preset.name),
-                          onClick: () => applyPreset(preset),
-                        },
-                          h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
-                          h('span', null, preset.name),
-                        ),
+                      customPresets.map(preset => renderPresetChoice(
+                        preset, preset.name, presetTitle(preset, preset.name),
                         h('button', {
                           type: 'button',
                           className: 'dsh-beam-settings-preset-remove',
@@ -4244,7 +4235,7 @@ window.__ModuleLoader__.load({
                     if (!layerContext) return null;
                     layerContext.setTransform(ratio, 0, 0, ratio, 0, 0);
                     return { canvas: layer, context: layerContext };
-                  } catch (error) { return null; }
+                  } catch { return null; }
                 };
                 // Static star layer for reduced motion / low-performance idle: one drawImage instead of 28 arcs. During dragging the stars must keep animating.
                 const starLayer = (() => {
@@ -4616,7 +4607,7 @@ window.__ModuleLoader__.load({
                 if (hoverIndex !== null) setHoverIndex(null);
                 wheelAccumRef.current = 0;
                 if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
-                  try { track.setPointerCapture(event.pointerId); } catch (error) {}
+                  try { track.setPointerCapture(event.pointerId); } catch { /* pointer capture is optional */}
                 }
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
@@ -4654,7 +4645,7 @@ window.__ModuleLoader__.load({
                 if (dragPointerIdRef.current !== null && event && typeof event.pointerId === 'number' && event.pointerId !== dragPointerIdRef.current) return;
                 const track = trackRef.current;
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
-                  try { track.releasePointerCapture(event.pointerId); } catch (error) {}
+                  try { track.releasePointerCapture(event.pointerId); } catch { /* pointer capture may already be released */}
                 }
                 const finishRatio = dragRatioRef.current;
                 const targetIndex = pending.current !== null ? pending.current : shownIndex;
@@ -4874,9 +4865,9 @@ window.__ModuleLoader__.load({
               locale: SETTINGS_NS,
               inject: (sessionId) => {
                 let address;
-                try { address = sessions.subagentAddress(sessionId); } catch (error) { address = undefined; }
+                try { address = sessions.subagentAddress(sessionId); } catch { address = undefined; }
                 let controller = null;
-                try { controller = modelDirectories.directoryFor(sessionId); } catch (error) { controller = null; }
+                try { controller = modelDirectories.directoryFor(sessionId); } catch { controller = null; }
                 if (controller === null) return { available: false };
                 return {
                   available: address === undefined || address.mode === 'continuable',
@@ -4911,7 +4902,7 @@ window.__ModuleLoader__.load({
                     }
                     if (running === 0) continue;
                     let title = '';
-                    try { title = activity.title(); } catch (error) { title = activity.id; }
+                    try { title = activity.title(); } catch { title = activity.id; }
                     parts.push(activity.uncounted === true ? title : title + ' ' + running);
                   }
                 }
@@ -4931,7 +4922,7 @@ window.__ModuleLoader__.load({
               }, [active]);
               React.useEffect(() => {
                 if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
-                try { return activityService.hold(sessionId); } catch (error) { return undefined; }
+                try { return activityService.hold(sessionId); } catch { return undefined; }
               }, [sessionId]);
               React.useLayoutEffect(() => {
                 if (!active) { setPlace(null); return undefined; }

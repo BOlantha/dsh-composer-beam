@@ -40,6 +40,7 @@ function replaceRequired(text, from, to, label) {
   if (!text.includes(from)) throw new Error('找不到 ' + label + '：' + from);
   return text.split(from).join(to);
 }
+function readText(file) { return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); }
 
 const pkgPath = path.join(root, 'package.json');
 const readmePath = path.join(root, 'README.md');
@@ -60,7 +61,7 @@ if (!dryRun) {
   if (git(['rev-parse', '-q', '--verify', 'refs/tags/v' + version], { capture: true }).status === 0) fail('tag v' + version + ' 已存在');
 }
 
-const readme = fs.readFileSync(readmePath, 'utf8');
+const readme = readText(readmePath);
 const readmeUpdates = [
   ['**当前版本：v' + oldVersion + ' ·', '**当前版本：v' + version + ' ·'],
   ['**v' + oldVersion + '** 已发布到 GitHub Release 和 npm', '**v' + version + '** 已发布到 GitHub Release 和 npm'],
@@ -71,7 +72,7 @@ let nextReadme = readme;
 for (const [from, to] of readmeUpdates) nextReadme = replaceRequired(nextReadme, from, to, 'README 版本引用');
 if (nextReadme.includes(oldVersion)) throw new Error('README 仍残留旧版本号 ' + oldVersion + '，请先确认要保留的是历史记录还是当前版本引用');
 
-const changelog = fs.readFileSync(changelogPath, 'utf8');
+const changelog = readText(changelogPath);
 if (!/^## 未发布（main）\r?\n/m.test(changelog)) throw new Error('CHANGELOG.md 缺少 "## 未发布（main）" 段；请先写好本版变更');
 const nextChangelog = changelog.replace(/^## 未发布（main）\r?\n/m, '## ' + version + '（' + date + '）\n');
 

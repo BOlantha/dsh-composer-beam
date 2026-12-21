@@ -1,33 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { createClientHost, installClientGlobals, loadClientModule } from './helpers/client-fixture.mjs';
 
 // Behavior test for the real EffortPanel component with a small hook runtime.
 // No browser/React dependency: effects are intentionally not executed because
 // the hover and click paths under test are driven by render state and handlers.
-const code = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
-let loaded = null;
-globalThis.performance = { now: () => 0 };
-globalThis.getComputedStyle = () => ({ borderTopLeftRadius: '28px' });
-globalThis.ResizeObserver = class { observe() {} disconnect() {} };
-globalThis.requestAnimationFrame = () => 1;
-globalThis.cancelAnimationFrame = () => {};
-globalThis.window = {
-  __ModuleLoader__: { load(def) { loaded = def; } },
-  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
-  setTimeout: () => 1,
-  clearTimeout: () => {},
-  addEventListener() {},
-  removeEventListener() {},
-};
-const mkEl = () => ({ attrs: {}, style: { setProperty() {}, getPropertyValue() { return ''; } }, children: [], classList: { add() {}, remove() {} }, textContent: '', className: '', remove() {}, appendChild(c) { this.children.push(c); return c; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; }, removeAttribute(k) { delete this.attrs[k]; }, querySelector() { return null; }, querySelectorAll() { return []; } });
-globalThis.document = {
-  head: { appendChild() {} },
-  documentElement: { dataset: {}, style: { setProperty() {}, removeProperty() {} }, classList: { contains: () => false, add() {}, remove() {} }, hasAttribute() { return false; }, setAttribute() {}, removeAttribute() {} },
-  createElement: () => mkEl(),
-  querySelectorAll: () => [],
-  addEventListener() {},
-  removeEventListener() {},
-  body: {},
-};
+installClientGlobals();
+const loaded = loadClientModule();
 let hooks = [];
 let cursor = 0;
 const React = {
@@ -47,7 +24,6 @@ const React = {
   useEffect() { cursor += 1; },
   useLayoutEffect() { cursor += 1; },
 };
-new Function(code)();
 const selectCalls = [];
 const fakeForm = {
   getSnapshot: () => ({ status: 'ready', value: { idleColor: '#4176e6', busyColor: '#86bcff' }, base: {}, user: {}, revision: 1, writable: true }),
@@ -58,29 +34,7 @@ const slots = {
   inject(key, fn) { return fn(); },
   register(opts, comp) { if (opts.name === 'conversation.input.activity') activity = { opts, comp }; return () => {}; },
 };
-const ctx = {
-  effect(fn) { return fn(); },
-  slots,
-  inject(services, cb) {
-    cb({
-      effect(fn) { return fn(); }, slots,
-      locale: { register() { return () => {}; }, bind() { return (key) => key; } },
-      configForms: { get: () => fakeForm, whileServed(names, reg) { return reg(new Set(names)); } },
-      inject(inner, callback) {
-        const store = {
-          getSnapshot() { return { current: { provider: 'deepseek-account', model: 'deepseek-v4.1-flash', reasoningEffort: 'high' }, groups: [{ id: 'deepseek-account', name: 'DeepSeek Account', models: [{ id: 'deepseek-v4.1-flash', name: 'DeepSeek-V4.1-Flash', reasoning: { defaultEffort: 'high', efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }, { id: 'max', name: 'Max' }] } }] }], failures: [], status: 'ready', pending: null, routable: true, error: null }; },
-          subscribe() { return () => {}; },
-        };
-        callback({
-          effect(fn) { return fn(); }, slots,
-          locale: { register() { return () => {}; }, bind() { return (key) => key; } },
-          modelDirectories: { directoryFor() { return { store, select(selection) { selectCalls.push(selection); return Promise.resolve({ ok: true }); }, load() { return Promise.resolve(); } }; } },
-          sessions: { subagentAddress() { return undefined; } },
-        });
-      },
-    });
-  },
-};
+const ctx = createClientHost({ slots, form: fakeForm, onSelect(selection) { selectCalls.push(selection); return Promise.resolve({ ok: true }); } });
 const plugin = loaded.factory((name) => { if (name === 'react') return React; throw new Error('unexpected ' + name); });
 plugin.apply(ctx);
 if (!activity || activity.opts.name !== 'conversation.input.activity') throw new Error('effort panel activity slot missing');
