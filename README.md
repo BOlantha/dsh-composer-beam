@@ -1,22 +1,45 @@
-# 输入框流光描边
+<div align="center">
 
-> 让 DSH 输入框，成为界面里最有生命力的地方。
+# dsh-composer-beam
 
-为 DeepSeek Harness 的消息输入框加一圈会呼吸、会思考、也会提醒你「该确认了」的流光。空闲、忙碌、推理档位、待处理事项各有自己的光效，不只是换个颜色。
+### 输入框流光描边
+
+**为 DeepSeek Harness 的输入框加上一圈会呼吸、会思考、也会提醒你「该确认了」的流光。**
+
+空闲、忙碌、推理档位、待处理事项各有自己的光效，不只是换个颜色。
+
+[![npm version](https://img.shields.io/npm/v/dsh-composer-beam?style=flat-square&label=version&color=4D6BFE)](https://www.npmjs.com/package/dsh-composer-beam)
+[![DSH Plugin](https://img.shields.io/badge/DSH-Web%20UI%20Plugin-22C55E?style=flat-square)](#兼容与边界)
+[![DSH Plugin Market](https://img.shields.io/badge/DSH%20Plugin%20Market-listed-0EA5E9?style=flat-square)](https://awesome-dsh-plugin.com/p/BOlantha/dsh-composer-beam/)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![CI](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-composer-beam?style=flat-square&label=npm%20downloads&color=F59E0B)](https://www.npmjs.com/package/dsh-composer-beam)
+[![Network](https://img.shields.io/badge/%E7%BD%91%E7%BB%9C%E8%AF%B7%E6%B1%82-0-lightgrey?style=flat-square)](#兼容与边界)
+
+[安装](#安装) · [效果预览](#效果预览) · [为什么值得一试](#为什么值得一试) · [设置里能调什么](#设置里能调什么) · [常见问题](#常见问题) · [更新日志](CHANGELOG.md)
+
+<br />
+
+<img src="assets/screenshot-effort.png" alt="dsh-composer-beam 预览：输入框流光边框与推理强度面板" width="820" />
+
+<sub>真实 DSH 界面截图 · 推理强度面板（High 档）与输入框流光</sub>
 
 **当前版本：v1.4.9 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
 
-![推理强度面板](assets/screenshot-effort.png)
+</div>
 
-上：推理强度面板（High 档）
+---
 
-![忙碌状态的输入框流光](assets/screenshot-busy.png)
+为 DeepSeek Harness 的消息输入框加一圈会呼吸、会思考、也会提醒你「该确认了」的流光。空闲、忙碌、推理档位、待处理事项各有自己的光效，不只是换个颜色。
 
-中：模型思考 / 输出 / 调用工具时的忙碌态
+## 效果预览
 
-![空闲状态的蓝色渐变环](assets/screenshot-idle.png)
+| 忙碌态 · 蓝紫流光 | 空闲态 · 蓝色渐变环 |
+| :---: | :---: |
+| ![忙碌状态的输入框流光](assets/screenshot-busy.png) | ![空闲状态的蓝色渐变环](assets/screenshot-idle.png) |
+| 模型思考 / 输出 / 调用工具时的忙碌态 | 空闲态 |
 
-下：空闲态。截图为真实 DSH 界面（预览图已清理对话背景，仅保留输入框与面板）。
+<sub>截图为真实 DSH 界面（预览图已清理对话背景，仅保留输入框与面板）。</sub>
 
 ## 为什么值得一试
 
@@ -35,8 +58,11 @@
 
 打开 **设置 → 输入框流光描边**：
 
-![设置页：外观预设与自定义外观](assets/screenshot-settings.png)
-![设置页：毛玻璃、低动态模式与模型联动](assets/screenshot-settings-motion.png)
+<p align="center">
+  <img src="assets/screenshot-settings.png" alt="设置页：外观预设与自定义外观" width="760" />
+  <br />
+  <img src="assets/screenshot-settings-motion.png" alt="设置页：毛玻璃、低动态模式与模型联动" width="760" />
+</p>
 
 - **边框配色**：`推理等级颜色` 或 `自定义`。选择推理等级颜色时，手工颜色行会隐藏；自定义时空闲 / 忙碌各支持 1–7 个颜色，可用取色器、色块或逗号分隔的 `#RRGGBB` 输入。
 - **外观预设**：一键套用「默认」「极光」「雾蓝」「暮紫」「暗夜」的完整外观：空闲 / 忙碌颜色、光晕强度与大小 / 长度、光晕调节模式和毛玻璃参数。套用后会切到自定义配色并立即生效，之后仍可继续手动微调；选「默认」会恢复默认外观（并清空自定义颜色覆盖）。
@@ -86,7 +112,7 @@ npm test
 node scripts/release.mjs <新版本号>
 ```
 
-脚本会校验版本高于当前版本、更新 `package.json` / README / 市场目录 / CHANGELOG 日期，跑完整测试，然后提交、打 `v1.4.10` tag 并推送；推送 tag 会触发 Trusted Publishing 发布 npm 与 GitHub Release。`--dry-run` 只打印计划，`--no-push` 停在本地提交和 tag。
+脚本会校验版本高于当前版本、更新 `package.json` / README / 市场目录 / CHANGELOG 日期，跑完整测试，然后提交、打对应的 `v<新版本号>` tag 并推送；推送 tag 会触发 Trusted Publishing 发布 npm 与 GitHub Release。`--dry-run` 只打印计划，`--no-push` 停在本地提交和 tag。
 
 ## 常见问题
 
