@@ -24,6 +24,7 @@
   var idleSwatches = $('idleSwatches');
   var busySwatches = $('busySwatches');
   var toastTimer = 0;
+  var feedbackTimer = 0;
 
   function toast(message) {
     toastEl.textContent = message;
@@ -195,6 +196,16 @@
       navigator.clipboard.writeText(text).then(function () { toast(okMessage); }, fallback);
     } else fallback();
   }
+
+  function playFeedback(kind) {
+    beam.removeAttribute('data-dsh-beam-feedback');
+    void beam.offsetWidth;
+    beam.setAttribute('data-dsh-beam-feedback', kind);
+    if (feedbackTimer) clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(function () { feedbackTimer = 0; beam.removeAttribute('data-dsh-beam-feedback'); }, kind === 'error' ? 1600 : 1400);
+  }
+  $('playSuccess').addEventListener('click', function () { playFeedback('success'); });
+  $('playError').addEventListener('click', function () { playFeedback('error'); });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });

@@ -44,6 +44,11 @@ h1 em { font-style:normal; background:linear-gradient(100deg,#84c5ff,#9a9fff 45%
 .effort-switch { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 8px; border-radius:10px; background:rgba(123,112,226,.16); color:#d9cfff; }
 .effort-switch i { width:5px; height:5px; border-radius:50%; background:#a99cff; }
 .send-btn { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#7c9fff; color:#0f1733; font-size:22px; font-weight:650; }
+.feedback-demo { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:14px 4px 0; color:#8c99b6; font-size:12px; }
+.feedback-demo > span { color:#9ca9c8; }
+.feedback-demo button { border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.04); color:#d6def2; font-size:12px; padding:6px 11px; }
+.feedback-demo button:hover { background:rgba(255,255,255,.09); }
+.feedback-demo small { flex:1 1 100%; color:#6f7c98; font-size:11px; }
 .preview-note { margin:15px 4px 0; color:#76839e; font-size:12px; }
 .control-panel { padding:20px; display:flex; flex-direction:column; gap:20px; }
 .control-group { padding:0 0 18px; border-bottom:1px solid var(--line); }
