@@ -2839,6 +2839,19 @@ window.__ModuleLoader__.load({
               if (joined !== current) writeColor(field, joined);
             };
             const disabled = !ready || !snapshot.writable;
+            // Optimistic writes share one failure path: roll pending state back,
+            // then surface the translated save error.
+            const persistFormSetting = (key, value, onFailure) => {
+              try {
+                const result = form.set(key, value);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) { onFailure(); setFailure(tr('saveFailed')); }
+                }).catch(() => { onFailure(); setFailure(tr('saveFailed')); });
+              } catch {
+                onFailure();
+                setFailure(tr('saveFailed'));
+              }
+            };
             // Numeric glow strength; absent means the original soft-halo value.
             const glowStrength = readGlowStrength(snapshot);
             const glowGeometry = readGlowGeometry(snapshot);
@@ -2847,40 +2860,20 @@ window.__ModuleLoader__.load({
               setFailure('');
               const clamped = normalizeGlowStrength(next);
               setPendingGlowStrength(clamped);
-              try {
-                const result = form.set('glowOpacity', clamped);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch {
+              persistFormSetting('glowOpacity', clamped, () => {
                 if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-                setFailure(tr('saveFailed'));
-              }
+              });
             };
             const setGlowGeometry = (key, next) => {
               cancelUndo();
               setFailure('');
               const clamped = normalizeGlowGeometry(key, next);
-               persistGlowGeometrySetting(key, clamped);
+              persistGlowGeometrySetting(key, clamped);
             };
-             function persistGlowGeometrySetting(key, clamped) {
-               setPendingGlowGeometry(key, clamped);
-               try {
-                 const result = form.set(key, clamped);
-                 Promise.resolve(result).then(ok => {
-                   if (!ok) { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); }
-                 }).catch(() => { clearPendingGlowGeometry(key, clamped); setFailure(tr('saveFailed')); });
-               } catch {
-                 clearPendingGlowGeometry(key, clamped);
-                 setFailure(tr('saveFailed'));
-               }
-             }
+            function persistGlowGeometrySetting(key, clamped) {
+              setPendingGlowGeometry(key, clamped);
+              persistFormSetting(key, clamped, () => clearPendingGlowGeometry(key, clamped));
+            }
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
@@ -2889,7 +2882,7 @@ window.__ModuleLoader__.load({
               setFailure('');
               for (const key of keys) {
                 const clamped = normalizeGlowGeometry(key, next);
-                 persistGlowGeometrySetting(key, clamped);
+                persistGlowGeometrySetting(key, clamped);
               }
             };
             const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide, rowDisabled = false) => {
@@ -2931,21 +2924,9 @@ window.__ModuleLoader__.load({
                 setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
                 setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
               }
-              try {
-                const result = form.set('glowGeometryMode', mode);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch {
+              persistFormSetting('glowGeometryMode', mode, () => {
                 if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-                setFailure(tr('saveFailed'));
-              }
+              });
             };
             const glassSettings = readGlassSettings(snapshot);
             const setGlassSetting = (key, next) => {
@@ -2954,15 +2935,7 @@ window.__ModuleLoader__.load({
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
               setPendingGlass(key, normalized);
-              try {
-                const result = form.set(key, normalized);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingGlass(key, normalized); setFailure(tr('saveFailed')); });
-              } catch {
-                clearPendingGlass(key, normalized);
-                setFailure(tr('saveFailed'));
-              }
+              persistFormSetting(key, normalized, () => clearPendingGlass(key, normalized));
             };
             const lowMotion = readLowMotion(snapshot);
             const setLowMotion = (next) => {
@@ -2971,12 +2944,7 @@ window.__ModuleLoader__.load({
               setNotice('');
               const value = next === true;
               setPendingLowMotion(value);
-              try {
-                const result = form.set('lowMotion', value);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingLowMotion(value); setFailure(tr('saveFailed')); });
-              } catch { clearPendingLowMotion(value); setFailure(tr('saveFailed')); }
+              persistFormSetting('lowMotion', value, () => clearPendingLowMotion(value));
             };
             const lowPerformance = readLowPerformance(snapshot);
             const setLowPerformance = (next) => {
@@ -2985,12 +2953,7 @@ window.__ModuleLoader__.load({
               setNotice('');
               const value = next === true;
               setPendingLowPerformance(value);
-              try {
-                const result = form.set('lowPerformance', value);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); });
-              } catch { clearPendingLowPerformance(value); setFailure(tr('saveFailed')); }
+              persistFormSetting('lowPerformance', value, () => clearPendingLowPerformance(value));
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
@@ -2999,12 +2962,7 @@ window.__ModuleLoader__.load({
               setNotice('');
               const value = next === true;
               setPendingModelAccent(value);
-              try {
-                const result = form.set('modelAccent', value);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingModelAccent(value); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingModelAccent(value); setFailure(tr('saveFailed')); });
-              } catch { clearPendingModelAccent(value); setFailure(tr('saveFailed')); }
+              persistFormSetting('modelAccent', value, () => clearPendingModelAccent(value));
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -3023,21 +2981,9 @@ window.__ModuleLoader__.load({
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
               setPendingColorMode(mode);
-              try {
-                const result = form.set('colorMode', mode);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) {
-                    if (pendingColorMode === mode) setPendingColorMode(null);
-                    setFailure(tr('saveFailed'));
-                  }
-                }).catch(() => {
-                  if (pendingColorMode === mode) setPendingColorMode(null);
-                  setFailure(tr('saveFailed'));
-                });
-              } catch {
+              persistFormSetting('colorMode', mode, () => {
                 if (pendingColorMode === mode) setPendingColorMode(null);
-                setFailure(tr('saveFailed'));
-              }
+              });
             };
 
             const applyAppearance = (appearance) => {
@@ -3122,15 +3068,7 @@ window.__ModuleLoader__.load({
               cancelUndo();
               const serialized = serializeCustomPresets(list);
               setPendingCustomPresets(serialized);
-              try {
-                const result = form.set('customPresets', serialized);
-                Promise.resolve(result).then(ok => {
-                  if (!ok) { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); }
-                }).catch(() => { clearPendingCustomPresets(serialized); setFailure(tr('saveFailed')); });
-              } catch {
-                clearPendingCustomPresets(serialized);
-                setFailure(tr('saveFailed'));
-              }
+              persistFormSetting('customPresets', serialized, () => clearPendingCustomPresets(serialized));
             };
             const addCustomPreset = () => {
               if (disabled) return;
