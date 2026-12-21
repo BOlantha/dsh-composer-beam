@@ -8,6 +8,8 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const h = React.createElement;
+    let ReactDOM = null;
+    try { ReactDOM = require('react-dom'); } catch { /* react-dom is optional */}
 
     const CSS = [
       "@property --dsh-composer-beam-angle { syntax: \"<angle>\"; inherits: false; initial-value: 0deg; }",
@@ -85,24 +87,20 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
-      // Two-way glow: the ring's own gradient blurred so it is brightest at
-      // the border and dissolves both inward (toward the text) and outward
-      // (beyond the card). There is one glow layer per ring, each with that
-      // ring's fixed spin duration, so it stays phase-locked with its ring.
-      // State changes only cross-fade opacity; they never touch
-      // animation-duration (which made the highlight jump every time idle and
-      // busy swapped).
+      // Glow: the ring's own gradient blurred so it is brightest at the
+      // border and dissolves before reaching the text. There is one glow layer
+      // per ring, each with that ring's fixed spin duration, so it stays
+      // phase-locked with its ring. State changes only cross-fade opacity; they
+      // never touch animation-duration (which made the highlight jump every
+      // time idle and busy swapped).
       // The glow band is a real rounded outline whose border-box conic gradient
       // inherits the card's border-radius and corner-shape (DSH uses
       // superellipse(1.5) for smooth corners), so it follows the exact same
-      // curve as the ring on straight edges and corners. The band straddles
-      // the border: the negative inset lets it start outside the card and the
-      // border-width extends it across the edge, splitting the fade roughly
-      // equally inward and outward. Neither the beam root nor the glow wrapper
-      // clips, so the blurred outer half spills beyond the composer card.
-      // Rectangular masks used to fade out / cut off at corners, and circular
-      // radial masks did not match superellipse corners, leaving a gap beside
-      // the border.
+      // curve as the ring on straight edges and corners. Blurring the wrapper
+      // without clipping at the beam root produces a soft halo both inward and
+      // outward: rectangular masks used to fade out / cut off at corners, and
+      // circular radial masks did not match superellipse corners, leaving a gap
+      // beside the border.
       "[data-dsh-composer-beam] {",
       "  overflow: visible;",
       "  corner-shape: inherit;",
@@ -118,7 +116,7 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-fy: var(--dsh-composer-beam-glow-fade);",
       "  --dsh-beam-glow-ax: var(--dsh-composer-beam-glow-alpha-x);",
       "  --dsh-beam-glow-ay: var(--dsh-composer-beam-glow-alpha-y);",
-      "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.30);",
+      "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
       "  will-change: opacity;",
@@ -126,13 +124,13 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
       "  content: \"\";",
       "  position: absolute;",
-      "  inset: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * -0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * -0.45);",
+      "  inset: 0;",
       "  box-sizing: border-box;",
       "  border-radius: inherit;",
       "  corner-shape: inherit;",
       "  padding: 0;",
       "  border: 0 solid transparent;",
-      "  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.81) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.81);",
+      "  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45);",
       "  filter: none;",
       "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
       "  -webkit-mask-composite: xor;",
@@ -146,6 +144,27 @@ window.__ModuleLoader__.load({
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box;",
       "  animation-duration: var(--dsh-composer-beam-busy-duration);",
       "}",
+      "[data-dsh-composer-beam] > .dsh-beam-glow::after {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: calc(-1 * var(--dsh-beam-glow-oy)) calc(-1 * var(--dsh-beam-glow-ox));",
+      "  box-sizing: border-box;",
+      "  border-radius: inherit;",
+      "  corner-shape: inherit;",
+      "  padding: 0;",
+      "  border: 0 solid transparent;",
+      "  border-width: var(--dsh-beam-glow-oy) var(--dsh-beam-glow-ox);",
+      "  filter: none;",
+      "  opacity: 0.7;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;",
+      "}",
+      "[data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-oy: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45); --dsh-beam-glow-ox: calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45); }",
+      "[data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops)) border-box; }",
+      "[data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box; animation-duration: var(--dsh-composer-beam-busy-duration); }",
 
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
@@ -168,7 +187,7 @@ window.__ModuleLoader__.load({
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb::before { animation-play-state: paused; }",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy::before { animation-play-state: paused; }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-cool {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
@@ -178,44 +197,21 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
       "  opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));",
       "}",
-      // Idle prewarm: the busy ring and busy halo are kept painted at a tiny
-      // opacity while idle (and during the startup sweep), so the GPU has already
-      // rasterised their conic gradients, masks and blur before the first switch
-      // to busy. Without this, the very first idle -> busy switch froze the
-      // renderer for ~180-230ms while those layers were built on demand; later
-      // switches were already smooth. 0.002 is invisible, and will-change keeps
-      // the cross-fade on the compositor. Reduced motion keeps the same layers
-      // without animation.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb {",
-      "  opacity: 0.002;",
-      "}",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy {",
-      "  opacity: 0.002;",
-      "}",
-      // Hidden layers stay rasterised (so the idle prewarm above still works) but
-      // stop spinning: every running @property angle animation forces a style
-      // recalc + conic-gradient repaint of its layer on every frame. With four
-      // layers spinning even while invisible, changing the reasoning colour
-      // (hover preview / switching level) kept re-rasterising gradients nobody
-      // could see and made the effort slider feel sticky. Only layers whose
-      // opacity is ~0 in the current state are paused; visible rings and halos
-      // keep running. Since these hidden layers are never visible, pausing and
-      // resuming them cannot introduce any visible phase jump; the earlier
-      // leaving rules already freeze both busy layers during the retract.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before,",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before {",
-      "  animation-play-state: paused;",
-      "}",
+      // Idle prewarm: keep the busy ring and busy halo rasterised at a tiny
+      // opacity so the first idle -> busy switch does not have to build their
+      // conic gradients, masks and blurs on demand. 0.002 is invisible;
+      // will-change keeps the cross-fade on the compositor.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb { opacity: 0.002; }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy { opacity: 0.002; }",
+      // Hidden layers stay rasterised (prewarm above still works) but stop
+      // spinning; their angle animations otherwise repaint conic gradients on
+      // every frame even while invisible. Both inner ::before and outward ::after
+      // glow layers are included.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
-      "  [data-dsh-composer-beam] > span::before { animation: none; }",
+      "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
       "}",
       ".dsh-beam-settings {",
@@ -299,13 +295,6 @@ window.__ModuleLoader__.load({
       "  display: block;",
       "  font-size: 14px;",
       "  line-height: 20px;",
-      "}",
-      ".dsh-beam-settings-hint {",
-      "  display: block;",
-      "  margin-top: 2px;",
-      "  color: var(--dsw-alias-label-tertiary);",
-      "  font-size: 12px;",
-      "  line-height: 18px;",
       "}",
       ".dsh-beam-settings-controls {",
       "  display: flex;",
@@ -468,6 +457,8 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-glow-range { flex: 0 1 200px; width: 200px; min-width: 120px; height: 24px; margin: 0; accent-color: var(--dsw-alias-state-business-primary, #4176e6); cursor: pointer; }",
       ".dsh-beam-settings-glow-range:disabled { opacity: 0.45; cursor: default; }",
       ".dsh-beam-settings-glow-value { flex: none; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 18px; }",
+      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-copy,",
+      ".dsh-beam-settings-row.is-disabled .dsh-beam-settings-controls { opacity: 0.45; }",
       ".dsh-beam-settings-presets {",
       "  display: flex;",
       "  flex-wrap: wrap;",
@@ -507,6 +498,72 @@ window.__ModuleLoader__.load({
       "@media (hover: hover) { .dsh-beam-settings-preset:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
       ".dsh-beam-settings-preset:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
       ".dsh-beam-settings-preset:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-label { white-space: nowrap; }",
+      ".dsh-beam-settings-preset-wrap {",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  gap: 2px;",
+      "}",
+      ".dsh-beam-settings-preset-remove {",
+      "  width: 20px;",
+      "  height: 20px;",
+      "  padding: 0;",
+      "  border: 0;",
+      "  border-radius: 50%;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-tertiary);",
+      "  font-size: 14px;",
+      "  line-height: 20px;",
+      "  cursor: pointer;",
+      "}",
+      "@media (hover: hover) { .dsh-beam-settings-preset-remove:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-remove:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-add {",
+      "  height: 30px;",
+      "  padding: 0 10px;",
+      "  border: 0.5px dashed var(--dsw-alias-border-l3);",
+      "  border-radius: 999px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-secondary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  cursor: pointer;",
+      "}",
+      "@media (hover: hover) { .dsh-beam-settings-preset-add:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-add:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-add:focus-visible, .dsh-beam-settings-preset-remove:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      ".dsh-beam-settings-preset-controls { flex-direction: column; align-items: flex-end; gap: 8px; }",
+      ".dsh-beam-settings-preset-namer { display: flex; align-items: center; gap: 6px; }",
+      ".dsh-beam-settings-preset-name {",
+      "  box-sizing: border-box;",
+      "  width: 160px;",
+      "  height: 30px;",
+      "  padding: 0 9px;",
+      "  border: 0.5px solid var(--dsw-alias-border-l3);",
+      "  border-radius: 8px;",
+      "  background: transparent;",
+      "  color: var(--dsw-alias-label-primary);",
+      "  font-family: inherit;",
+      "  font-size: 12px;",
+      "  outline: none;",
+      "}",
+      ".dsh-beam-settings-preset-name:focus-visible { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent); }",
+      ".dsh-beam-settings-preset-name::placeholder { color: var(--dsw-alias-label-tertiary); }",
+      ".dsh-beam-settings-preset-name:disabled { opacity: 0.45; }",
+      ".dsh-beam-settings-preset-manager { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 10px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 12px; background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 45%, transparent); }",
+      ".dsh-beam-settings-preset-manage-row { display: flex; align-items: center; gap: 8px; min-width: 0; }",
+      ".dsh-beam-settings-preset-manage-row .dsh-beam-settings-preset-swatch { width: 24px; height: 24px; flex: none; border-radius: 7px; }",
+      ".dsh-beam-settings-preset-manage-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; }",
+      ".dsh-beam-settings-preset-manage-meta { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }",
+      ".dsh-beam-settings-preset-manage-actions { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; }",
+      ".dsh-beam-settings-preset-manage-icon { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font-family: inherit; font-size: 15px; line-height: 26px; text-align: center; cursor: pointer; }",
+      "@media (hover: hover) { .dsh-beam-settings-preset-manage-icon:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }",
+      ".dsh-beam-settings-preset-manage-icon:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      ".dsh-beam-settings-preset-manage-icon:disabled { opacity: 0.4; cursor: default; }",
+      ".dsh-beam-settings-preset-manage-input { flex: 1 1 150px; width: auto; min-width: 80px; height: 26px; }",
+      "@media (max-width: 767px) { .dsh-beam-settings-preset-manage-row { flex-wrap: wrap; } .dsh-beam-settings-preset-manage-meta { flex-basis: 100%; order: 5; } .dsh-beam-settings-preset-manage-actions { margin-left: 0; } }",
+      ".dsh-beam-settings-segment-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); outline-offset: 2px; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
       "  padding: 2px;",
@@ -527,7 +584,8 @@ window.__ModuleLoader__.load({
       "  cursor: pointer;",
       "}",
       ".dsh-beam-settings-segment-button.is-active {",
-      "  background: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  /* Deeper blue (5.39:1 with white), because the lighter primary was only 2.33:1 in dark theme. */",
+      "  background: var(--dsw-static-deepseek-600, #4868b2);",
       "  color: #fff;",
       "}",
       ".dsh-beam-settings-segment-button:disabled { opacity: 0.45; cursor: default; }",
@@ -539,6 +597,10 @@ window.__ModuleLoader__.load({
       "}",
       ".dsh-beam-settings-error { color: var(--dsw-alias-state-error-primary); }",
       ".dsh-beam-settings-muted { color: var(--dsw-alias-label-tertiary); }",
+      ".dsh-beam-settings-notice-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }",
+      ".dsh-beam-settings-undo { padding: 0; border: 0; background: transparent; color: var(--dsw-alias-state-business-primary, #4176e6); font-family: inherit; font-size: 12px; line-height: 18px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }",
+      ".dsh-beam-settings-undo:focus-visible { outline: none; border-radius: 3px; box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); }",
+      "@media (hover: hover) { .dsh-beam-settings-undo:hover { text-decoration-thickness: 2px; } }",
       "@media (max-width: 767px) {",
       "  .dsh-beam-settings-row {",
       "    flex-direction: column;",
@@ -556,8 +618,8 @@ window.__ModuleLoader__.load({
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: nowrap !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; }",
-      "[data-composer-card] [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
-      "[data-composer-card] [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       ".dsh-beam-effort-trigger {",
       "  display: inline-flex;",
       "  align-items: center;",
@@ -601,7 +663,6 @@ window.__ModuleLoader__.load({
       "  background: var(--dsh-beam-effort-hue, #4176e6);",
       "  box-shadow: 0 0 5px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, transparent);",
       "}",
-      ".dsh-beam-effort-trigger-label { color: inherit; opacity: 0.9; }",
       ".dsh-beam-effort-trigger-value { color: inherit; font-weight: 500; }",
       ".dsh-beam-effort-trigger-text { position: relative; display: inline-block; white-space: pre; line-height: 18px; }",
       ".dsh-beam-effort-trigger-text::after {",
@@ -630,6 +691,7 @@ window.__ModuleLoader__.load({
       "  100% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }",
       "}",
       ".dsh-beam-effort-trigger:disabled .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
+      ".dsh-beam-effort-trigger[aria-expanded=\"true\"] .dsh-beam-effort-trigger-text::after { animation-play-state: paused; }",
       ".dsh-beam-effort-trigger-chevron { width: 12px; height: 12px; flex: none; color: currentColor; opacity: 0.78; transition: transform 120ms ease; }",
       ".dsh-beam-effort-trigger[aria-expanded=\"true\"] .dsh-beam-effort-trigger-chevron { transform: rotate(180deg); }",
       ".dsh-beam-effort-panel {",
@@ -645,10 +707,8 @@ window.__ModuleLoader__.load({
       "  padding: 12px 14px;",
       "  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12)) 82%, transparent);",
       "  border-radius: 18px;",
-      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 82%, transparent);",
-      "  -webkit-backdrop-filter: blur(18px);",
-      "  backdrop-filter: blur(18px);",
-      "  box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent);",
+      "  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2);",
       "  isolation: isolate;",
       "  color: var(--dsw-alias-label-primary, #f4f4f5);",
       "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif);",
@@ -887,7 +947,7 @@ window.__ModuleLoader__.load({
       ".dsh-beam-effort-panel-level:disabled { cursor: default; }",
       "@media (hover: hover) { .dsh-beam-effort-panel-level:not(:disabled):hover { color: var(--dsw-alias-label-primary, #fff); } }",
       ".dsh-beam-effort-panel-error { margin: 8px 0 0; color: var(--dsw-alias-state-error-primary, #f87171); font-size: 12px; line-height: 18px; }",
-      "@container (max-width: 560px) { .dsh-beam-effort-trigger-label, .dsh-beam-effort-trigger-text::after { display: none; } }",
+      "@container (max-width: 560px) { .dsh-beam-effort-trigger-text::after { display: none; } }",
       "@media (prefers-reduced-motion: reduce) {",
       "  .dsh-beam-effort-panel-inner { animation: none; }",
       "  .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
@@ -1031,27 +1091,87 @@ window.__ModuleLoader__.load({
       "}",
       "@keyframes dsh-beam-queue-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }",
       "@media (hover: hover) { [data-queue-dock]:hover > div::after { opacity: 0.95; } }",
+      "/* Light theme: semantic text/surfaces already come from host tokens; deepen the fixed pastel busy palette and accent lines so they keep contrast on white. */",
+      "body:not([data-ds-dark-theme]) [data-dsh-composer-beam] {",
+      "  --dsh-beam-busy-1: #2f7be8;",
+      "  --dsh-beam-busy-2: #4868ef;",
+      "  --dsh-beam-busy-3: #7654e6;",
+      "  --dsh-beam-busy-4: #b64ccf;",
+      "  --dsh-beam-busy-5: #de5689;",
+      "  --dsh-beam-busy-6: #2f9fd5;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-queue-dock] > div::after {",
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-approval-key] > div::after,",
+      "body:not([data-ds-dark-theme]) [data-question-key] > section::after,",
+      "body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after {",
+      "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #a96500 0deg, #bf7a00 68deg, #e4b42f 118deg, #d89400 166deg, #b97100 232deg, #c47a00 300deg, #a96500 360deg);",
+      "}",
+      "@media (forced-colors: active) {",
+      "  [data-dsh-composer-beam] > span, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
+      "  .dsh-beam-settings-preset.is-active, .dsh-beam-settings-segment-button.is-active, .dsh-beam-effort-panel-level[data-active] { outline: 2px solid Highlight !important; outline-offset: 1px; }",
+      "  .dsh-beam-settings-switch[aria-checked=\"true\"] { background: Highlight !important; border-color: Highlight !important; }",
+      "  .dsh-beam-settings-switch[aria-checked=\"true\"]::after { background: HighlightText; }",
+      "  .dsh-beam-settings-swatch, .dsh-beam-settings-preset-swatch { forced-color-adjust: none; }",
+      "  .dsh-beam-effort-panel-thumb { border-color: ButtonText; }",
+      "  .dsh-beam-settings button:focus-visible, .dsh-beam-settings input:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }",
+      "}",
       "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
+      "/* Manual low-motion mode mirrors every prefers-reduced-motion rule above, using a root attribute set from config. */",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span { transition: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span::before, :root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb-ripple { display: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb { transition: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb-core { animation: none; transition: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-fill { transition: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-inner { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-approval-key] > div, :root[data-dsh-beam-reduced-motion] [data-question-key] > section, :root[data-dsh-beam-reduced-motion] [data-plan-review-key] > section { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-approval-key] > div::after, :root[data-dsh-beam-reduced-motion] [data-question-key] > section::after, :root[data-dsh-beam-reduced-motion] [data-plan-review-key] > section::after { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint, :root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint::after { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-queue-dock] > div::after { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none; }",
+      "/* Low-performance mode: keep the core rotating border, trim blur and ambient layers. */",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow { filter: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow::before, :root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow::after { animation-play-state: paused !important; }",
+      ":root[data-dsh-beam-low-performance] [data-composer-card] { --dsh-beam-glass-filter: blur(min(var(--dsh-beam-glass-blur, 18px), 4px)) saturate(var(--dsh-beam-glass-saturation, 145%)) !important; box-shadow: var(--dsw-elevation-soft) !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-trigger-text::after { animation: none !important; display: none !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-panel-inner { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent) !important; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2) !important; }",
+      ":root[data-dsh-beam-low-performance] [data-approval-key] > div, :root[data-dsh-beam-low-performance] [data-question-key] > section, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-approval-key] > div::after, :root[data-dsh-beam-low-performance] [data-question-key] > section::after, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
+      "/* Tighten the original single-row controls on the right only; the left tools group is unchanged. */",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 6px !important; }",
+      ".dsh-beam-settings-motion-notice { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 28%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 8%, transparent); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }",
+    ].join('\n');
 
-      // Sent user messages get the composer's running-light border only: a pure
-      // conic-gradient marquee around the already-sent bubble, with no glow
-      // layer, blur or shadow. The host bubble ([data-message-bubble]) already
-      // owns the rounded shape and keeps the text inside; the ring is a pair of
-      // pointer-events-none pseudo elements painted as a 1.5px border band
-      // (masked out of a spinning conic gradient, same @property angle +
-      // keyframes as the composer beam). Pending steering and optimistic echo
-      // bubbles are marked on their row by the host and are deliberately left
-      // without the ring, so only actually-sent messages show it.
-      //
-      // The ring mirrors the composer's own two layers: ::after is the idle
-      // ring (cool stops, 9s) and ::before is the busy ring (busy stops, 3.2s).
-      // The decorator tags each bubble with data-dsh-beam-msg-state (idle,
-      // busy or leaving) from the live composer beam and the two layers
-      // cross-fade opacity the same way .dsh-beam-cool / .dsh-beam-rgb does.
-      // Colours follow the active composer palette: default or custom idle and
-      // busy colours, or the committed reasoning hue in thinking mode.
-      // Off-viewport rings are paused by the decorator so a long history does
-      // not spin dozens of gradients.
+    // Sent user messages get the composer's running-light border only: a pure
+    // conic-gradient marquee around the already-sent bubble, with no glow
+    // layer, blur or shadow. The host bubble ([data-message-bubble]) already
+    // owns the rounded shape and keeps the text inside; the ring is a pair of
+    // pointer-events-none pseudo elements painted as a 1.5px border band
+    // (masked out of a spinning conic gradient, same @property angle +
+    // keyframes as the composer beam). Pending steering and optimistic echo
+    // bubbles are marked on their row by the host and are deliberately left
+    // without the ring, so only actually-sent messages show it.
+    //
+    // The ring mirrors the composer's own two layers: ::after is the idle
+    // ring (cool stops, 9s) and ::before is the busy ring (busy stops, 3.2s).
+    // The decorator tags each bubble with data-dsh-beam-msg-state (idle,
+    // busy or leaving) from the live composer beam and the two layers
+    // cross-fade opacity the same way .dsh-beam-cool / .dsh-beam-rgb does.
+    // Colours follow the active composer palette: default or custom idle and
+    // busy colours, the committed reasoning hue in thinking mode, or the
+    // model-linked accent on the idle layer. Off-viewport rings are paused by
+    // the decorator so a long history does not spin dozens of gradients.
+    // Kept as its own constant so the composer-only sweep and motion-notice
+    // rules above stay byte-for-byte what they were.
+    const MESSAGE_MARQUEE_CSS = [
       "[data-dsh-beam-msg-marquee] {",
       "  position: relative;",
       "  --dsh-beam-msg-duration: 9s;",
@@ -1082,6 +1202,16 @@ window.__ModuleLoader__.load({
       "    var(--dsh-beam-busy-5) 235deg,",
       "    var(--dsh-beam-busy-6) 300deg,",
       "    var(--dsh-beam-busy-1) 360deg;",
+      "}",
+      // Light theme: deepen the default busy palette so the message ring keeps
+      // the same contrast as the composer ring on a white background.
+      "body:not([data-ds-dark-theme]) [data-dsh-beam-msg-marquee] {",
+      "  --dsh-beam-busy-1: #2f7be8;",
+      "  --dsh-beam-busy-2: #4868ef;",
+      "  --dsh-beam-busy-3: #7654e6;",
+      "  --dsh-beam-busy-4: #b64ccf;",
+      "  --dsh-beam-busy-5: #de5689;",
+      "  --dsh-beam-busy-6: #2f9fd5;",
       "}",
       // Both layers are the same 1.5px border band; only the gradient, spin
       // speed and opacity differ. The fade length is the composer's cross-fade.
@@ -1131,6 +1261,48 @@ window.__ModuleLoader__.load({
       "  [data-dsh-beam-msg-marquee]::after,",
       "  [data-dsh-beam-msg-marquee]::before { animation: none; transition: none; }",
       "}",
+      // Manual low-motion mode mirrors the OS preference for the message rings.
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::after,",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::before { animation: none; transition: none; }",
+    ].join('\n');
+
+    // Flowing border for the session todo strip. Active work is a blue-violet
+    // sweep; completion fades that out, then fills the rounded border with a
+    // calmer green ring plus a slow highlight. State comes from the header text.
+    const TODO_GLOW_CSS = [
+      '[data-testid="todo-panel"] { position: relative; isolation: isolate; }',
+      '[data-testid="todo-panel"]::before, [data-testid="todo-panel"]::after {',
+      '  content: "";', '  position: absolute;', '  inset: 0;', '  z-index: 5;', '  padding: 1.5px;', '  border-radius: inherit;', '  pointer-events: none;',
+      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);', '  -webkit-mask-composite: xor;', '  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);', '  mask-composite: exclude;',
+      '  background-size: 200% 100%;', '  background-repeat: repeat-x;', '  background-position: 200% 0;',
+      '}',
+      '[data-testid="todo-panel"]::before {',
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(134, 188, 255, 0.14) 16%, rgba(134, 188, 255, 0.62) 20%, #86bcff 22%, #e5ddff 25%, #f3f5ff 26.5%, #cbb8ff 28%, rgba(134, 188, 255, 0.38) 32%, transparent 38%, transparent 62%, rgba(134, 188, 255, 0.14) 66%, rgba(134, 188, 255, 0.62) 70%, #86bcff 72%, #e5ddff 75%, #f3f5ff 76.5%, #cbb8ff 78%, rgba(134, 188, 255, 0.38) 82%, transparent 88%, transparent 100%);",
+      '  opacity: 0;', '  transition: opacity 480ms ease;', '  animation: dsh-beam-todo-sweep 7s linear infinite;',
+      '}',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      '[data-testid="todo-panel"]::after {',
+      '  background-color: #27b681;',
+      "  background-image: linear-gradient(100deg, transparent 0%, transparent 18%, rgba(222, 255, 237, 0.12) 22%, rgba(236, 255, 243, 0.66) 26%, #d9ffeb 28%, #9df5c9 30%, rgba(157, 245, 201, 0.32) 32%, transparent 36%, transparent 64%, rgba(222, 255, 237, 0.12) 68%, rgba(236, 255, 243, 0.66) 72%, #d9ffeb 74%, #9df5c9 76%, transparent 82%, transparent 100%);",
+      '  opacity: 0; clip-path: inset(0 100% 0 0);',
+      '}',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-done]::after {',
+      '  animation: dsh-beam-todo-green-fill 850ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both, dsh-beam-todo-sweep 9s linear infinite 1350ms;',
+      '}',
+      '@keyframes dsh-beam-todo-sweep { from { background-position: 200% 0; } to { background-position: 0% 0; } }',
+      '@keyframes dsh-beam-todo-green-fill { from { opacity: 0; clip-path: inset(0 100% 0 0); } 20% { opacity: 0.72; } to { opacity: 0.62; clip-path: inset(0 0 0 0); } }',
+      '@media (hover: hover) { [data-testid="todo-panel"][data-dsh-beam-todo-active]:hover::before { opacity: 1; } }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-testid="todo-panel"]::before { animation: none; transition: none; background-position: 50% 0; }',
+      '  [data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      '  [data-testid="todo-panel"][data-dsh-beam-todo-done]::after { animation: none; clip-path: none; opacity: 0.6; background-position: 50% 0; }',
+      '}',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"]::before { animation: none; transition: none; background-position: 50% 0; }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      ':root[data-dsh-beam-reduced-motion] [data-testid="todo-panel"][data-dsh-beam-todo-done]::after { animation: none; clip-path: none; opacity: 0.6; background-position: 50% 0; }',
+      "body:not([data-ds-dark-theme]) [data-testid=\"todo-panel\"]::before { background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%); }",
+      "body:not([data-ds-dark-theme]) [data-testid=\"todo-panel\"]::after { background-color: #1d9a69; background-image: linear-gradient(100deg, transparent 0%, transparent 18%, rgba(255, 255, 255, 0.20) 22%, rgba(255, 255, 255, 0.78) 26%, #ffffff 28%, #a7f3d0 30%, rgba(167, 243, 208, 0.32) 32%, transparent 36%, transparent 64%, rgba(255, 255, 255, 0.20) 68%, rgba(255, 255, 255, 0.78) 72%, #ffffff 74%, #a7f3d0 76%, transparent 82%, transparent 100%); }",
+      '@media (forced-colors: active) { [data-testid="todo-panel"]::before, [data-testid="todo-panel"]::after { display: none !important; } }',
     ].join('\n');
 
     // Small brand marks shown before the model name (composer trigger, current
@@ -1200,6 +1372,46 @@ window.__ModuleLoader__.load({
       for (const [key, pattern] of MODEL_MATCHERS) if (pattern.test(hay)) return key;
       return 'sparkle';
     }
+    // Optional brand tint for the idle border. It is only published when the
+    // config is enabled, the color mode is custom and no explicit idle colors
+    // are stored, so it never overrides a user palette.
+    const MODEL_ACCENT_COLORS = {
+      deepseek: ['#4d6bfe', '#7da2ff'], chatglm: ['#426bff', '#72a0ff'], qwen: ['#615ced', '#a28cff'],
+      kimi: ['#7b61ff', '#b3a1ff'], minimax: ['#e2476f', '#ff8a9f'], stepfun: ['#5d6dff', '#95a3ff'],
+      hunyuan: ['#2b8cff', '#72bdff'], doubao: ['#3d7bff', '#79a9ff'], grok: ['#8594aa', '#b8c4d8'],
+      openai: ['#0a9070', '#58c7a3'], anthropic: ['#c45f3e', '#f1a78d'], gemini: ['#4285f4', '#a17aff'],
+      meta: ['#0866ff', '#5c93ff'], mistral: ['#e76300', '#ffad5c'], yi: ['#149d90', '#65d6c5'],
+      spark: ['#1a8cff', '#6abaff'], baichuan: ['#3d8bff', '#7bc0ff'],
+    };
+    const MODEL_ACCENT_CSS = Object.entries(MODEL_ACCENT_COLORS).map(([key, pair]) =>
+      ':root[data-dsh-beam-model="' + key + '"] [data-dsh-composer-beam], :root[data-dsh-beam-model="' + key + '"] [data-dsh-beam-msg-marquee] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
+    let modelAccentEnabled = false;
+    // Last effort hue shown by an EffortPanel. A beam that mounts after the
+    // panel's effect (session switch / remount) picks this up immediately.
+    let activeThinkingHue = '#6ea8fe';
+    function syncModelAccent() {
+      const root = typeof document !== 'undefined' && document.documentElement ? document.documentElement : null;
+      if (root === null) return;
+      let key = null;
+      if (modelAccentEnabled) {
+        for (const card of document.querySelectorAll('[data-composer-card]')) {
+          const node = card.querySelector('[data-model-id]');
+          if (node === null) continue;
+          const candidate = modelLogoKey(
+            node.getAttribute('data-provider-id') || '',
+            node.getAttribute('data-model-id') || '',
+            node.textContent || '',
+          );
+          if (Object.prototype.hasOwnProperty.call(MODEL_ACCENT_COLORS, candidate)) key = candidate;
+          break;
+        }
+      }
+      if (key === null) {
+        if (root.hasAttribute('data-dsh-beam-model')) root.removeAttribute('data-dsh-beam-model');
+      } else if (root.getAttribute('data-dsh-beam-model') !== key) {
+        root.setAttribute('data-dsh-beam-model', key);
+      }
+    }
     function decorateModelLogos() {
       const nodes = document.querySelectorAll('[data-model-id]');
       for (const node of nodes) {
@@ -1214,10 +1426,6 @@ window.__ModuleLoader__.load({
     // the bubble, so those rows keep their bubble untouched until the message
     // has actually landed. Everything else on the row (attachments, actions)
     // is outside the bubble and is never decorated.
-    // Latest committed reasoning hue, mirrored onto sent bubbles by the
-    // EffortPanel below so their idle ring follows the same colours as the
-    // composer ring even when a bubble mounts after the panel's last render.
-    let committedThinkingHue = '';
     let messageVisibility = null;
     // Sent-message marquee switch (settings field `messageMarquee`, default on).
     // When off the decorator strips every trace of the ring from the bubbles and
@@ -1237,6 +1445,7 @@ window.__ModuleLoader__.load({
     // data-composer-card and data-dsh-composer-beam, but are never the source
     // of truth for the session ring.
     function liveComposerBeam() {
+      if (typeof document.querySelector !== 'function') return null;
       return document.querySelector('[data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam]');
     }
     // What the composer ring currently shows, read once per decoration pass:
@@ -1381,9 +1590,11 @@ window.__ModuleLoader__.load({
           observedMessageBubbles.add(bubble);
           messageVisibility.observe(bubble);
         }
-        if (committedThinkingHue !== ''
-          && bubble.style.getPropertyValue('--dsh-beam-thinking-hue') !== committedThinkingHue) {
-          bubble.style.setProperty('--dsh-beam-thinking-hue', committedThinkingHue);
+        // Keep the reasoning hue on the bubble itself: its ring uses the hue
+        // variable in thinking mode and must follow a level change right away,
+        // even when the bubble mounted after the panel's last effect.
+        if (bubble.style.getPropertyValue('--dsh-beam-thinking-hue') !== activeThinkingHue) {
+          bubble.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         }
         if (bubble.getAttribute('data-dsh-beam-msg-marquee') === 'run') {
           ensureMessageMarqueePhase(bubble, look);
@@ -1401,6 +1612,25 @@ window.__ModuleLoader__.load({
         if (!stale.hasAttribute('data-message-bubble')) {
           stale.removeAttribute('data-dsh-beam-msg-marquee');
         }
+      }
+    }
+    const TODO_ACTIVE_TEXT = /(?:进行中|進行中|in progress|en progreso|en cours|in Bearbeitung|в процессе|em andamento)/i;
+    const TODO_DONE_TEXT = /(?:已完成|completed|完了|completado|terminé|abgeschlossen|завершено|concluído)/i;
+    function setTodoFlag(panel, attribute, on) {
+      if (on) {
+        if (!panel.hasAttribute(attribute)) panel.setAttribute(attribute, '');
+      } else if (panel.hasAttribute(attribute)) {
+        panel.removeAttribute(attribute);
+      }
+    }
+    function decorateTodoState() {
+      for (const panel of document.querySelectorAll('[data-testid="todo-panel"]')) {
+        const header = panel.querySelector('button[aria-expanded]');
+        const text = (header || panel).textContent || '';
+        const active = TODO_ACTIVE_TEXT.test(text);
+        const done = !active && TODO_DONE_TEXT.test(text);
+        setTodoFlag(panel, 'data-dsh-beam-todo-active', active);
+        setTodoFlag(panel, 'data-dsh-beam-todo-done', done);
       }
     }
     // Reasoning-effort chip: the host prints the effort name as flat caption
@@ -1455,11 +1685,16 @@ window.__ModuleLoader__.load({
         const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
         if (isEffort) {
-          if (!cell.hasAttribute('data-dsh-native-effort-row')) cell.setAttribute('data-dsh-native-effort-row', '');
+          if (!cell.hasAttribute('data-dsh-native-effort-row')) {
+            cell.setAttribute('data-dsh-native-effort-row', '');
+            cell.setAttribute('data-dsh-native-effort-was-disabled', cell.disabled ? '1' : '0');
+          }
           if (cell.disabled !== true) cell.disabled = true;
         } else if (cell.hasAttribute('data-dsh-native-effort-row')) {
+          const wasDisabled = cell.getAttribute('data-dsh-native-effort-was-disabled') === '1';
           cell.removeAttribute('data-dsh-native-effort-row');
-          if (cell.disabled === true) cell.disabled = false;
+          cell.removeAttribute('data-dsh-native-effort-was-disabled');
+          cell.disabled = wasDisabled;
         }
       }
     }
@@ -1584,98 +1819,95 @@ window.__ModuleLoader__.load({
     })();
     const COLOR_STYLE_ATTR = 'data-dsh-composer-beam-colors';
     const SETTINGS_NS = 'dsh-composer-beam';
-    // Optimistic settings: a control shows the value the user just chose
-    // immediately, while the persisted snapshot catches up asynchronously.
-    // A pending entry stays visible until its newest write is acknowledged
-    // AND the snapshot settled on that value. A stale snapshot (the value
-    // stored before the click, or an earlier queued write landing) must never
-    // clear it, otherwise rapid switching makes the segmented buttons and
-    // sliders bounce back to the old value and then jump to the new one once
-    // the write queue drains.
-    const pendingFields = new Map();
-    const optimisticListeners = new Set();
-    function publishOptimistic() {
-      for (const listener of optimisticListeners) listener();
-    }
-    // Visible value of a field: the optimistic one while its write is in
-    // flight or the snapshot has not caught up yet, otherwise the stored one.
-    // Records the snapshot revision first seen after the write was
-    // acknowledged, so a host-normalised or externally changed value wins
-    // once the snapshot actually moves on.
-    function readPendingField(field, snapshot, settled) {
-      const entry = pendingFields.get(field);
-      if (!entry) return null;
-      if (entry.acknowledged && snapshot && snapshot.status === 'ready') {
-        if (settled(snapshot, entry.value)) {
-          pendingFields.delete(field);
-          return null;
-        }
-        if (entry.ackRevision === undefined) entry.ackRevision = snapshot.revision;
-        else if (snapshot.revision !== entry.ackRevision) {
-          pendingFields.delete(field);
-          return null;
-        }
+    // Optimistic colorMode: the settings page flips the CSS and its own
+    // segmented control immediately on click; the persisted snapshot catches
+    // up asynchronously. Cleared once the stored value matches, or on failure.
+    let pendingColorMode = null;
+    let activeActivityHintCount = 0;
+    const colorModeListeners = new Set();
+    function readColorMode(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === pendingColorMode) {
+        pendingColorMode = null;
       }
-      return entry;
-    }
-    // Write one or more fields optimistically. `write` must return the form's
-    // promise (true = saved, false = rejected). A rejected or failed newest
-    // write rolls its fields back to the snapshot. Resolves to false only when
-    // this call's failure actually rolled back at least one field, so callers
-    // can report it without blaming a failure that a newer click superseded.
-    function writeOptimistic(updates, write) {
-      const entries = updates.map(update => ({
-        field: update.field,
-        entry: { value: update.value, acknowledged: false },
-      }));
-      for (const { field, entry } of entries) pendingFields.set(field, entry);
-      publishOptimistic();
-      let result;
-      try {
-        result = write();
-      } catch (error) {
-        result = Promise.reject(error);
-      }
-      const settle = (ok) => {
-        if (ok) {
-          let retained = false;
-          for (const { field, entry } of entries) {
-            if (pendingFields.get(field) !== entry) continue;
-            entry.acknowledged = true;
-            entry.ackRevision = undefined;
-            retained = true;
-          }
-          if (retained) publishOptimistic();
-          return true;
-        }
-        let rolledBack = false;
-        for (const { field, entry } of entries) {
-          if (pendingFields.get(field) !== entry) continue;
-          pendingFields.delete(field);
-          rolledBack = true;
-        }
-        if (rolledBack) publishOptimistic();
-        return !rolledBack;
-      };
-      return Promise.resolve(result).then(settle, () => settle(false));
-    }
-    function storedColorMode(snapshot) {
+      if (pendingColorMode !== null) return pendingColorMode;
       return snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === 'thinking' ? 'thinking' : 'custom';
     }
-    function readColorMode(snapshot) {
-      const pending = readPendingField('colorMode', snapshot, (s, value) => storedColorMode(s) === value);
-      return pending ? pending.value : storedColorMode(snapshot);
+    function setPendingColorMode(mode) {
+      pendingColorMode = mode;
+      for (const listener of colorModeListeners) listener();
     }
-    function storedColorField(snapshot, field) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value[field] : undefined;
-      return typeof stored === 'string' ? stored : '';
+    function prefersReducedMotion() {
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      return typeof document !== 'undefined' && !!document.documentElement
+        && document.documentElement.hasAttribute('data-dsh-beam-reduced-motion');
     }
-    function readColorField(snapshot, field) {
-      const pending = readPendingField(field, snapshot, (s, value) => joinColorList(parseColorList(storedColorField(s, field))) === joinColorList(parseColorList(value)));
-      return pending ? pending.value : storedColorField(snapshot, field);
+    let pendingLowMotion = null;
+    function readLowMotion(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingLowMotion !== null
+        && snapshot.value.lowMotion === pendingLowMotion) pendingLowMotion = null;
+      if (pendingLowMotion !== null) return pendingLowMotion;
+      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.lowMotion === true);
+    }
+    function setPendingLowMotion(value) {
+      pendingLowMotion = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingLowMotion(value) {
+      if (pendingLowMotion === value) pendingLowMotion = null;
+      for (const listener of colorModeListeners) listener();
+    }
+    let pendingLowPerformance = null;
+    function readLowPerformance(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingLowPerformance !== null
+        && snapshot.value.lowPerformance === pendingLowPerformance) pendingLowPerformance = null;
+      if (pendingLowPerformance !== null) return pendingLowPerformance;
+      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.lowPerformance === true);
+    }
+    function setPendingLowPerformance(value) {
+      pendingLowPerformance = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingLowPerformance(value) {
+      if (pendingLowPerformance === value) pendingLowPerformance = null;
+      for (const listener of colorModeListeners) listener();
+    }
+    // Sent-message marquee switch (default on): stored only as an explicit false
+    // turns it off. Like lowMotion it keeps its optimistic value until the stored
+    // snapshot catches up, and is cleared on failure so the rings come back.
+    let pendingMessageMarquee = null;
+    function readMessageMarquee(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingMessageMarquee !== null
+        && snapshot.value.messageMarquee === pendingMessageMarquee) pendingMessageMarquee = null;
+      if (pendingMessageMarquee !== null) return pendingMessageMarquee;
+      return !(snapshot.status === 'ready' && snapshot.value && snapshot.value.messageMarquee === false);
+    }
+    function setPendingMessageMarquee(value) {
+      pendingMessageMarquee = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingMessageMarquee(value) {
+      if (pendingMessageMarquee === value) pendingMessageMarquee = null;
+      for (const listener of colorModeListeners) listener();
+    }
+    let pendingModelAccent = null;
+    function readModelAccent(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingModelAccent !== null
+        && snapshot.value.modelAccent === pendingModelAccent) pendingModelAccent = null;
+      if (pendingModelAccent !== null) return pendingModelAccent;
+      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.modelAccent === true);
+    }
+    function setPendingModelAccent(value) {
+      pendingModelAccent = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingModelAccent(value) {
+      if (pendingModelAccent === value) pendingModelAccent = null;
+      for (const listener of colorModeListeners) listener();
     }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
+    let pendingGlowStrength = null;
     function normalizeGlowStrength(value) {
       if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
@@ -1684,45 +1916,63 @@ window.__ModuleLoader__.load({
       return !!(snapshot && snapshot.user && typeof snapshot.user === 'object'
         && Object.prototype.hasOwnProperty.call(snapshot.user, key));
     }
-    function storedGlowStrength(snapshot) {
+    function readGlowStrength(snapshot) {
       const ready = snapshot.status === 'ready';
       const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const stored = value ? value.glowOpacity : undefined;
       const explicit = userHasGlowField(snapshot, 'glowOpacity');
+      if (ready && pendingGlowStrength !== null && explicit
+        && snapshot.user.glowOpacity === pendingGlowStrength) {
+        pendingGlowStrength = null;
+      }
+      if (pendingGlowStrength !== null) return pendingGlowStrength;
       if (explicit && typeof stored === 'number') return normalizeGlowStrength(stored);
       // Compatibility: profiles written while PR #2 had a boolean glow switch.
       // The resolved 0.3 here is only the schema default, not an explicit value.
       if (value && value.glow === false) return 0;
       return normalizeGlowStrength(stored);
     }
-    function readGlowStrength(snapshot) {
-      const pending = readPendingField('glowOpacity', snapshot, (s, value) => storedGlowStrength(s) === value);
-      return pending ? pending.value : storedGlowStrength(snapshot);
+    function setPendingGlowStrength(value) {
+      pendingGlowStrength = value;
+      for (const listener of colorModeListeners) listener();
     }
     // Per-axis glow geometry: deliberate defaults are the values the user liked.
     const GLOW_GEOMETRY_DEFAULTS = { glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18 };
     const GLOW_GEOMETRY_RANGES = { glowSideSize: [0, 100], glowSideLength: [0, 48], glowVerticalSize: [0, 100], glowVerticalLength: [0, 48] };
+    const pendingGlowGeometry = new Map();
     function normalizeGlowGeometry(key, value) {
       const fallback = GLOW_GEOMETRY_DEFAULTS[key];
       if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
       const range = GLOW_GEOMETRY_RANGES[key];
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
-    function storedGlowGeometry(key, snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
-      return normalizeGlowGeometry(key, stored ? stored[key] : undefined);
-    }
     function readGlowGeometry(snapshot) {
+      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const out = {};
       for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
-        const pending = readPendingField(key, snapshot, (s, value) => storedGlowGeometry(key, s) === value);
-        out[key] = pending ? pending.value : storedGlowGeometry(key, snapshot);
+        const raw = stored ? stored[key] : undefined;
+        let pending = pendingGlowGeometry.get(key);
+        if (pending !== undefined && userHasGlowField(snapshot, key)
+          && snapshot.user[key] === pending) {
+          pendingGlowGeometry.delete(key);
+          pending = undefined;
+        }
+        out[key] = pending !== undefined ? pending : normalizeGlowGeometry(key, raw);
       }
       return out;
+    }
+    function setPendingGlowGeometry(key, value) {
+      pendingGlowGeometry.set(key, value);
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingGlowGeometry(key, value) {
+      if (pendingGlowGeometry.get(key) === value) pendingGlowGeometry.delete(key);
+      for (const listener of colorModeListeners) listener();
     }
     // Glow geometry may be tuned per axis ('separate', the default and the
     // legacy behaviour) or with one shared size and length ('linked'). Only an
     // explicit stored 'linked' switches to the combined sliders.
+    let pendingGlowGeometryMode = null;
     const GLOW_SIZE_KEYS = ['glowSideSize', 'glowVerticalSize'];
     const GLOW_LENGTH_KEYS = ['glowSideLength', 'glowVerticalLength'];
     function storedGlowGeometryMode(snapshot) {
@@ -1730,13 +1980,23 @@ window.__ModuleLoader__.load({
         && snapshot.value.glowGeometryMode === 'linked' ? 'linked' : 'separate';
     }
     function readGlowGeometryMode(snapshot) {
-      const pending = readPendingField('glowGeometryMode', snapshot, (s, value) => storedGlowGeometryMode(s) === value);
-      return pending ? pending.value : storedGlowGeometryMode(snapshot);
+      if (pendingGlowGeometryMode !== null && snapshot.status === 'ready'
+        && userHasGlowField(snapshot, 'glowGeometryMode')
+        && snapshot.user.glowGeometryMode === pendingGlowGeometryMode) {
+        pendingGlowGeometryMode = null;
+      }
+      if (pendingGlowGeometryMode !== null) return pendingGlowGeometryMode;
+      return storedGlowGeometryMode(snapshot);
     }
-    // Frosted-glass controls use the same optimistic writes as glow: a slider
-    // shows the chosen value at once and only falls back if saving fails.
+    function setPendingGlowGeometryMode(mode) {
+      pendingGlowGeometryMode = mode;
+      for (const listener of colorModeListeners) listener();
+    }
+    // Frosted-glass controls share the same optimistic pattern as glow: keep a
+    // pending value until the stored snapshot catches up, so sliders feel live.
     const GLASS_DEFAULTS = { glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
     const GLASS_RANGES = { glassOpacity: [0, 100], glassBlur: [0, 40], glassSaturation: [0, 200] };
+    const pendingGlass = new Map();
     function normalizeGlassSetting(key, value) {
       if (key === 'glass') return typeof value === 'boolean' ? value : true;
       const fallback = GLASS_DEFAULTS[key];
@@ -1744,41 +2004,39 @@ window.__ModuleLoader__.load({
       const range = GLASS_RANGES[key];
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
-    function storedGlassSetting(key, snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
-      return normalizeGlassSetting(key, stored ? stored[key] : undefined);
-    }
     function readGlassSettings(snapshot) {
+      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const out = {};
       for (const key of Object.keys(GLASS_DEFAULTS)) {
-        const pending = readPendingField(key, snapshot, (s, value) => storedGlassSetting(key, s) === value);
-        out[key] = pending ? pending.value : storedGlassSetting(key, snapshot);
+        const raw = stored ? stored[key] : undefined;
+        let pending = pendingGlass.get(key);
+        if (pending !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === pending) {
+          pendingGlass.delete(key);
+          pending = undefined;
+        }
+        out[key] = pending !== undefined ? pending : normalizeGlassSetting(key, raw);
       }
       return out;
     }
-    // Sent-message marquee switch: only an explicit `false` hides the rings, so
-    // older profiles (no stored field) keep the original on behaviour.
-    function storedMessageMarquee(snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object'
-        ? snapshot.value.messageMarquee : undefined;
-      return stored !== false;
+    function setPendingGlass(key, value) {
+      pendingGlass.set(key, value);
+      for (const listener of colorModeListeners) listener();
     }
-    function readMessageMarquee(snapshot) {
-      const pending = readPendingField('messageMarquee', snapshot, (s, value) => storedMessageMarquee(s) === value);
-      return pending ? pending.value !== false : storedMessageMarquee(snapshot);
+    function clearPendingGlass(key, value) {
+      if (pendingGlass.get(key) === value) pendingGlass.delete(key);
+      for (const listener of colorModeListeners) listener();
     }
-
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
         description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光，更改会立即生效。',
+        motionNotice: '当前正在减少动态效果：扫入 / 收回衔接动画不会播放。可在系统辅助功能或本页「低动态模式」里调整。',
         previewText: '输入框预览',
         previewIdle: '空闲',
         previewBusy: '忙碌',
         idleLabel: '空闲边框颜色',
         busyLabel: '忙碌边框颜色',
         effortLabel: '推理强度',
-        effortShort: '推理',
         effortDefault: '默认',
         effortFailed: '切换失败，请重试。',
         effortFaster: '更快',
@@ -1814,7 +2072,7 @@ window.__ModuleLoader__.load({
         glowLength: '光晕长度',
         colorModeLabel: '边框配色',
         colorModeThinking: '推理等级颜色',
-        presetLabel: '配色预设',
+        presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
         presetMist: '雾蓝',
@@ -1825,19 +2083,46 @@ window.__ModuleLoader__.load({
         glassOpacity: '毛玻璃不透明度',
         glassBlur: '模糊强度',
         glassSaturation: '饱和度',
+        lowMotion: '低动态模式',
+        lowMotionHint: '停掉旋转光束、待处理环和呼吸扫光，保留静态描边。',
+        lowPerformance: '低性能模式',
+        lowPerformanceHint: '减少毛玻璃模糊、外发光和装饰动画开销，保留旋转描边与任务条流光；适合核显。',
+        modelAccent: '按模型联动配色',
+        modelAccentHint: '使用默认空闲配色时，空闲描边会随当前模型变化；自定义空闲颜色优先。',
         messageMarqueeLabel: '已发送消息的流光',
         messageMarqueeHint: '给已发送的用户消息气泡加一圈跑马灯描边，颜色与旋转状态跟随输入框；关闭后输入框本身的流光不受影响。',
         backupLabel: '设置备份',
         exportSettings: '导出设置',
         importSettings: '导入设置',
-        resetAllLabel: '恢复默认设置',
-        resetAllHint: '将配色、光晕、毛玻璃与已发送消息流光全部恢复为默认值。',
-        resetAllAction: '一键恢复默认',
-        resetAllDone: '已恢复默认设置。',
         importInvalid: '无法导入：设置文件格式不正确。',
         importDone: '设置已导入。',
         exportFailed: '无法导出设置。',
         exportDone: '设置已导出为 dsh-composer-beam-settings.json。',
+        presetSaveCurrent: '保存当前外观',
+        presetNamePlaceholder: '预设名称',
+        presetSave: '保存',
+        presetCancel: '取消',
+        removePreset: '删除预设',
+        presetNameRequired: '请输入预设名称。',
+        presetLimit: '最多保存 8 个自定义预设。',
+        presetSaved: '外观预设已保存。',
+        presetManage: '管理',
+        presetManageDone: '完成',
+        presetManagerLabel: '管理自定义外观预设',
+        presetRename: '重命名预设',
+        presetMoveUp: '上移',
+        presetMoveDown: '下移',
+        presetDuplicate: '复制一份',
+        presetCopySuffix: '副本',
+        presetGlowShort: '光晕',
+        presetGlassShort: '毛玻璃',
+        presetGlassOff: '关',
+        presetColorsOnly: '仅颜色',
+        presetGlowMerged: '合并',
+        resetAll: '恢复全部默认',
+        resetDone: '已恢复全部默认设置。',
+        undo: '撤销',
+        undoDone: '已撤销，恢复为重置前的设置。',
         colorModeCustom: '自定义',
         addColor: '添加颜色',
         removeColor: '移除这个颜色',
@@ -1852,13 +2137,13 @@ window.__ModuleLoader__.load({
       en: {
         title: 'Composer border beam',
         description: 'Customize the composer border colors; leave a field empty to keep the default blue-violet beam. Changes apply immediately.',
+        motionNotice: 'Reduced motion is active: the sweep-in / retract transition is not played. Change your system animation setting or turn off Low-motion mode below.',
         previewText: 'Composer preview',
         previewIdle: 'Idle',
         previewBusy: 'Busy',
         idleLabel: 'Idle border color',
         busyLabel: 'Busy border color',
         effortLabel: 'Reasoning effort',
-        effortShort: 'Effort',
         effortDefault: 'Default',
         effortFailed: 'Could not change effort. Try again.',
         effortFaster: 'Faster',
@@ -1894,7 +2179,7 @@ window.__ModuleLoader__.load({
         glowLength: 'Glow length',
         colorModeLabel: 'Border colors',
         colorModeThinking: 'Reasoning level color',
-        presetLabel: 'Color presets',
+        presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
         presetMist: 'Mist Blue',
@@ -1905,19 +2190,46 @@ window.__ModuleLoader__.load({
         glassOpacity: 'Glass opacity',
         glassBlur: 'Blur',
         glassSaturation: 'Saturation',
+        lowMotion: 'Low-motion mode',
+        lowMotionHint: 'Stops rotating beams, pending halos and breathing sweeps while keeping the static outline.',
+        lowPerformance: 'Low-performance mode',
+        lowPerformanceHint: 'Cuts glass blur, outer glow and decorative animation cost while keeping the rotating border and todo flow; for integrated GPUs.',
+        modelAccent: 'Model-linked accent',
+        modelAccentHint: 'With default idle colors, the idle border follows the active model. Custom idle colors take precedence.',
         messageMarqueeLabel: 'Sent-message rings',
         messageMarqueeHint: 'Draw a marquee ring around sent user messages that follows the composer ring’s colors and state. Turning this off leaves the composer ring untouched.',
         backupLabel: 'Settings backup',
         exportSettings: 'Export settings',
         importSettings: 'Import settings',
-        resetAllLabel: 'Restore defaults',
-        resetAllHint: 'Reset colors, glow, frosted glass and sent-message rings to their defaults.',
-        resetAllAction: 'Restore all defaults',
-        resetAllDone: 'Defaults restored.',
         importInvalid: 'Could not import: invalid settings file.',
         importDone: 'Settings imported.',
         exportFailed: 'Could not export settings.',
         exportDone: 'Settings exported as dsh-composer-beam-settings.json.',
+        presetSaveCurrent: 'Save current look',
+        presetNamePlaceholder: 'Preset name',
+        presetSave: 'Save',
+        presetCancel: 'Cancel',
+        removePreset: 'Delete preset',
+        presetNameRequired: 'Enter a preset name.',
+        presetLimit: 'Up to 8 custom presets.',
+        presetSaved: 'Appearance preset saved.',
+        presetManage: 'Manage',
+        presetManageDone: 'Done',
+        presetManagerLabel: 'Manage custom appearance presets',
+        presetRename: 'Rename preset',
+        presetMoveUp: 'Move up',
+        presetMoveDown: 'Move down',
+        presetDuplicate: 'Duplicate',
+        presetCopySuffix: 'copy',
+        presetGlowShort: 'Glow',
+        presetGlassShort: 'Glass',
+        presetGlassOff: 'Off',
+        presetColorsOnly: 'Colors only',
+        presetGlowMerged: 'linked',
+        resetAll: 'Reset all to defaults',
+        resetDone: 'All settings were reset to defaults.',
+        undo: 'Undo',
+        undoDone: 'Undone — restored the settings from before the reset.',
         colorModeCustom: 'Custom',
         addColor: 'Add a color',
         removeColor: 'Remove this color',
@@ -1955,6 +2267,20 @@ window.__ModuleLoader__.load({
 
     function joinColorList(list) {
       return list.filter(hex => hex !== '').slice(0, MAX_COLORS).join(',');
+    }
+    /** Import path is strict: empty is allowed, every non-empty token must be a valid color. */
+    function parseStrictColorList(input) {
+      if (typeof input !== 'string') return null;
+      if (input.trim() === '') return [];
+      const parts = input.split(',');
+      if (parts.length > MAX_COLORS) return null;
+      const out = [];
+      for (const part of parts) {
+        const hex = normalizeHexColor(part);
+        if (hex === '') return null;
+        out.push(hex);
+      }
+      return out;
     }
 
     /**
@@ -2124,24 +2450,127 @@ window.__ModuleLoader__.load({
       }, [store]);
       return snapshot;
     }
+    function getDocumentPortal(props) {
+      if (props && typeof props.useDocumentPortal === 'function') return props.useDocumentPortal();
+      // Older DSH clients did not expose the document portal hook. Both
+      // consumers are position:fixed and live inside a backdrop-filtered card,
+      // so an inline fallback would be trapped by that containing block.
+      return (portalProps) => {
+        const children = portalProps && portalProps.children !== undefined ? portalProps.children : null;
+        if (ReactDOM && typeof ReactDOM.createPortal === 'function'
+          && typeof document !== 'undefined' && document.body && children !== null) {
+          return ReactDOM.createPortal(children, document.body);
+        }
+        return children;
+      };
+    }
     const STYLE_ATTR = 'data-dsh-composer-beam-style';
     /** Each border accepts at most seven colours. */
     const MAX_COLORS = 7;
-    // One-click palette presets. The default entry clears both overrides so the
-    // host theme's blue ring / blue-violet busy palette comes back unchanged.
+    // Complete one-click appearance presets: colors plus glow geometry and glass.
+    const APPEARANCE_DEFAULTS = {
+      glowOpacity: 0.3, glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
+      glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145,
+    };
     const APPEARANCE_PRESETS = [
-      { id: 'default', labelKey: 'presetDefault', idle: [], busy: [] },
-      { id: 'aurora', labelKey: 'presetAurora', idle: ['#3ed6c4', '#6f8cff'], busy: ['#5be0c4', '#59cfe8', '#5daeff', '#7c8aff', '#b07dff', '#e68ccf'] },
-      { id: 'mist', labelKey: 'presetMist', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'] },
-      { id: 'dusk', labelKey: 'presetDusk', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'] },
-      { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'] },
+      { id: 'default', labelKey: 'presetDefault', idle: [], busy: [], appearance: { ...APPEARANCE_DEFAULTS } },
+      { id: 'aurora', labelKey: 'presetAurora', idle: ['#3ed6c4', '#6f8cff'], busy: ['#5be0c4', '#59cfe8', '#5daeff', '#7c8aff', '#b07dff', '#e68ccf'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.36, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 22, glassSaturation: 155 } },
+      { id: 'mist', labelKey: 'presetMist', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.26, glowSideSize: 58, glowSideLength: 18, glowVerticalSize: 72, glowVerticalLength: 22, glassOpacity: 52, glassBlur: 26, glassSaturation: 120 } },
+      { id: 'dusk', labelKey: 'presetDusk', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 } },
+      { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } },
     ];
+    function normalizePresetAppearance(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+      const out = {
+        glowOpacity: normalizeGlowStrength(raw.glowOpacity),
+        glowGeometryMode: raw.glowGeometryMode === 'linked' ? 'linked' : 'separate',
+        glass: normalizeGlassSetting('glass', raw.glass),
+      };
+      for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) out[key] = normalizeGlowGeometry(key, raw[key]);
+      for (const key of Object.keys(GLASS_RANGES)) out[key] = normalizeGlassSetting(key, raw[key]);
+      return out;
+    }
+    const MAX_CUSTOM_PRESETS = 8;
+    const CUSTOM_PRESET_NAME_MAX = 16;
+    function normalizeCustomPresets(raw) {
+      let source = raw;
+      if (typeof raw === 'string') {
+        if (raw.trim() === '') return [];
+        try { source = JSON.parse(raw); } catch { return []; }
+      }
+      if (!Array.isArray(source)) return [];
+      const out = [];
+      const seen = new Set();
+      for (const item of source) {
+        if (!item || typeof item !== 'object') continue;
+        const id = typeof item.id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(item.id) ? item.id : null;
+        const name = typeof item.name === 'string' ? item.name.trim().slice(0, CUSTOM_PRESET_NAME_MAX) : '';
+        const idle = parseColorList(Array.isArray(item.idle) ? item.idle.join(',') : item.idle);
+        const busy = parseColorList(Array.isArray(item.busy) ? item.busy.join(',') : item.busy);
+        const appearance = normalizePresetAppearance(item.appearance);
+        if (!id || !name || seen.has(id) || (idle.length === 0 && busy.length === 0 && !appearance)) continue;
+        seen.add(id);
+        out.push({ id, name, idle, busy, ...(appearance ? { appearance } : {}) });
+        if (out.length >= MAX_CUSTOM_PRESETS) break;
+      }
+      return out;
+    }
+    function serializeCustomPresets(list) {
+      return JSON.stringify(list.map(item => ({ id: item.id, name: item.name, idle: item.idle.slice(), busy: item.busy.slice(), ...(item.appearance ? { appearance: item.appearance } : {}) })));
+    }
+    // Strict import path: stored config may be repaired/sanitized, but a user's
+    // import must fail instead of silently dropping presets they expected to keep.
+    function parseImportedCustomPresets(raw) {
+      let source = raw;
+      if (typeof raw === 'string') {
+        if (raw.trim() === '') return [];
+        try { source = JSON.parse(raw); } catch { return null; }
+      }
+      if (!Array.isArray(source) || source.length > MAX_CUSTOM_PRESETS) return null;
+      const seen = new Set();
+      for (const item of source) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+        if (typeof item.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(item.id) || seen.has(item.id)) return null;
+        if (typeof item.name !== 'string' || item.name.trim() === '') return null;
+        const idle = parseColorList(Array.isArray(item.idle) ? item.idle.join(',') : item.idle);
+        const busy = parseColorList(Array.isArray(item.busy) ? item.busy.join(',') : item.busy);
+        if (item.appearance !== undefined
+          && (!item.appearance || typeof item.appearance !== 'object' || Array.isArray(item.appearance))) return null;
+        if (idle.length === 0 && busy.length === 0 && item.appearance === undefined) return null;
+        seen.add(item.id);
+      }
+      return normalizeCustomPresets(source);
+    }
+    let pendingCustomPresets = null;
+    function readCustomPresets(snapshot) {
+      if (pendingCustomPresets !== null && snapshot.status === 'ready'
+        && snapshot.value && snapshot.value.customPresets === pendingCustomPresets) {
+        pendingCustomPresets = null;
+      }
+      return normalizeCustomPresets(pendingCustomPresets !== null
+        ? pendingCustomPresets
+        : (snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined));
+    }
+    function setPendingCustomPresets(serialized) {
+      pendingCustomPresets = serialized;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingCustomPresets(serialized) {
+      if (pendingCustomPresets === serialized) pendingCustomPresets = null;
+      for (const listener of colorModeListeners) listener();
+    }
     /** Every attribute this plugin writes onto host markup, with its selector. */
     const DECORATIONS = [
       ['[data-dsh-model-logo]', 'data-dsh-model-logo'],
       ['[data-dsh-effort-level]', 'data-dsh-effort-level'],
       ['[data-dsh-native-effort-row]', 'data-dsh-native-effort-row'],
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
+      ['[data-dsh-beam-todo-active]', 'data-dsh-beam-todo-active'],
+      ['[data-dsh-beam-todo-done]', 'data-dsh-beam-todo-done'],
       ['[data-dsh-beam-msg-marquee]', 'data-dsh-beam-msg-marquee'],
       ['[data-dsh-beam-msg-state]', 'data-dsh-beam-msg-state'],
     ];
@@ -2187,6 +2616,7 @@ window.__ModuleLoader__.load({
         beam.appendChild(rgb);
         const existing = card.querySelector(':scope > [data-dsh-composer-beam]');
         if (existing !== null) existing.remove();
+        beam.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         card.appendChild(beam);
 
         // Geometry helpers: point on the rounded-rect border at a given arc length,
@@ -2261,8 +2691,7 @@ window.__ModuleLoader__.load({
         // the sweep front moves at constant perimeter speed in either direction.
         const animateReveal = (fromDeg, toDeg, token) => {
           if (sweepRaf !== 0) { cancelAnimationFrame(sweepRaf); sweepRaf = 0; }
-          const reduced = typeof window.matchMedia === 'function'
-            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const reduced = prefersReducedMotion();
           const g = geometry();
           if (g === null || reduced) { setReveal(toDeg); sweepRaf = 0; return false; }
           const total = sweepTotal(g);
@@ -2422,7 +2851,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const style = document.createElement('style');
           style.setAttribute(STYLE_ATTR, '');
-          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS;
+          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MESSAGE_MARQUEE_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
           document.head.appendChild(style);
           return () => style.remove();
         });
@@ -2444,7 +2873,7 @@ window.__ModuleLoader__.load({
           let raf = 0;
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); decorateMessageMarquees(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncModelAccent(); decorateTodoState(); decorateMessageMarquees(); });
           };
           // Only bubbles currently intersecting the viewport keep the marquee
           // running; scrolled-away history pauses so long chats stay cheap.
@@ -2467,6 +2896,8 @@ window.__ModuleLoader__.load({
           }
           decorateModelLogos();
           decorateEfforts();
+          syncModelAccent();
+          decorateTodoState();
           decorateMessageMarquees();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
@@ -2481,19 +2912,21 @@ window.__ModuleLoader__.load({
             if (messageVisibility !== null) { messageVisibility.disconnect(); messageVisibility = null; }
             observedMessageBubbles.clear();
             marqueePhaseLocks = new WeakMap();
-            committedThinkingHue = '';
             messageMarqueeEnabled = true;
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
             for (const node of document.querySelectorAll('[data-dsh-native-effort-row]')) {
-              if (node.disabled === true) node.disabled = false;
+              const wasDisabled = node.getAttribute('data-dsh-native-effort-was-disabled') === '1';
+              node.disabled = wasDisabled;
+              node.removeAttribute('data-dsh-native-effort-row');
+              node.removeAttribute('data-dsh-native-effort-was-disabled');
             }
             for (const [selector, attribute] of DECORATIONS) {
               for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
             }
-            // The thinking hue is an inline style, not a decoration attribute,
-            // so strip it from whatever bubbles are still in the document too.
+            // The thinking hue is an inline style on the bubbles, not a
+            // decoration attribute, so strip it here as well.
             for (const bubble of document.querySelectorAll('[data-message-bubble]')) {
               bubble.style.removeProperty('--dsh-beam-thinking-hue');
             }
@@ -2527,7 +2960,7 @@ window.__ModuleLoader__.load({
               // was using the 0.30 default. Persist that so the old false can't
               // switch its glow back off after this update.
               if (!hasNewGeometry) return;
-              try { Promise.resolve(form.set('glowOpacity', 0.3)).catch(() => {}); } catch (error) {}
+              try { Promise.resolve(form.set('glowOpacity', 0.3)).catch(() => {}); } catch { /* best-effort legacy fallback */}
             };
             migrateLegacyGlow();
             const unsubscribeMigration = form.subscribe(migrateLegacyGlow);
@@ -2539,8 +2972,9 @@ window.__ModuleLoader__.load({
             document.head.appendChild(style);
             const applyColors = () => {
               const snapshot = form.getSnapshot();
+              const root = document.documentElement || null;
               // Mirror the sent-message marquee switch. It shares this effect
-              // because both the form snapshot and optimistic writes notify
+              // because both the form snapshot and optimistic listeners notify
               // here, so the rings appear/disappear with the click and roll
               // back automatically when the save fails.
               const enabled = snapshot.status === 'ready' ? readMessageMarquee(snapshot) : messageMarqueeEnabled;
@@ -2548,11 +2982,28 @@ window.__ModuleLoader__.load({
                 messageMarqueeEnabled = enabled;
                 decorateMessageMarquees();
               }
-              if (snapshot.status !== 'ready') { style.textContent = ''; return; }
+              if (snapshot.status !== 'ready') {
+                style.textContent = '';
+                modelAccentEnabled = false;
+                if (root !== null) {
+                  root.removeAttribute('data-dsh-beam-reduced-motion');
+                  root.removeAttribute('data-dsh-beam-low-performance');
+                  root.removeAttribute('data-dsh-beam-model');
+                }
+                return;
+              }
+              const mode = readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom';
+              if (root !== null) {
+                if (readLowMotion(snapshot)) root.setAttribute('data-dsh-beam-reduced-motion', '');
+                else root.removeAttribute('data-dsh-beam-reduced-motion');
+                if (readLowPerformance(snapshot)) root.setAttribute('data-dsh-beam-low-performance', '');
+                else root.removeAttribute('data-dsh-beam-low-performance');
+              }
+              modelAccentEnabled = readModelAccent(snapshot) && mode === 'custom'
+                && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
+              syncModelAccent();
               const effective = Object.assign({}, snapshot.value, {
-                idleColor: readColorField(snapshot, 'idleColor'),
-                busyColor: readColorField(snapshot, 'busyColor'),
-                colorMode: readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom',
+                colorMode: mode,
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
                 ...readGlassSettings(snapshot),
@@ -2560,9 +3011,18 @@ window.__ModuleLoader__.load({
               style.textContent = beamColorCss(effective);
             };
             const unsubscribe = form.subscribe(applyColors);
-            optimisticListeners.add(applyColors);
+            colorModeListeners.add(applyColors);
             applyColors();
-            return () => { unsubscribe(); optimisticListeners.delete(applyColors); style.remove(); };
+            return () => {
+              unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
+              modelAccentEnabled = false;
+              const root = document.documentElement || null;
+              if (root !== null) {
+                root.removeAttribute('data-dsh-beam-reduced-motion');
+                root.removeAttribute('data-dsh-beam-low-performance');
+                root.removeAttribute('data-dsh-beam-model');
+              }
+            };
           }, 'dsh-composer-beam: color config');
 
           function SettingsSection(props) {
@@ -2578,9 +3038,48 @@ window.__ModuleLoader__.load({
             const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
             const [notice, setNotice] = React.useState('');
+            const [reducedMotionActive, setReducedMotionActive] = React.useState(() => prefersReducedMotion());
+            const [presetNaming, setPresetNaming] = React.useState(false);
+            const [presetNameDraft, setPresetNameDraft] = React.useState('');
+            const [undoReset, setUndoReset] = React.useState(null);
+            const [presetManaging, setPresetManaging] = React.useState(false);
+            const [presetRenamingId, setPresetRenamingId] = React.useState(null);
+            const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
             const importInputRef = React.useRef(null);
+            const undoTimerRef = React.useRef(0);
+            const colorEscapeRef = React.useRef(false);
+            const colorWriteSeq = React.useRef({ idleColor: 0, busyColor: 0 });
+            const focusLater = (id) => {
+              if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+              window.setTimeout(() => {
+                const element = document.getElementById(id);
+                if (element && typeof element.focus === 'function') element.focus();
+              }, 0);
+            };
             const timer = React.useRef(0);
             const pending = React.useRef(null);
+            React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
+            React.useEffect(() => { if (failure !== '') setNotice(''); }, [failure]);
+            React.useEffect(() => {
+              if (typeof window === 'undefined') return undefined;
+              const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+              const syncMotion = () => setReducedMotionActive(prefersReducedMotion());
+              if (media) {
+                if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMotion);
+                else if (typeof media.addListener === 'function') media.addListener(syncMotion);
+              }
+              const observer = typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement
+                ? new MutationObserver(syncMotion) : null;
+              if (observer) observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion'] });
+              syncMotion();
+              return () => {
+                if (media) {
+                  if (typeof media.removeEventListener === 'function') media.removeEventListener('change', syncMotion);
+                  else if (typeof media.removeListener === 'function') media.removeListener(syncMotion);
+                }
+                if (observer) observer.disconnect();
+              };
+            }, []);
             // The colour text this component is trying to persist, per field. The
             // mirror effect below skips a persisted value that is still stale so the
             // swatches never bounce backwards before the debounced write lands.
@@ -2593,24 +3092,36 @@ window.__ModuleLoader__.load({
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
               pending.current = null;
             };
+            const restoreColorFromStored = (field) => {
+              const snapshotNow = form.getSnapshot();
+              const stored = snapshotNow.status === 'ready' && snapshotNow.value
+                ? parseColorList(snapshotNow.value[field]) : [];
+              const joined = joinColorList(stored);
+              intent.current[field] = null;
+              if (field === 'idleColor') setIdleColors(stored); else setBusyColors(stored);
+              setDraft(field, joined);
+            };
+            const cancelUndo = () => {
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              setUndoReset(null);
+            };
             const writeColor = (field, color) => {
+              cancelUndo();
               setFailure('');
-              setNotice('');
               intent.current[field] = color;
-              // Publish the chosen colour right away so the injected CSS and the
-              // swatch preview flip with the click, not when the save lands.
-              writeOptimistic([{ field, value: color }], () => (color === '' ? form.unset(field) : form.set(field, color)))
-                .then(ok => {
-                  if (ok) return;
-                  if (intent.current[field] !== color) return;
-                  // This write was the latest intent and failed: put the swatch
-                  // and hex draft back to what is actually stored.
-                  intent.current[field] = null;
-                  const list = parseColorList(storedColorField(form.getSnapshot(), field));
-                  if (field === 'idleColor') { setIdleColors(list); setIdleText(joinColorList(list)); }
-                  else { setBusyColors(list); setBusyText(joinColorList(list)); }
-                  setFailure(tr('saveFailed'));
-                });
+              const seq = ++colorWriteSeq.current[field];
+              const failed = () => {
+                setFailure(tr('saveFailed'));
+                if (colorWriteSeq.current[field] !== seq) return;
+                if (pending.current && pending.current.field === field) return;
+                // The save was rejected: drop the optimistic intent and mirror the
+                // value that is actually persisted instead of leaving the UI stale.
+                restoreColorFromStored(field);
+              };
+              try {
+                const result = color === '' ? form.unset(field) : form.set(field, color);
+                Promise.resolve(result).then(ok => { if (!ok) failed(); }).catch(failed);
+              } catch { failed(); }
             };
             const flushPending = () => {
               if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
@@ -2712,98 +3223,55 @@ window.__ModuleLoader__.load({
               if (joined !== current) writeColor(field, joined);
             };
             const disabled = !ready || !snapshot.writable;
+            // Optimistic writes share one failure path: roll pending state back,
+            // then surface the translated save error.
+            const persistFormSetting = (key, value, onFailure) => {
+              try {
+                const result = form.set(key, value);
+                Promise.resolve(result).then(ok => {
+                  if (!ok) { onFailure(); setFailure(tr('saveFailed')); }
+                }).catch(() => { onFailure(); setFailure(tr('saveFailed')); });
+              } catch {
+                onFailure();
+                setFailure(tr('saveFailed'));
+              }
+            };
             // Numeric glow strength; absent means the original soft-halo value.
             const glowStrength = readGlowStrength(snapshot);
             const glowGeometry = readGlowGeometry(snapshot);
             const setGlowStrength = (next) => {
+              cancelUndo();
               setFailure('');
-              setNotice('');
               const clamped = normalizeGlowStrength(next);
-              writeOptimistic([{ field: 'glowOpacity', value: clamped }], () => form.set('glowOpacity', clamped))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
-            };
-            const setGlowGeometry = (key, next) => {
-              setFailure('');
-              setNotice('');
-              const clamped = normalizeGlowGeometry(key, next);
-              writeOptimistic([{ field: key, value: clamped }], () => form.set(key, clamped))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
-            };
-            // Save several fields as one atomic settings mutation, so mode and
-            // its geometry land together and older snapshots never show half
-            // of a switch. Hosts without form.mutate fall back to individual
-            // writes; single-field writes keep using form.set directly.
-            const writeFields = (updates) => {
-              const single = updates.length === 1 ? updates[0] : null;
-              if (single) {
-                return single.op === 'unset' && typeof form.unset === 'function'
-                  ? form.unset(single.field) : form.set(single.field, single.value);
-              }
-              if (typeof form.mutate === 'function') {
-                return form.mutate(updates.map(update => update.op === 'unset'
-                  ? { op: 'unset', path: [update.field] }
-                  : { op: 'set', path: [update.field], value: update.value }));
-              }
-              return Promise.all(updates.map(update => update.op === 'unset' && typeof form.unset === 'function'
-                ? form.unset(update.field) : form.set(update.field, update.value)))
-                .then(results => results.every(Boolean));
-            };
-            // One click restores every appearance setting to its default: the two
-            // colour fields are unset (empty follows the host theme) and all other
-            // fields are set to the schema defaults in one atomic mutation. The UI
-            // and injected CSS flip immediately; a failed write rolls back.
-            const resetAllSettings = () => {
-              if (disabled) return;
-              clearPending();
-              setFailure('');
-              setNotice('');
-              const updates = [
-                { field: 'idleColor', value: '', op: 'unset' },
-                { field: 'busyColor', value: '', op: 'unset' },
-                { field: 'colorMode', value: 'custom' },
-                { field: 'messageMarquee', value: true },
-                { field: 'glow', value: true },
-                { field: 'glowOpacity', value: normalizeGlowStrength(0.3) },
-              ];
-              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
-                updates.push({ field: key, value: GLOW_GEOMETRY_DEFAULTS[key] });
-              }
-              updates.push({ field: 'glowGeometryMode', value: 'separate' });
-              for (const key of Object.keys(GLASS_DEFAULTS)) {
-                updates.push({ field: key, value: GLASS_DEFAULTS[key] });
-              }
-              intent.current.idleColor = '';
-              intent.current.busyColor = '';
-              setIdleColors([]);
-              setBusyColors([]);
-              setIdleText('');
-              setBusyText('');
-              writeOptimistic(updates, () => writeFields(updates)).then(ok => {
-                if (ok) { setNotice(tr('resetAllDone')); return; }
-                const current = form.getSnapshot();
-                for (const field of ['idleColor', 'busyColor']) {
-                  if (intent.current[field] !== '') continue;
-                  const list = parseColorList(storedColorField(current, field));
-                  intent.current[field] = null;
-                  if (field === 'idleColor') { setIdleColors(list); setIdleText(joinColorList(list)); }
-                  else { setBusyColors(list); setBusyText(joinColorList(list)); }
-                }
-                setFailure(tr('saveFailed'));
+              setPendingGlowStrength(clamped);
+              persistFormSetting('glowOpacity', clamped, () => {
+                if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
               });
             };
+            const setGlowGeometry = (key, next) => {
+              cancelUndo();
+              setFailure('');
+              const clamped = normalizeGlowGeometry(key, next);
+              persistGlowGeometrySetting(key, clamped);
+            };
+            function persistGlowGeometrySetting(key, clamped) {
+              setPendingGlowGeometry(key, clamped);
+              persistFormSetting(key, clamped, () => clearPendingGlowGeometry(key, clamped));
+            }
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
             // for beamColorCss; switching back to separate keeps these values.
             const setGlowGeometryLinked = (keys, next) => {
+              cancelUndo();
               setFailure('');
-              setNotice('');
-              const updates = keys.map(key => ({ field: key, value: normalizeGlowGeometry(key, next) }));
-              writeOptimistic(updates, () => writeFields(updates))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+              for (const key of keys) {
+                const clamped = normalizeGlowGeometry(key, next);
+                persistGlowGeometrySetting(key, clamped);
+              }
             };
-            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide) => {
+            const renderGlowGeometryRow = (slot, labelKey, val, max, suffix, onSlide, rowDisabled = false) => {
               const id = 'dsh-beam-settings-' + slot;
-              return h('div', { className: 'dsh-beam-settings-row', key: slot },
+              return h('div', { className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: slot },
                 h('div', { className: 'dsh-beam-settings-copy' },
                   h('label', { className: 'dsh-beam-settings-label', htmlFor: id }, tr(labelKey)),
                 ),
@@ -2812,7 +3280,7 @@ window.__ModuleLoader__.load({
                     id, type: 'range', min: 0, max, step: 1,
                     className: 'dsh-beam-settings-glow-range',
                     value: val,
-                    disabled,
+                    disabled: disabled || rowDisabled,
                     'aria-label': tr(labelKey),
                     'aria-valuetext': val + suffix,
                     onChange: (event) => onSlide(Number(event.target.value)),
@@ -2824,76 +3292,154 @@ window.__ModuleLoader__.load({
             const glowGeometryMode = readGlowGeometryMode(snapshot);
             const glowGeometryLinked = glowGeometryMode === 'linked';
             const setGlowGeometryMode = (next) => {
+              cancelUndo();
               setFailure('');
-              setNotice('');
               const mode = next === 'linked' ? 'linked' : 'separate';
+              setPendingGlowGeometryMode(mode);
               if (mode === 'linked') {
                 // Flatten both axes to the average of the values on screen, so
-                // the two shared sliders match the glow immediately. Compute it
-                // synchronously from the latest optimistic values and save the
-                // mode together with the four geometry fields in one write, so
-                // a drag right after the switch can't be overwritten by stale
-                // averages and a quick switch back never interleaves with an
-                // earlier mode write.
+                // the two shared sliders match the glow immediately. Do it
+                // synchronously: the mode write below is async, and a drag
+                // right after the switch must not be overwritten by stale
+                // averages when that promise settles.
                 const current = readGlowGeometry(form.getSnapshot());
-                const size = normalizeGlowGeometry('glowSideSize', Math.round((current.glowSideSize + current.glowVerticalSize) / 2));
-                const length = normalizeGlowGeometry('glowSideLength', Math.round((current.glowSideLength + current.glowVerticalLength) / 2));
-                const updates = GLOW_SIZE_KEYS.map(key => ({ field: key, value: normalizeGlowGeometry(key, size) }))
-                  .concat(GLOW_LENGTH_KEYS.map(key => ({ field: key, value: normalizeGlowGeometry(key, length) })))
-                  .concat([{ field: 'glowGeometryMode', value: mode }]);
-                writeOptimistic(updates, () => writeFields(updates))
-                  .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
-                return;
+                const size = Math.round((current.glowSideSize + current.glowVerticalSize) / 2);
+                const length = Math.round((current.glowSideLength + current.glowVerticalLength) / 2);
+                setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
+                setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
               }
-              writeOptimistic([{ field: 'glowGeometryMode', value: mode }], () => form.set('glowGeometryMode', mode))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+              persistFormSetting('glowGeometryMode', mode, () => {
+                if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
+              });
             };
             const glassSettings = readGlassSettings(snapshot);
             const setGlassSetting = (key, next) => {
+              cancelUndo();
               setFailure('');
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
-              writeOptimistic([{ field: key, value: normalized }], () => form.set(key, normalized))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+              setPendingGlass(key, normalized);
+              persistFormSetting(key, normalized, () => clearPendingGlass(key, normalized));
+            };
+            const lowMotion = readLowMotion(snapshot);
+            const setLowMotion = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingLowMotion(value);
+              persistFormSetting('lowMotion', value, () => clearPendingLowMotion(value));
+            };
+            const lowPerformance = readLowPerformance(snapshot);
+            const setLowPerformance = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingLowPerformance(value);
+              persistFormSetting('lowPerformance', value, () => clearPendingLowPerformance(value));
+            };
+            const modelAccent = readModelAccent(snapshot);
+            const setModelAccent = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingModelAccent(value);
+              persistFormSetting('modelAccent', value, () => clearPendingModelAccent(value));
             };
             const messageMarquee = readMessageMarquee(snapshot);
             const setMessageMarquee = (next) => {
+              cancelUndo();
               setFailure('');
               setNotice('');
-              const normalized = next !== false;
-              writeOptimistic([{ field: 'messageMarquee', value: normalized }], () => form.set('messageMarquee', normalized))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+              const value = next === true;
+              setPendingMessageMarquee(value);
+              persistFormSetting('messageMarquee', value, () => clearPendingMessageMarquee(value));
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
             const customMode = colorMode === 'custom';
-            // Re-render when optimistic values change elsewhere (the CSS style
-            // element and this component share the same pending state).
-            const [, bumpOptimistic] = React.useState(0);
+            // Re-render when the optimistic mode is set elsewhere (the CSS
+            // style element and this component share the same pending state).
+            const [, bumpColorMode] = React.useState(0);
             React.useEffect(() => {
-              const listener = () => bumpOptimistic(n => n + 1);
-              optimisticListeners.add(listener);
-              return () => { optimisticListeners.delete(listener); };
+              const listener = () => bumpColorMode(n => n + 1);
+              colorModeListeners.add(listener);
+              return () => { colorModeListeners.delete(listener); };
             }, []);
             const setColorMode = (next) => {
+              cancelUndo();
               setFailure('');
-              setNotice('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
-              writeOptimistic([{ field: 'colorMode', value: mode }], () => form.set('colorMode', mode))
-                .then(ok => { if (!ok) setFailure(tr('saveFailed')); });
+              setPendingColorMode(mode);
+              persistFormSetting('colorMode', mode, () => {
+                if (pendingColorMode === mode) setPendingColorMode(null);
+              });
             };
 
-            const presetActive = (preset) => customMode
-              && joinColorList(idleColors) === joinColorList(preset.idle)
-              && joinColorList(busyColors) === joinColorList(preset.busy);
+            const applyAppearance = (appearance) => {
+              if (!appearance) return;
+              if (appearance.glowOpacity !== undefined) setGlowStrength(appearance.glowOpacity);
+              for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
+                if (appearance[key] !== undefined) setGlowGeometry(key, appearance[key]);
+              }
+              if (appearance.glowGeometryMode !== undefined) setGlowGeometryMode(appearance.glowGeometryMode);
+              if (appearance.glass !== undefined) setGlassSetting('glass', appearance.glass);
+              for (const key of Object.keys(GLASS_RANGES)) {
+                if (appearance[key] !== undefined) setGlassSetting(key, appearance[key]);
+              }
+            };
+            const radioGroupKeyDown = (values, currentValue, change) => (event) => {
+              const key = event.key;
+              if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown'
+                && key !== 'Home' && key !== 'End') return;
+              event.preventDefault();
+              const current = Math.max(0, values.indexOf(currentValue));
+              let next = current;
+              if (key === 'Home') next = 0;
+              else if (key === 'End') next = values.length - 1;
+              else if (key === 'ArrowRight' || key === 'ArrowDown') next = (current + 1) % values.length;
+              else next = (current - 1 + values.length) % values.length;
+              change(values[next]);
+              const buttons = event.currentTarget.querySelectorAll('[role="radio"]');
+              if (buttons[next]) buttons[next].focus();
+            };
+            const customPresets = readCustomPresets(snapshot);
+            const presetActive = (preset) => {
+              if (!customMode) return false;
+              if (joinColorList(idleColors) !== joinColorList(preset.idle)
+                || joinColorList(busyColors) !== joinColorList(preset.busy)) return false;
+              if (!preset.appearance) return true;
+              const a = preset.appearance;
+              return a.glowOpacity === glowStrength && a.glowGeometryMode === glowGeometryMode
+                && a.glowSideSize === glowGeometry.glowSideSize && a.glowSideLength === glowGeometry.glowSideLength
+                && a.glowVerticalSize === glowGeometry.glowVerticalSize && a.glowVerticalLength === glowGeometry.glowVerticalLength
+                && a.glass === glassSettings.glass && a.glassOpacity === glassSettings.glassOpacity
+                && a.glassBlur === glassSettings.glassBlur && a.glassSaturation === glassSettings.glassSaturation;
+            };
             const presetSwatch = (preset) => {
               const idle = preset.idle.length ? preset.idle : ['#4176e6', '#3b82f6'];
               const busy = preset.busy.length ? preset.busy.slice(0, 4) : ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea'];
               return 'conic-gradient(from 210deg, ' + ringStops(idle.concat(busy)) + ')';
             };
+            const presetSummary = (preset) => {
+              const a = preset.appearance;
+              if (!a) return tr('presetColorsOnly');
+              const geometry = a.glowGeometryMode === 'linked'
+                ? tr('presetGlowMerged') + ' · ' + Math.round((a.glowSideSize + a.glowVerticalSize) / 2) + '% / ' + Math.round((a.glowSideLength + a.glowVerticalLength) / 2) + 'px'
+                : a.glowSideSize + '% / ' + a.glowSideLength + 'px · ' + a.glowVerticalSize + '% / ' + a.glowVerticalLength + 'px';
+              const glow = tr('presetGlowShort') + ' ' + a.glowOpacity.toFixed(2) + ' · ' + geometry;
+              const glass = tr('presetGlassShort') + ' ' + (a.glass
+                ? a.glassOpacity + '% / ' + a.glassBlur + 'px / ' + a.glassSaturation + '%'
+                : tr('presetGlassOff'));
+              return glow + ' · ' + glass;
+            };
+            const presetTitle = (preset, name) => name + (preset.appearance ? '\n' + presetSummary(preset) : '');
             const applyPreset = (preset) => {
               if (disabled || presetActive(preset)) return;
+              cancelUndo();
               clearPending();
               setFailure('');
               const nextIdle = preset.idle.slice();
@@ -2909,6 +3455,168 @@ window.__ModuleLoader__.load({
               writeColor('idleColor', idleJoined);
               writeColor('busyColor', busyJoined);
               if (colorMode !== 'custom') setColorMode('custom');
+              if (preset.appearance) applyAppearance(preset.appearance);
+            };
+            const saveCustomPresets = (list) => {
+              cancelUndo();
+              const serialized = serializeCustomPresets(list);
+              setPendingCustomPresets(serialized);
+              persistFormSetting('customPresets', serialized, () => clearPendingCustomPresets(serialized));
+            };
+            const addCustomPreset = () => {
+              if (disabled) return;
+              const name = presetNameDraft.trim().slice(0, CUSTOM_PRESET_NAME_MAX);
+              if (name === '') { setFailure(tr('presetNameRequired')); return; }
+              if (customPresets.length >= MAX_CUSTOM_PRESETS) { setFailure(tr('presetLimit')); return; }
+              setFailure('');
+              const preset = {
+                id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                name,
+                idle: idleColors.slice(),
+                busy: busyColors.slice(),
+                appearance: {
+                  glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
+                  glass: glassSettings.glass, glassOpacity: glassSettings.glassOpacity,
+                  glassBlur: glassSettings.glassBlur, glassSaturation: glassSettings.glassSaturation,
+                },
+              };
+              saveCustomPresets(customPresets.concat(preset));
+              setPresetNaming(false);
+              setPresetNameDraft('');
+              setNotice(tr('presetSaved'));
+              focusLater('dsh-beam-settings-preset-add');
+            };
+            const removeCustomPreset = (id) => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              const index = customPresets.findIndex(preset => preset.id === id);
+              const nextFocus = presetManaging && customPresets.length > 1
+                ? (customPresets[index + 1] || customPresets[index - 1])
+                : null;
+              if (presetRenamingId === id) { setPresetRenamingId(null); setPresetRenameDraft(''); }
+              if (customPresets.length <= 1) setPresetManaging(false);
+              saveCustomPresets(customPresets.filter(preset => preset.id !== id));
+              focusLater(nextFocus ? 'dsh-beam-settings-preset-rename-' + nextFocus.id
+                : (presetManaging && customPresets.length > 1 ? 'dsh-beam-settings-preset-manage' : 'dsh-beam-settings-preset-add'));
+            };
+            const beginRenameCustomPreset = (preset) => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              setPresetRenamingId(preset.id);
+              setPresetRenameDraft(preset.name);
+            };
+            const cancelRenameCustomPreset = () => {
+              const id = presetRenamingId;
+              setFailure('');
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
+              if (id !== null) focusLater('dsh-beam-settings-preset-rename-' + id);
+            };
+            const commitRenameCustomPreset = () => {
+              if (disabled || presetRenamingId === null) return;
+              const name = presetRenameDraft.trim().slice(0, CUSTOM_PRESET_NAME_MAX);
+              if (name === '') { setFailure(tr('presetNameRequired')); return; }
+              setFailure('');
+              setNotice('');
+              const id = presetRenamingId;
+              saveCustomPresets(customPresets.map(preset => preset.id === id ? { ...preset, name } : preset));
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
+              focusLater('dsh-beam-settings-preset-rename-' + id);
+            };
+            const moveCustomPreset = (id, delta) => {
+              if (disabled) return;
+              const index = customPresets.findIndex(preset => preset.id === id);
+              const target = index + delta;
+              if (index < 0 || target < 0 || target >= customPresets.length) return;
+              const next = customPresets.slice();
+              const moved = next.splice(index, 1)[0];
+              next.splice(target, 0, moved);
+              setFailure('');
+              setNotice('');
+              saveCustomPresets(next);
+            };
+            const duplicateCustomPreset = (id) => {
+              if (disabled) return;
+              const source = customPresets.find(preset => preset.id === id);
+              if (!source) return;
+              if (customPresets.length >= MAX_CUSTOM_PRESETS) { setFailure(tr('presetLimit')); return; }
+              setFailure('');
+              setNotice('');
+              const copy = {
+                id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                name: (() => {
+                  const suffix = ' ' + tr('presetCopySuffix');
+                  return (source.name.slice(0, Math.max(0, CUSTOM_PRESET_NAME_MAX - suffix.length)) + suffix).slice(0, CUSTOM_PRESET_NAME_MAX);
+                })(),
+                idle: source.idle.slice(),
+                busy: source.busy.slice(),
+              };
+              if (source.appearance) copy.appearance = { ...source.appearance };
+              saveCustomPresets(customPresets.concat(copy));
+            };
+            const renderPresetManager = () => {
+              if (!presetManaging || customPresets.length === 0) return null;
+              return h('div', { className: 'dsh-beam-settings-preset-manager', role: 'group', 'aria-label': tr('presetManagerLabel') },
+                customPresets.map((preset, index) => {
+                  const editing = presetRenamingId === preset.id;
+                  const actions = [];
+                  if (editing) {
+                    actions.push(h('button', {
+                      key: 'save', type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: commitRenameCustomPreset,
+                    }, tr('presetSave')));
+                    actions.push(h('button', {
+                      key: 'cancel', type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: cancelRenameCustomPreset,
+                    }, tr('presetCancel')));
+                  } else {
+                    actions.push(h('button', {
+                      key: 'rename', id: 'dsh-beam-settings-preset-rename-' + preset.id, type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetRename') + ': ' + preset.name, 'aria-label': tr('presetRename') + ': ' + preset.name,
+                      onClick: () => beginRenameCustomPreset(preset),
+                    }, '✎'));
+                    if (index > 0) actions.push(h('button', {
+                      key: 'up', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetMoveUp') + ': ' + preset.name, 'aria-label': tr('presetMoveUp') + ': ' + preset.name,
+                      onClick: () => moveCustomPreset(preset.id, -1),
+                    }, '↑'));
+                    if (index < customPresets.length - 1) actions.push(h('button', {
+                      key: 'down', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetMoveDown') + ': ' + preset.name, 'aria-label': tr('presetMoveDown') + ': ' + preset.name,
+                      onClick: () => moveCustomPreset(preset.id, 1),
+                    }, '↓'));
+                    if (customPresets.length < MAX_CUSTOM_PRESETS) actions.push(h('button', {
+                      key: 'duplicate', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('presetDuplicate') + ': ' + preset.name, 'aria-label': tr('presetDuplicate') + ': ' + preset.name,
+                      onClick: () => duplicateCustomPreset(preset.id),
+                    }, '⧉'));
+                    actions.push(h('button', {
+                      key: 'remove', type: 'button', className: 'dsh-beam-settings-preset-manage-icon',
+                      disabled, title: tr('removePreset') + ': ' + preset.name, 'aria-label': tr('removePreset') + ': ' + preset.name,
+                      onClick: () => removeCustomPreset(preset.id),
+                    }, '×'));
+                  }
+                  return h('div', { key: preset.id, className: 'dsh-beam-settings-preset-manage-row' },
+                    h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                    editing ? h('input', {
+                      type: 'text', className: 'dsh-beam-settings-preset-name dsh-beam-settings-preset-manage-input',
+                      value: presetRenameDraft, maxLength: CUSTOM_PRESET_NAME_MAX,
+                      placeholder: tr('presetNamePlaceholder'), 'aria-label': tr('presetRename') + ': ' + preset.name,
+                      autoFocus: true, spellCheck: false, disabled,
+                      onChange: event => { setFailure(''); setPresetRenameDraft(event.target.value); },
+                      onKeyDown: event => {
+                        if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); commitRenameCustomPreset(); }
+                        else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelRenameCustomPreset(); }
+                      },
+                    }) : h('span', { className: 'dsh-beam-settings-preset-manage-name', title: presetTitle(preset, preset.name) }, preset.name),
+                    editing ? null : h('span', { className: 'dsh-beam-settings-preset-manage-meta', title: presetSummary(preset) }, presetSummary(preset)),
+                    h('div', { className: 'dsh-beam-settings-preset-manage-actions' }, actions),
+                  );
+                }),
+              );
             };
 
             const importPayload = (raw) => {
@@ -2921,9 +3629,8 @@ window.__ModuleLoader__.load({
               let any = false;
               for (const field of ['idleColor', 'busyColor']) {
                 if (!has(field)) continue;
-                if (typeof settings[field] !== 'string') return null;
-                const list = parseColorList(settings[field]);
-                if (settings[field].trim() !== '' && list.length === 0) return null;
+                const list = parseStrictColorList(settings[field]);
+                if (list === null) return null;
                 out[field] = list;
                 any = true;
               }
@@ -2959,17 +3666,43 @@ window.__ModuleLoader__.load({
                 out[key] = normalizeGlassSetting(key, settings[key]);
                 any = true;
               }
-              if (has('messageMarquee')) {
-                if (typeof settings.messageMarquee !== 'boolean') return null;
-                out.messageMarquee = settings.messageMarquee;
+              if (has('customPresets')) {
+                const parsedCustomPresets = parseImportedCustomPresets(settings.customPresets);
+                if (parsedCustomPresets === null) return null;
+                out.customPresets = parsedCustomPresets;
+                any = true;
+              }
+              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance', 'messageMarquee']) {
+                if (!has(key)) continue;
+                if (typeof settings[key] !== 'boolean') return null;
+                out[key] = settings[key];
                 any = true;
               }
               return any ? out : null;
             };
-            const applyImportedSettings = (next) => {
+            const clearOtherPendingSettings = () => {
+              pendingColorMode = null;
+              pendingGlowStrength = null;
+              pendingGlowGeometry.clear();
+              pendingGlowGeometryMode = null;
+              pendingGlass.clear();
+              pendingLowMotion = null;
+              pendingLowPerformance = null;
+              pendingMessageMarquee = null;
+              pendingModelAccent = null;
+              pendingCustomPresets = null;
+              for (const listener of colorModeListeners) listener();
+            };
+            const applyImportedSettings = (next, doneLabel = 'importDone') => {
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              setUndoReset(null);
+              setPresetManaging(false);
+              setPresetRenamingId(null);
+              setPresetRenameDraft('');
               clearPending();
               setFailure('');
               setNotice('');
+              const ops = [];
               for (const field of ['idleColor', 'busyColor']) {
                 if (next[field] === undefined) continue;
                 const list = next[field];
@@ -2977,20 +3710,115 @@ window.__ModuleLoader__.load({
                 intent.current[field] = joined;
                 if (field === 'idleColor') { setIdleColors(list); setIdleText(joined); }
                 else { setBusyColors(list); setBusyText(joined); }
-                writeColor(field, joined);
+                ops.push(joined === '' ? { op: 'unset', path: [field] } : { op: 'set', path: [field], value: joined });
               }
-              if (next.glowOpacity !== undefined) setGlowStrength(next.glowOpacity);
+              if (next.glowOpacity !== undefined) {
+                const value = normalizeGlowStrength(next.glowOpacity);
+                setPendingGlowStrength(value);
+                ops.push({ op: 'set', path: ['glowOpacity'], value });
+              }
               for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
-                if (next[key] !== undefined) setGlowGeometry(key, next[key]);
+                if (next[key] === undefined) continue;
+                const value = normalizeGlowGeometry(key, next[key]);
+                setPendingGlowGeometry(key, value);
+                ops.push({ op: 'set', path: [key], value });
               }
-              if (next.glowGeometryMode !== undefined) setGlowGeometryMode(next.glowGeometryMode);
-              if (next.glass !== undefined) setGlassSetting('glass', next.glass);
+              if (next.glowGeometryMode !== undefined) {
+                const mode = next.glowGeometryMode === 'linked' ? 'linked' : 'separate';
+                setPendingGlowGeometryMode(mode);
+                ops.push({ op: 'set', path: ['glowGeometryMode'], value: mode });
+              }
+              if (next.glass !== undefined) {
+                const value = normalizeGlassSetting('glass', next.glass);
+                setPendingGlass('glass', value);
+                ops.push({ op: 'set', path: ['glass'], value });
+              }
               for (const key of Object.keys(GLASS_RANGES)) {
-                if (next[key] !== undefined) setGlassSetting(key, next[key]);
+                if (next[key] === undefined) continue;
+                const value = normalizeGlassSetting(key, next[key]);
+                setPendingGlass(key, value);
+                ops.push({ op: 'set', path: [key], value });
               }
-              if (next.messageMarquee !== undefined) setMessageMarquee(next.messageMarquee);
-              if (next.colorMode !== undefined) setColorMode(next.colorMode);
-              setNotice(tr('importDone'));
+              if (Array.isArray(next.customPresets)) {
+                const serialized = serializeCustomPresets(next.customPresets);
+                setPendingCustomPresets(serialized);
+                ops.push({ op: 'set', path: ['customPresets'], value: serialized });
+              }
+              if (next.colorMode !== undefined) {
+                const mode = next.colorMode === 'thinking' ? 'thinking' : 'custom';
+                setPendingColorMode(mode);
+                ops.push({ op: 'set', path: ['colorMode'], value: mode });
+              }
+              if (next.lowMotion !== undefined) {
+                const value = next.lowMotion === true;
+                setPendingLowMotion(value);
+                ops.push({ op: 'set', path: ['lowMotion'], value });
+              }
+              if (next.lowPerformance !== undefined) {
+                const value = next.lowPerformance === true;
+                setPendingLowPerformance(value);
+                ops.push({ op: 'set', path: ['lowPerformance'], value });
+              }
+              if (next.modelAccent !== undefined) {
+                const value = next.modelAccent === true;
+                setPendingModelAccent(value);
+                ops.push({ op: 'set', path: ['modelAccent'], value });
+              }
+              if (next.messageMarquee !== undefined) {
+                const value = next.messageMarquee === true;
+                setPendingMessageMarquee(value);
+                ops.push({ op: 'set', path: ['messageMarquee'], value });
+              }
+              const failed = () => {
+                setFailure(tr('saveFailed'));
+                setNotice('');
+                clearOtherPendingSettings();
+                for (const field of ['idleColor', 'busyColor']) restoreColorFromStored(field);
+              };
+              if (ops.length === 0) { setNotice(tr(doneLabel)); return Promise.resolve(true); }
+              try {
+                // One namespace mutation: all-or-nothing, with one revision fence.
+                const result = form.mutate(ops);
+                return Promise.resolve(result).then(ok => {
+                  if (ok) { setNotice(tr(doneLabel)); return true; }
+                  failed();
+                  return false;
+                }).catch(() => { failed(); return false; });
+              } catch {
+                failed();
+                return Promise.resolve(false);
+              }
+            };
+            const resetAllSettings = () => {
+              if (disabled) return;
+              const before = {
+                idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
+                glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
+                ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
+                messageMarquee,
+              };
+              setPresetNaming(false);
+              setPresetNameDraft('');
+              const result = applyImportedSettings({
+                idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
+                glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
+                glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
+                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
+                messageMarquee: true,
+              }, 'resetDone');
+              Promise.resolve(result).then(ok => {
+                if (!ok) return;
+                setUndoReset(before);
+                if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+                undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
+              });
+            };
+            const undoResetSettings = () => {
+              if (!undoReset || disabled) return;
+              const before = undoReset;
+              if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
+              applyImportedSettings(before, 'undoDone');
+              setUndoReset(null);
             };
             const exportSettings = () => {
               if (disabled) return;
@@ -3001,7 +3829,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  messageMarquee,
+                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee,
                 },
               };
               try {
@@ -3015,7 +3843,7 @@ window.__ModuleLoader__.load({
                 link.remove();
                 window.setTimeout(() => URL.revokeObjectURL(href), 1000);
                 setNotice(tr('exportDone'));
-              } catch (error) {
+              } catch {
                 setFailure(tr('exportFailed'));
               }
             };
@@ -3024,7 +3852,7 @@ window.__ModuleLoader__.load({
               const input = event.currentTarget;
               const file = input.files && input.files[0];
               if (!file) return;
-              const clearInput = () => { try { input.value = ''; } catch (error) {} };
+              const clearInput = () => { try { input.value = ''; } catch { /* ignore unavailable input */} };
               setFailure('');
               setNotice('');
               const reader = new FileReader();
@@ -3034,7 +3862,7 @@ window.__ModuleLoader__.load({
                   const next = importPayload(raw);
                   if (next === null) { setFailure(tr('importInvalid')); clearInput(); return; }
                   applyImportedSettings(next);
-                } catch (error) { setFailure(tr('importInvalid')); }
+                } catch { setFailure(tr('importInvalid')); }
                 clearInput();
               };
               reader.onerror = () => { setFailure(tr('importInvalid')); clearInput(); };
@@ -3055,10 +3883,8 @@ window.__ModuleLoader__.load({
             );
 
             // Colour swatches, then the add button, then the hex field and reset.
-            // These rows are only rendered in custom colour mode; thinking mode
-            // hides them instead of showing greyed-out controls.
-            const renderRow = ({ field, labelKey, text, current, fallback }) => h('div', {
-              className: 'dsh-beam-settings-row', key: field,
+            const renderRow = ({ field, labelKey, text, current, fallback, rowDisabled }) => h('div', {
+              className: 'dsh-beam-settings-row' + (rowDisabled ? ' is-disabled' : ''), key: field,
             },
               h('div', { className: 'dsh-beam-settings-copy' },
                 h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-' + field }, tr(labelKey)),
@@ -3072,13 +3898,13 @@ window.__ModuleLoader__.load({
                     h('input', {
                       type: 'color', className: 'dsh-beam-settings-swatch',
                       value: color,
-                      disabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
+                      disabled: disabled || rowDisabled, 'aria-label': tr(labelKey) + ' ' + (index + 1),
                       onChange: event => pickColor(field, index, event.target.value),
                     }),
                     // One colour is the floor; extra slots can be removed.
                     current.length > 1 ? h('button', {
                       type: 'button', className: 'dsh-beam-settings-remove',
-                      disabled, title: tr('removeColor'), 'aria-label': tr('removeColor'),
+                      disabled: disabled || rowDisabled, title: tr('removeColor'), 'aria-label': tr('removeColor') + ' ' + (index + 1) + ' — ' + tr(labelKey),
                       onClick: () => removeColor(field, index),
                     }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
                       h('path', { d: 'M4 7h16' }),
@@ -3090,91 +3916,145 @@ window.__ModuleLoader__.load({
                   )),
                   current.length < MAX_COLORS ? h('button', {
                     type: 'button', className: 'dsh-beam-settings-add',
-                    disabled, title: tr('addColor'), 'aria-label': tr('addColor'),
+                    disabled: disabled || rowDisabled, title: tr('addColor'), 'aria-label': tr('addColor') + ' — ' + tr(labelKey),
                     onClick: () => addColor(field),
                   }, '+') : null,
                 ),
                 h('input', {
                   id: 'dsh-beam-settings-' + field, type: 'text', className: 'dsh-beam-settings-hex',
                   value: text, placeholder: current.length > 0 ? joinColorList(current) : fallback,
-                  disabled, spellCheck: false, autoComplete: 'off',
+                  disabled: disabled || rowDisabled, spellCheck: false, autoComplete: 'off',
                   onChange: event => { setFailure(''); setDraft(field, event.target.value); },
-                  onBlur: () => commitText(field, text, joinColorList(current)),
+                  onBlur: () => {
+                    if (colorEscapeRef.current) { colorEscapeRef.current = false; return; }
+                    commitText(field, text, joinColorList(current));
+                  },
                   onKeyDown: event => {
                     if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); }
                     else if (event.key === 'Escape') {
                       event.preventDefault();
+                      colorEscapeRef.current = true;
                       setFailure('');
                       setDraft(field, joinColorList(readList(field)));
                       event.currentTarget.blur();
                     }
                   },
                 }),
-                h('button', {
+                current.length > 0 ? h('button', {
                   type: 'button', className: 'dsh-beam-settings-reset',
-                  disabled: disabled || current.length === 0, onClick: () => resetColor(field),
-                }, tr('reset')),
+                  disabled: disabled || rowDisabled, onClick: () => resetColor(field),
+                }, tr('reset')) : null,
               ),
+            );
+
+            const renderPresetChoice = (preset, label, title, trailing = null) => h('span', {
+              key: preset.id, className: 'dsh-beam-settings-preset-wrap',
+            },
+              h('button', {
+                type: 'button',
+                disabled,
+                className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
+                'aria-pressed': presetActive(preset) ? 'true' : 'false',
+                title,
+                onClick: () => applyPreset(preset),
+              },
+                h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
+                h('span', null, label),
+              ),
+              trailing,
             );
 
             return h('div', { className: 'dsh-beam-settings' },
               h('h2', { className: 'dsh-beam-settings-title' }, tr('title')),
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
+              reducedMotionActive ? h('p', { className: 'dsh-beam-settings-motion-notice', role: 'status' }, tr('motionNotice')) : null,
               h('div', { className: 'dsh-beam-settings-preview-row' },
                 renderPreview('idle', 'previewIdle'),
                 renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
-                // The sent-message ring switch is independent of the composer
-                // ring: it only shows/hides the rings on already-sent bubbles.
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
-                    h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-message-marquee' }, tr('messageMarqueeLabel')),
-                    h('span', { className: 'dsh-beam-settings-hint' }, tr('messageMarqueeHint')),
+                    h('label', { className: 'dsh-beam-settings-label dsh-beam-settings-preset-label' }, tr('presetLabel')),
                   ),
-                  h('div', { className: 'dsh-beam-settings-controls' },
-                    h('button', {
-                      id: 'dsh-beam-settings-message-marquee',
-                      type: 'button', role: 'switch',
-                      className: 'dsh-beam-settings-switch',
-                      'aria-label': tr('messageMarqueeLabel'),
-                      'aria-checked': messageMarquee ? 'true' : 'false',
-                      disabled,
-                      onClick: () => setMessageMarquee(!messageMarquee),
-                    }),
-                  ),
-                ),
-                h('div', { className: 'dsh-beam-settings-row' },
-                  h('div', { className: 'dsh-beam-settings-copy' },
-                    h('label', { className: 'dsh-beam-settings-label' }, tr('presetLabel')),
-                  ),
-                  h('div', { className: 'dsh-beam-settings-controls' },
+                  h('div', { className: 'dsh-beam-settings-controls dsh-beam-settings-preset-controls' },
                     h('div', { className: 'dsh-beam-settings-presets', role: 'group', 'aria-label': tr('presetLabel') },
-                      APPEARANCE_PRESETS.map(preset => h('button', {
-                        key: preset.id,
-                        type: 'button',
-                        disabled,
-                        className: 'dsh-beam-settings-preset' + (presetActive(preset) ? ' is-active' : ''),
-                        'aria-pressed': presetActive(preset) ? 'true' : 'false',
-                        title: tr(preset.labelKey),
-                        onClick: () => applyPreset(preset),
-                      },
-                        h('span', { className: 'dsh-beam-settings-preset-swatch', 'aria-hidden': 'true', style: { backgroundImage: presetSwatch(preset) } }),
-                        h('span', null, tr(preset.labelKey)),
+                      APPEARANCE_PRESETS.map(preset => renderPresetChoice(
+                        preset, tr(preset.labelKey), presetTitle(preset, tr(preset.labelKey)),
                       )),
+                      customPresets.map(preset => renderPresetChoice(
+                        preset, preset.name, presetTitle(preset, preset.name),
+                        h('button', {
+                          type: 'button',
+                          className: 'dsh-beam-settings-preset-remove',
+                          disabled,
+                          title: tr('removePreset') + ': ' + preset.name,
+                          'aria-label': tr('removePreset') + ': ' + preset.name,
+                          onClick: () => removeCustomPreset(preset.id),
+                        }, '×'),
+                      )),
+                      !presetNaming && customPresets.length < MAX_CUSTOM_PRESETS ? h('button', {
+                        type: 'button',
+                        id: 'dsh-beam-settings-preset-add',
+                        className: 'dsh-beam-settings-preset-add',
+                        disabled,
+                        title: tr('presetSaveCurrent'),
+                        onClick: () => { setPresetNaming(true); setPresetNameDraft(''); setFailure(''); setNotice(''); },
+                      }, '+ ' + tr('presetSaveCurrent')) : null,
+                      !presetNaming && customPresets.length > 0 ? h('button', {
+                        type: 'button', id: 'dsh-beam-settings-preset-manage', className: 'dsh-beam-settings-preset-add',
+                        disabled,
+                        'aria-expanded': presetManaging ? 'true' : 'false',
+                        onClick: () => {
+                          setPresetManaging(value => !value);
+                          setPresetRenamingId(null);
+                          setPresetRenameDraft('');
+                          setFailure('');
+                          setNotice('');
+                        },
+                      }, presetManaging ? tr('presetManageDone') : tr('presetManage')) : null,
                     ),
+                    presetNaming ? h('div', { className: 'dsh-beam-settings-preset-namer' },
+                      h('input', {
+                        type: 'text', className: 'dsh-beam-settings-preset-name',
+                        value: presetNameDraft, maxLength: CUSTOM_PRESET_NAME_MAX,
+                        placeholder: tr('presetNamePlaceholder'), 'aria-label': tr('presetNamePlaceholder'),
+                        autoFocus: true, spellCheck: false, disabled,
+                        onChange: event => { setFailure(''); setPresetNameDraft(event.target.value); },
+                        onKeyDown: event => {
+                          if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); addCustomPreset(); }
+                          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setFailure(''); setPresetNameDraft(''); setPresetNaming(false); focusLater('dsh-beam-settings-preset-add'); }
+                        },
+                      }),
+                      h('button', {
+                        type: 'button', className: 'dsh-beam-settings-reset',
+                        disabled: disabled || presetNameDraft.trim() === '',
+                        onClick: addCustomPreset,
+                      }, tr('presetSave')),
+                      h('button', {
+                        type: 'button', className: 'dsh-beam-settings-reset',
+                        disabled,
+                        onClick: () => { setPresetNaming(false); setPresetNameDraft(''); setFailure(''); focusLater('dsh-beam-settings-preset-add'); },
+                      }, tr('presetCancel')),
+                    ) : null,
                   ),
                 ),
+                presetManaging ? renderPresetManager() : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
-                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('colorModeLabel') },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('colorModeLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(['thinking', 'custom'], colorMode, setColorMode),
+                    },
                       h('button', {
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (colorMode === 'thinking' ? ' is-active' : ''),
                         'aria-checked': colorMode === 'thinking' ? 'true' : 'false',
+                        tabIndex: colorMode === 'thinking' ? 0 : -1,
                         disabled,
                         onClick: () => setColorMode('thinking'),
                       }, tr('colorModeThinking')),
@@ -3182,16 +4062,15 @@ window.__ModuleLoader__.load({
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (customMode ? ' is-active' : ''),
                         'aria-checked': customMode ? 'true' : 'false',
+                        tabIndex: customMode ? 0 : -1,
                         disabled,
                         onClick: () => setColorMode('custom'),
                       }, tr('colorModeCustom')),
                     ),
                   ),
                 ),
-                // Custom colour controls only make sense in custom mode; in thinking
-                // mode hide them instead of showing greyed-out rows.
-                customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6' }) : null,
-                customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff' }) : null,
+                customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: false }) : null,
+                customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow-opacity' }, tr('glowLabel')),
@@ -3214,11 +4093,16 @@ window.__ModuleLoader__.load({
                     h('label', { className: 'dsh-beam-settings-label' }, tr('glowGeometryModeLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
-                    h('div', { className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('glowGeometryModeLabel') },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('glowGeometryModeLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(['linked', 'separate'], glowGeometryLinked ? 'linked' : 'separate', setGlowGeometryMode),
+                    },
                       h('button', {
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? ' is-active' : ''),
                         'aria-checked': glowGeometryLinked ? 'true' : 'false',
+                        tabIndex: glowGeometryLinked ? 0 : -1,
                         disabled,
                         onClick: () => setGlowGeometryMode('linked'),
                       }, tr('glowGeometryModeLinked')),
@@ -3226,6 +4110,7 @@ window.__ModuleLoader__.load({
                         type: 'button', role: 'radio',
                         className: 'dsh-beam-settings-segment-button' + (glowGeometryLinked ? '' : ' is-active'),
                         'aria-checked': glowGeometryLinked ? 'false' : 'true',
+                        tabIndex: glowGeometryLinked ? -1 : 0,
                         disabled,
                         onClick: () => setGlowGeometryMode('separate'),
                       }, tr('glowGeometryModeSeparate')),
@@ -3266,7 +4151,7 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
-                // Glass detail sliders only apply while glass is enabled.
+                // Inapplicable rows are hidden, never rendered greyed out (see AGENTS.md).
                 glassSettings.glass ? renderGlowGeometryRow('glassOpacity', 'glassOpacity', glassSettings.glassOpacity, 100, '%',
                   (v) => setGlassSetting('glassOpacity', v)) : null,
                 glassSettings.glass ? renderGlowGeometryRow('glassBlur', 'glassBlur', glassSettings.glassBlur, 40, 'px',
@@ -3275,9 +4160,87 @@ window.__ModuleLoader__.load({
                   (v) => setGlassSetting('glassSaturation', v)) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-low-motion-label' }, tr('lowMotion')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-low-motion-hint' }, tr('lowMotionHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-low-motion-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-low-motion-label',
+                      'aria-describedby': 'dsh-beam-settings-low-motion-hint',
+                      'aria-checked': lowMotion ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setLowMotion(!lowMotion),
+                    }),
+                  ),
+                ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-low-performance-label' }, tr('lowPerformance')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-low-performance-hint' }, tr('lowPerformanceHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-low-performance-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-low-performance-label',
+                      'aria-describedby': 'dsh-beam-settings-low-performance-hint',
+                      'aria-checked': lowPerformance ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setLowPerformance(!lowPerformance),
+                    }),
+                  ),
+                ),
+                customMode && idleColors.length === 0 ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-model-accent-label' }, tr('modelAccent')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-model-accent-hint' }, tr('modelAccentHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-model-accent-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-model-accent-label',
+                      'aria-describedby': 'dsh-beam-settings-model-accent-hint',
+                      'aria-checked': modelAccent ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setModelAccent(!modelAccent),
+                    }),
+                  ),
+                ) : null,
+                // Sent-message ring switch: independent of the composer ring,
+                // only shows/hides the rings on already-sent bubbles.
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-message-marquee-label' }, tr('messageMarqueeLabel')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-message-marquee-hint' }, tr('messageMarqueeHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-message-marquee-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-message-marquee-label',
+                      'aria-describedby': 'dsh-beam-settings-message-marquee-hint',
+                      'aria-checked': messageMarquee ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setMessageMarquee(!messageMarquee),
+                    }),
+                  ),
+                ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
                     h('span', { className: 'dsh-beam-settings-label' }, tr('backupLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: resetAllSettings,
+                    }, tr('resetAll')),
                     h('button', {
                       type: 'button', className: 'dsh-beam-settings-reset',
                       disabled, onClick: exportSettings,
@@ -3293,21 +4256,12 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
-                h('div', { className: 'dsh-beam-settings-row' },
-                  h('div', { className: 'dsh-beam-settings-copy' },
-                    h('span', { className: 'dsh-beam-settings-label' }, tr('resetAllLabel')),
-                    h('span', { className: 'dsh-beam-settings-hint' }, tr('resetAllHint')),
-                  ),
-                  h('div', { className: 'dsh-beam-settings-controls' },
-                    h('button', {
-                      type: 'button', className: 'dsh-beam-settings-reset',
-                      disabled, onClick: resetAllSettings,
-                    }, tr('resetAllAction')),
-                  ),
-                ),
               ),
               failure !== '' ? h('p', { className: 'dsh-beam-settings-error', role: 'alert' }, failure) : null,
-              notice !== '' ? h('p', { className: 'dsh-beam-settings-muted', role: 'status' }, notice) : null,
+              notice !== '' || undoReset !== null ? h('div', { className: 'dsh-beam-settings-notice-row', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+                notice !== '' ? h('span', { className: 'dsh-beam-settings-muted' }, notice) : null,
+                undoReset !== null ? h('button', { type: 'button', className: 'dsh-beam-settings-undo', disabled, onClick: undoResetSettings }, tr('undo')) : null,
+              ) : null,
               !ready ? h('p', { className: 'dsh-beam-settings-muted' }, tr(snapshot.status === 'unavailable' ? 'unavailable' : 'loading')) : null,
               ready && !snapshot.writable ? h('p', { className: 'dsh-beam-settings-muted' }, tr('readOnly')) : null,
             );
@@ -3404,6 +4358,8 @@ window.__ModuleLoader__.load({
               const [place, setPlace] = React.useState(null);
               const [dragging, setDragging] = React.useState(false);
               const [canvasSizeVersion, setCanvasSizeVersion] = React.useState(0);
+              const [reducedMotion, setReducedMotion] = React.useState(() => prefersReducedMotion());
+              const [lowPerformanceMode, setLowPerformanceMode] = React.useState(() => typeof document !== 'undefined' && !!document.documentElement && document.documentElement.hasAttribute('data-dsh-beam-low-performance'));
               const draggingRef = React.useRef(false);
               const dragRatioRef = React.useRef(null);
               const dragRectRef = React.useRef(null);
@@ -3424,7 +4380,8 @@ window.__ModuleLoader__.load({
               const latest = React.useRef(null);
               const wheelAccumRef = React.useRef(0);
               const wheelActionRef = React.useRef(null);
-              const Portal = props.useDocumentPortal();
+              const flushRef = React.useRef(null);
+              const Portal = getDocumentPortal(props);
               latest.current = { data, select: props.select, locked: props.locked === true };
               const activeIndex = data ? data.activeIndex : 0;
               const modelKey = data ? data.current.provider + '/' + data.current.model : '';
@@ -3551,16 +4508,39 @@ window.__ModuleLoader__.load({
                 if (trackRef.current) trackRef.current.focus({ preventScroll: true });
               }, [open, hasPlace]);
               React.useEffect(() => {
+                if (typeof window === 'undefined') return undefined;
+                const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+                const syncMotion = () => {
+                  setReducedMotion(prefersReducedMotion());
+                  setLowPerformanceMode(typeof document !== 'undefined' && !!document.documentElement && document.documentElement.hasAttribute('data-dsh-beam-low-performance'));
+                };
+                if (media) {
+                  if (typeof media.addEventListener === 'function') media.addEventListener('change', syncMotion);
+                  else if (typeof media.addListener === 'function') media.addListener(syncMotion);
+                }
+                const motionObserver = typeof MutationObserver === 'function' && document.documentElement && document.body
+                  ? new MutationObserver(syncMotion) : null;
+                if (motionObserver && document.documentElement) motionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dsh-beam-reduced-motion', 'data-dsh-beam-low-performance'] });
+                syncMotion();
+                return () => {
+                  if (media) {
+                    if (typeof media.removeEventListener === 'function') media.removeEventListener('change', syncMotion);
+                    else if (typeof media.removeListener === 'function') media.removeListener(syncMotion);
+                  }
+                  if (motionObserver) motionObserver.disconnect();
+                };
+              }, []);
+              React.useEffect(() => {
                 if (!open || !hasPlace) return undefined;
                 const canvas = canvasRef.current;
                 if (!canvas) return undefined;
                 const context = canvas.getContext('2d');
                 if (!context) return undefined;
-                const reduce = typeof window.matchMedia === 'function'
-                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const reduce = reducedMotion;
+                const calmAmbient = reduce || lowPerformanceMode;
                 const width = canvas.clientWidth || 288;
                 const height = canvas.clientHeight || 28;
-                const ratio = window.devicePixelRatio || 1;
+                const ratio = Math.min(window.devicePixelRatio || 1, 2);
                 canvas.width = Math.max(1, Math.round(width * ratio));
                 canvas.height = Math.max(1, Math.round(height * ratio));
                 context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -3576,6 +4556,7 @@ window.__ModuleLoader__.load({
                     tint: index % 5 === 0 ? '183,160,255' : index % 7 === 0 ? '134,188,255' : '255,255,255',
                   });
                 }
+                for (const star of stars) star.fill = 'rgb(' + star.tint + ')';
                 // These two ambient gradients are constant for the panel's lifetime;
                 // keep them out of the per-frame draw to avoid rebuilding them at 60fps.
                 const cool = context.createRadialGradient(width * 0.22, height * 0.45, 0, width * 0.22, height * 0.45, width * 0.46);
@@ -3604,6 +4585,82 @@ window.__ModuleLoader__.load({
                 const SMALL_STAR_PATH = typeof Path2D === 'function'
                   ? new Path2D('M19.3 16.1c.22 2.05 1.02 2.85 3.1 3.1-2.08.25-2.88 1.05-3.1 3.1-.22-2.05-1.02-2.85-3.1-3.1 2.08-.25 2.88-1.05 3.1-3.1Z')
                   : null;
+                const makeLayer = (layerWidth, layerHeight) => {
+                  try {
+                    const layer = document.createElement('canvas');
+                    layer.width = Math.max(1, Math.round(layerWidth * ratio));
+                    layer.height = Math.max(1, Math.round(layerHeight * ratio));
+                    const layerContext = layer.getContext('2d');
+                    if (!layerContext) return null;
+                    layerContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+                    return { canvas: layer, context: layerContext };
+                  } catch { return null; }
+                };
+                // Static star layer for reduced motion / low-performance idle: one drawImage instead of 28 arcs. During dragging the stars must keep animating.
+                const starLayer = (() => {
+                  const layer = makeLayer(width, height);
+                  if (!layer) return null;
+                  for (const star of stars) {
+                    layer.context.fillStyle = star.fill;
+                    layer.context.globalAlpha = star.alpha;
+                    layer.context.beginPath();
+                    layer.context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    layer.context.fill();
+                  }
+                  layer.context.globalAlpha = 1;
+                  return layer.canvas;
+                })();
+                // The thumb's gradients / glow / star used to be rebuilt every frame.
+                // Render it once per hue at device resolution, then blit it per frame.
+                const drawThumbDirect = (ctx, x, cy, hueNow) => {
+                  const glow = ctx.createRadialGradient(x, cy, 4, x, cy, 30);
+                  glow.addColorStop(0, rgba(hueNow, 0.48));
+                  glow.addColorStop(0.62, rgba(hueNow, 0.23));
+                  glow.addColorStop(1, rgba(hueNow, 0));
+                  ctx.fillStyle = glow;
+                  ctx.beginPath();
+                  ctx.arc(x, cy, 30, 0, Math.PI * 2);
+                  ctx.fill();
+                  const orb = ctx.createRadialGradient(x - 5, cy - 6, 0, x, cy, 16);
+                  orb.addColorStop(0, '#ffffff');
+                  orb.addColorStop(0.28, blend(hueNow, '#ffffff', 0.65));
+                  orb.addColorStop(0.78, hueNow);
+                  orb.addColorStop(1, blend(hueNow, '#000000', 0.4));
+                  ctx.beginPath();
+                  ctx.arc(x, cy, 15, 0, Math.PI * 2);
+                  ctx.fillStyle = orb;
+                  ctx.fill();
+                  ctx.lineWidth = 2;
+                  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                  ctx.stroke();
+                  if (STAR_PATH) {
+                    ctx.save();
+                    ctx.translate(x - 7, cy - 7);
+                    ctx.scale(14 / 24, 14 / 24);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill(STAR_PATH);
+                    if (SMALL_STAR_PATH) { ctx.globalAlpha = 0.8; ctx.fill(SMALL_STAR_PATH); }
+                    ctx.restore();
+                  }
+                };
+                const thumbSprites = new Map();
+                const getThumbSprite = (hueNow) => {
+                  if (thumbSprites.has(hueNow)) return thumbSprites.get(hueNow);
+                  const layer = makeLayer(60, 60);
+                  const sprite = layer ? layer.canvas : null;
+                  if (layer) drawThumbDirect(layer.context, 30, 30, hueNow);
+                  thumbSprites.set(hueNow, sprite);
+                  return sprite;
+                };
+                const hueFills = new Map();
+                const getHueFill = (hueNow) => {
+                  if (hueFills.has(hueNow)) return hueFills.get(hueNow);
+                  const fill = context.createLinearGradient(0, 0, width, 0);
+                  fill.addColorStop(0, rgba(hueNow, 0.14));
+                  fill.addColorStop(1, rgba(hueNow, 0.34));
+                  hueFills.set(hueNow, fill);
+                  return fill;
+                };
                 let frame = 0;
                 let alive = true;
                 const draw = (time) => {
@@ -3623,12 +4680,18 @@ window.__ModuleLoader__.load({
                   context.fillRect(0, 0, width, height);
                   context.fillStyle = sky;
                   context.fillRect(0, 0, width, height);
-                  for (const star of stars) {
-                    const twinkle = reduce ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
-                    context.beginPath();
-                    context.fillStyle = 'rgba(' + star.tint + ', ' + twinkle.toFixed(3) + ')';
-                    context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                    context.fill();
+                  const starsStill = reduce || (lowPerformanceMode && ratioOnCanvas === null);
+                  if (starsStill && starLayer) {
+                    context.drawImage(starLayer, 0, 0, width, height);
+                  } else {
+                    for (const star of stars) {
+                      context.globalAlpha = starsStill ? star.alpha : star.alpha * (0.55 + 0.45 * Math.sin(time * 0.0013 + star.phase));
+                      context.fillStyle = star.fill;
+                      context.beginPath();
+                      context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                      context.fill();
+                    }
+                    context.globalAlpha = 1;
                   }
                   // The dragged thumb is drawn here instead of moving DOM nodes.
                   // This mirrors dsh-claude-slider's single-rAF canvas approach.
@@ -3640,10 +4703,7 @@ window.__ModuleLoader__.load({
                     const cy = height / 2;
                     const fillW = Math.max(0, Math.min(width, x + 14));
                     if (fillW > 0) {
-                      const fg = context.createLinearGradient(0, 0, width, 0);
-                      fg.addColorStop(0, rgba(hueNow, 0.14));
-                      fg.addColorStop(1, rgba(hueNow, 0.34));
-                      context.fillStyle = fg;
+                      context.fillStyle = getHueFill(hueNow);
                       context.beginPath();
                       if (typeof context.roundRect === 'function') context.roundRect(0, 0, fillW, height, Math.min(height / 2, fillW / 2));
                       else context.rect(0, 0, fillW, height);
@@ -3653,42 +4713,23 @@ window.__ModuleLoader__.load({
                     const tickCount = currentData && currentData.choices ? currentData.choices.length : 0;
                     if (tickCount > 1) {
                       const activeIndex = draggingNow ? pending.current : settle.index;
-                      for (let i = 0; i < tickCount; i += 1) {
+                      const activeCount = activeIndex === null || activeIndex === undefined ? 0 : Math.max(0, Math.min(tickCount, activeIndex + 1));
+                      for (let phase = 0; phase < 2; phase += 1) {
                         context.beginPath();
-                        context.fillStyle = activeIndex !== null && i <= activeIndex ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.32)';
-                        context.arc(inset + (i / (tickCount - 1)) * span, cy, 1.5, 0, Math.PI * 2);
+                        context.fillStyle = phase === 0 ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.32)';
+                        const from = phase === 0 ? 0 : activeCount;
+                        const to = phase === 0 ? activeCount : tickCount;
+                        for (let i = from; i < to; i += 1) {
+                          const tickX = inset + (i / (tickCount - 1)) * span;
+                          context.moveTo(tickX + 1.5, cy);
+                          context.arc(tickX, cy, 1.5, 0, Math.PI * 2);
+                        }
                         context.fill();
                       }
                     }
-                    const glow = context.createRadialGradient(x, cy, 4, x, cy, 30);
-                    glow.addColorStop(0, rgba(hueNow, 0.48));
-                    glow.addColorStop(0.62, rgba(hueNow, 0.23));
-                    glow.addColorStop(1, rgba(hueNow, 0));
-                    context.fillStyle = glow;
-                    context.beginPath();
-                    context.arc(x, cy, 30, 0, Math.PI * 2);
-                    context.fill();
-                    const orb = context.createRadialGradient(x - 5, cy - 6, 0, x, cy, 16);
-                    orb.addColorStop(0, '#ffffff');
-                    orb.addColorStop(0.28, blend(hueNow, '#ffffff', 0.65));
-                    orb.addColorStop(0.78, hueNow);
-                    orb.addColorStop(1, blend(hueNow, '#000000', 0.4));
-                    context.beginPath();
-                    context.arc(x, cy, 15, 0, Math.PI * 2);
-                    context.fillStyle = orb;
-                    context.fill();
-                    context.lineWidth = 2;
-                    context.strokeStyle = 'rgba(255,255,255,0.55)';
-                    context.stroke();
-                    if (STAR_PATH) {
-                      context.save();
-                      context.translate(x - 7, cy - 7);
-                      context.scale(14 / 24, 14 / 24);
-                      context.fillStyle = '#ffffff';
-                      context.fill(STAR_PATH);
-                      if (SMALL_STAR_PATH) { context.globalAlpha = 0.8; context.fill(SMALL_STAR_PATH); }
-                      context.restore();
-                    }
+                    const thumbSprite = getThumbSprite(hueNow);
+                    if (thumbSprite) context.drawImage(thumbSprite, x - 30, cy - 30, 60, 60);
+                    else drawThumbDirect(context, x, cy, hueNow);
                   }
                   if (!reduce) {
                     for (const star of stars) {
@@ -3696,7 +4737,7 @@ window.__ModuleLoader__.load({
                       if (star.x > width + 2) star.x = -2;
                     }
                   }
-                  if (!reduce || draggingRef.current || settlingRef.current) frame = window.requestAnimationFrame(draw);
+                  if (!calmAmbient || draggingRef.current || settlingRef.current) frame = window.requestAnimationFrame(draw);
                 };
                 const wake = () => {
                   if (alive && frame === 0 && !document.hidden) frame = window.requestAnimationFrame(draw);
@@ -3708,7 +4749,7 @@ window.__ModuleLoader__.load({
                   if (frame !== 0) window.cancelAnimationFrame(frame);
                   if (canvasWakeRef.current === wake) canvasWakeRef.current = null;
                 };
-              }, [open, hasPlace, canvasSizeVersion]);
+              }, [open, hasPlace, canvasSizeVersion, reducedMotion, lowPerformanceMode]);
               React.useEffect(() => {
                 const canvas = canvasRef.current;
                 if (!open || !hasPlace || !canvas || typeof ResizeObserver !== 'function') return undefined;
@@ -3721,6 +4762,7 @@ window.__ModuleLoader__.load({
                 return () => observer.disconnect();
               }, [open, hasPlace]);
               React.useEffect(() => () => {
+                if (flushRef.current) flushRef.current();
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 pending.current = null;
                 dragRatioRef.current = null;
@@ -3761,47 +4803,48 @@ window.__ModuleLoader__.load({
                 : null;
               const previewHue = previewLevel ? EFFORT_HUES[previewLevel] : '#6ea8fe';
               liveHueRef.current = previewHue;
-              const choices = data ? data.choices : [];
+              // Hover previews only repaint the panel. The composer beam follows the
+              // committed (or optimistically drafted) level, so sweeping the labels
+              // does not re-rasterise the whole conic halo on every change.
+              const committedIndexForHue = data && draft !== null && draft >= 0 && draft < data.choices.length ? draft : (data ? data.activeIndex : 0);
+              const committedChoiceForHue = data ? (data.choices[committedIndexForHue] || data.choices[data.activeIndex]) : null;
+              const committedLevelForHue = committedChoiceForHue
+                ? (effortLevelOf(committedChoiceForHue.name) || effortLevelOf(committedChoiceForHue.id))
+                : null;
+              const committedHue = committedLevelForHue ? EFFORT_HUES[committedLevelForHue] : '#6ea8fe';
+              React.useEffect(() => {
+                // Keep the hue variable scoped to the actual beam element(s).
+                // Writing it on documentElement invalidates inherited styles for
+                // the entire DSH document on every level switch.
+                activeThinkingHue = committedHue;
+                const beams = document.querySelectorAll('[data-dsh-composer-beam]');
+                for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                // Sent-message rings follow the same committed hue in thinking mode.
+                for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+                  bubble.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                }
+                return () => {
+                  if (activeThinkingHue === committedHue) {
+                    activeThinkingHue = '#6ea8fe';
+                    for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                    for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+                      bubble.style.removeProperty('--dsh-beam-thinking-hue');
+                    }
+                  }
+                };
+              }, [committedHue]);
+              if (!data || props.available === false) return null;
+              const choices = data.choices;
               const shownIndex = liveDragIndex !== null && liveDragIndex >= 0 && liveDragIndex < choices.length
                 ? liveDragIndex
                 : hoverPreviewIndex !== null
                   ? hoverPreviewIndex
-                  : draft !== null && draft >= 0 && draft < choices.length ? draft : (data ? data.activeIndex : 0);
-              const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : (data ? data.activeIndex : 0);
-              const activeChoice = data ? (choices[shownIndex] || choices[data.activeIndex]) : null;
-              const committedChoice = data ? (choices[committedIndex] || choices[data.activeIndex]) : null;
+                  : draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+              const committedIndex = draft !== null && draft >= 0 && draft < choices.length ? draft : data.activeIndex;
+              const activeChoice = choices[shownIndex] || choices[data.activeIndex];
               const currentName = activeChoice ? activeChoice.name : '';
+              const committedChoice = choices[committedIndex] || choices[data.activeIndex];
               const committedName = committedChoice ? committedChoice.name : '';
-              const committedLevel = committedChoice
-                ? (effortLevelOf(committedChoice.name) || effortLevelOf(committedChoice.id))
-                : null;
-              const committedHue = committedLevel ? EFFORT_HUES[committedLevel] : '#6ea8fe';
-              // The composer beam follows the committed level (click / wheel /
-              // keyboard / drag release). Hover previews only repaint the
-              // panel, never the composer's conic gradients and blurs.
-              React.useEffect(() => {
-                // Keep the hue variable scoped to the actual beam element(s).
-                // Writing it on documentElement invalidates inherited styles for
-                // the entire DSH document on every level switch. Sent-message
-                // marquee rings follow the same committed hue in thinking mode.
-                committedThinkingHue = committedHue;
-                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
-                  beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
-                }
-                for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
-                  bubble.style.setProperty('--dsh-beam-thinking-hue', committedHue);
-                }
-              }, [committedHue]);
-              React.useEffect(() => () => {
-                committedThinkingHue = '';
-                for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) {
-                  beam.style.removeProperty('--dsh-beam-thinking-hue');
-                }
-                for (const bubble of document.querySelectorAll('[data-message-bubble]')) {
-                  bubble.style.removeProperty('--dsh-beam-thinking-hue');
-                }
-              }, []);
-              if (!data || props.available === false) return null;
               const currentDescription = choiceDescription(activeChoice, tr);
               const infoKey = effortInfoKey(activeChoice);
               const currentBudget = infoKey && EFFORT_INFO_KEYS[infoKey] ? tr(EFFORT_INFO_KEYS[infoKey].budget) : '';
@@ -3849,6 +4892,7 @@ window.__ModuleLoader__.load({
                 pending.current = null;
                 if (index !== null) commit(index);
               };
+              flushRef.current = flush;
               const choose = (index) => {
                 if (disabled || index < 0 || index >= choices.length) return;
                 if (index === data.activeIndex && draft === null) return;
@@ -3929,7 +4973,7 @@ window.__ModuleLoader__.load({
                 if (hoverIndex !== null) setHoverIndex(null);
                 wheelAccumRef.current = 0;
                 if (typeof track.setPointerCapture === 'function' && typeof event.pointerId === 'number') {
-                  try { track.setPointerCapture(event.pointerId); } catch (error) {}
+                  try { track.setPointerCapture(event.pointerId); } catch { /* pointer capture is optional */}
                 }
                 if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
@@ -3950,6 +4994,7 @@ window.__ModuleLoader__.load({
               };
               const handlePointerMove = (event) => {
                 if (!draggingRef.current || disabled) return;
+                if (dragPointerIdRef.current !== null && typeof event.pointerId === 'number' && event.pointerId !== dragPointerIdRef.current) return;
                 const rawFresh = performance.now() - lastRawMoveAtRef.current < 60;
                 const ratio = rawFresh && dragRatioRef.current !== null ? dragRatioRef.current : ratioForClientX(event.clientX);
                 if (!rawFresh) dragRatioRef.current = ratio;
@@ -3963,15 +5008,15 @@ window.__ModuleLoader__.load({
               };
               const handlePointerUp = (event) => {
                 if (!draggingRef.current) return;
+                if (dragPointerIdRef.current !== null && event && typeof event.pointerId === 'number' && event.pointerId !== dragPointerIdRef.current) return;
                 const track = trackRef.current;
                 if (track && typeof track.releasePointerCapture === 'function' && typeof event.pointerId === 'number') {
-                  try { track.releasePointerCapture(event.pointerId); } catch (error) {}
+                  try { track.releasePointerCapture(event.pointerId); } catch { /* pointer capture may already be released */}
                 }
                 const finishRatio = dragRatioRef.current;
                 const targetIndex = pending.current !== null ? pending.current : shownIndex;
                 const targetRatio = choices.length <= 1 ? 0 : targetIndex / (choices.length - 1);
-                const reduceMotion = typeof window.matchMedia === 'function'
-                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const reduceMotion = prefersReducedMotion();
                 dragRatioRef.current = null;
                 dragRectRef.current = null;
                 draggingRef.current = false;
@@ -4032,6 +5077,7 @@ window.__ModuleLoader__.load({
                   return;
                 }
                 if (open) {
+                  flush();
                   setOpen(false);
                   setDraft(null);
                   setHoverIndex(null);
@@ -4100,6 +5146,7 @@ window.__ModuleLoader__.load({
                       onPointerMove: handlePointerMove,
                       onPointerUp: handlePointerUp,
                       onPointerCancel: handlePointerUp,
+                      onLostPointerCapture: handlePointerUp,
                       onKeyDown: handleKeyDown,
                       onKeyUp: flush,
                       onBlur: flush,
@@ -4168,9 +5215,7 @@ window.__ModuleLoader__.load({
                   onClick: toggleOpen,
                 },
                   h('span', { className: 'dsh-beam-effort-trigger-dot', 'aria-hidden': 'true' }),
-                  h('span', { className: 'dsh-beam-effort-trigger-text', 'data-dsh-effort-text': tr('effortShort') + ' ' + committedName },
-                    h('span', { className: 'dsh-beam-effort-trigger-label', 'aria-hidden': 'true' }, tr('effortShort')),
-                    ' ',
+                  h('span', { className: 'dsh-beam-effort-trigger-text', 'data-dsh-effort-text': committedName },
                     h('span', { className: 'dsh-beam-effort-trigger-value' }, committedName),
                   ),
                   h('svg', { className: 'dsh-beam-effort-trigger-chevron', viewBox: '0 0 12 12', 'aria-hidden': 'true' },
@@ -4186,9 +5231,9 @@ window.__ModuleLoader__.load({
               locale: SETTINGS_NS,
               inject: (sessionId) => {
                 let address;
-                try { address = sessions.subagentAddress(sessionId); } catch (error) { address = undefined; }
+                try { address = sessions.subagentAddress(sessionId); } catch { address = undefined; }
                 let controller = null;
-                try { controller = modelDirectories.directoryFor(sessionId); } catch (error) { controller = null; }
+                try { controller = modelDirectories.directoryFor(sessionId); } catch { controller = null; }
                 if (controller === null) return { available: false };
                 return {
                   available: address === undefined || address.mode === 'continuable',
@@ -4207,7 +5252,7 @@ window.__ModuleLoader__.load({
               const registered = useDirectorySnapshot(activityService.registeredActivities);
               const [place, setPlace] = React.useState(null);
               const hintRef = React.useRef(null);
-              const Portal = props.useDocumentPortal();
+              const Portal = getDocumentPortal(props);
               const sessionId = props.sessionId;
               const parts = [];
               if (sessionId !== undefined && items && registered) {
@@ -4223,7 +5268,7 @@ window.__ModuleLoader__.load({
                     }
                     if (running === 0) continue;
                     let title = '';
-                    try { title = activity.title(); } catch (error) { title = activity.id; }
+                    try { title = activity.title(); } catch { title = activity.id; }
                     parts.push(activity.uncounted === true ? title : title + ' ' + running);
                   }
                 }
@@ -4234,15 +5279,21 @@ window.__ModuleLoader__.load({
                 if (!active) return undefined;
                 const root = document.documentElement;
                 if (!root) return undefined;
+                activeActivityHintCount += 1;
                 root.setAttribute('data-dsh-beam-activity-hint', '');
-                return () => { if (root) root.removeAttribute('data-dsh-beam-activity-hint'); };
+                return () => {
+                  activeActivityHintCount = Math.max(0, activeActivityHintCount - 1);
+                  if (activeActivityHintCount === 0) root.removeAttribute('data-dsh-beam-activity-hint');
+                };
               }, [active]);
               React.useEffect(() => {
                 if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
-                try { return activityService.hold(sessionId); } catch (error) { return undefined; }
+                try { return activityService.hold(sessionId); } catch { return undefined; }
               }, [sessionId]);
               React.useLayoutEffect(() => {
                 if (!active) { setPlace(null); return undefined; }
+                let observer = null;
+                let observedCard = null;
                 const update = () => {
                   const hint = hintRef.current;
                   if (!hint) return;
@@ -4252,6 +5303,11 @@ window.__ModuleLoader__.load({
                     if (rect.width > 0 && rect.height > 0) card = item;
                   }
                   if (!card) { setPlace(null); return; }
+                  if (observer !== null && observedCard !== card) {
+                    observer.disconnect();
+                    observer.observe(card);
+                    observedCard = card;
+                  }
                   const rect = card.getBoundingClientRect();
                   const width = hint.offsetWidth;
                   const height = hint.offsetHeight;
@@ -4259,16 +5315,10 @@ window.__ModuleLoader__.load({
                   left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
                   setPlace({ left, top: rect.top - height / 2 });
                 };
-                update();
                 window.addEventListener('resize', update);
                 window.addEventListener('scroll', update, true);
-                let observer = null;
-                const cards = document.querySelectorAll('[data-composer-card]');
-                const card = cards[cards.length - 1];
-                if (card && typeof ResizeObserver === 'function') {
-                  observer = new ResizeObserver(update);
-                  observer.observe(card);
-                }
+                if (typeof ResizeObserver === 'function') observer = new ResizeObserver(update);
+                update();
                 return () => {
                   window.removeEventListener('resize', update);
                   window.removeEventListener('scroll', update, true);

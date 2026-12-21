@@ -1,0 +1,54 @@
+name: GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - name: Verify tag matches package.json version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version v$VERSION" >&2
+            exit 1
+          fi
+      - name: Syntax checks and regression tests
+        run: npm test
+      - name: Build the npm tarball assets
+        id: pack
+        shell: bash
+        run: |
+          FILE="$(npm pack --silent)"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          # Stable asset name for releases/latest/download/dsh-composer-beam.tgz
+          # so dsh-market can detect future published updates.
+          cp "$FILE" dsh-composer-beam.tgz
+      - name: Publish to npm with Trusted Publishing
+        # npm requires an explicit dist-tag for prerelease versions (for example
+        # 1.4.10-fix1); keep it on latest so `dsh plugin add dsh-composer-beam`
+        # and the market's npm latest lookup see the hotfix.
+        run: npm publish --provenance --access public --tag latest
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" dsh-composer-beam.tgz --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.file }}" dsh-composer-beam.tgz --verify-tag --generate-notes --title "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          fi

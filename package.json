@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.4.2",
-  "description": "让 DSH 输入框活起来：会呼吸的流光边框、丝滑跟手的推理强度面板、一键配色预设、可调毛玻璃与光晕、模型 Logo、待处理流光和活动提示胶囊。纯前端装饰，不联网、无遥测。",
+  "version": "1.4.10-fix1",
+  "description": "让 DSH 输入框活起来：会呼吸的流光边框、丝滑跟手的推理强度面板、完整外观预设、可调毛玻璃与光晕、按模型联动配色、低动态模式、低性能模式、模型 Logo、待处理流光和活动提示胶囊。纯前端装饰，不联网、无遥测。",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -38,7 +38,7 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.2.3-alpha.4 || ^0.3.0-rc.2"
   },
   "keywords": [
     "dsh",
@@ -67,6 +67,10 @@
     "url": "https://github.com/BOlantha/dsh-composer-beam/issues"
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "^3.20.0"
+    "@deepseek-ai/schemastery": "^3.20.0-alpha.3"
+  },
+  "scripts": {
+    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs && node tests/simulate-client.test.mjs --reduced-motion && node tests/effort-interactions.test.mjs && node tests/effort-preview-contract.test.mjs",
+    "release": "node scripts/release.mjs"
   }
 }

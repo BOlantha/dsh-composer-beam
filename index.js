@@ -11,7 +11,7 @@ export const Config = z.object({
   glow: z.boolean().default(true).volatile(),
   /** Glow opacity 0–1. Default 0.3 matches the original soft halo strength. */
   glowOpacity: z.number().min(0).max(1).default(0.3).volatile(),
-  /** Per-axis glow edge strength (%) and glow fade length (px, inward and outward). */
+  /** Per-axis glow edge strength (%) and inward fade length (px). */
   glowSideSize: z.number().min(0).max(100).default(60).volatile(),
   glowSideLength: z.number().min(0).max(48).default(14).volatile(),
   glowVerticalSize: z.number().min(0).max(100).default(80).volatile(),
@@ -23,6 +23,14 @@ export const Config = z.object({
   glassOpacity: z.number().min(0).max(100).default(60).volatile(),
   glassBlur: z.number().min(0).max(40).default(18).volatile(),
   glassSaturation: z.number().min(0).max(200).default(145).volatile(),
+  /** User-saved color presets as a JSON string (up to 8 small labelled idle/busy palettes). */
+  customPresets: z.string().default('').volatile(),
+  /** Manually reduce decorative motion, independently of the OS preference. */
+  lowMotion: z.boolean().default(false).volatile(),
+  /** Cut GPU-heavy decoration (blurred halo, glass blur, ambient animation) while keeping the core border flow. */
+  lowPerformance: z.boolean().default(false).volatile(),
+  /** Tint the idle border by the active model's brand color when no custom idle palette is set. */
+  modelAccent: z.boolean().default(false).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
   /** Show the sent-message marquee ring around user bubbles. Off removes the rings entirely. */
