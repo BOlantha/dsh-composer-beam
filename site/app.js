@@ -15,6 +15,8 @@
   var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
+  var composer = document.querySelector('.composer');
+  var beam = document.querySelector('[data-dsh-composer-beam]');
   var themeName = $('themeName');
   var themeCode = $('themeCode');
   var toastEl = $('toast');
@@ -105,13 +107,25 @@
   function paletteOr(colors, fallback) { return colors && colors.length ? colors.slice(0, 7) : fallback.slice(); }
   function paint() {
     var a = state.appearance;
-    stage.style.setProperty('--idle-stops', stops(paletteOr(state.idle, DEFAULT_IDLE)));
-    stage.style.setProperty('--busy-stops', stops(paletteOr(state.busy, DEFAULT_BUSY)));
-    stage.style.setProperty('--glass-opacity', a.glass ? a.glassOpacity + '%' : '100%');
-    stage.style.setProperty('--glass-blur', a.glass ? a.glassBlur + 'px' : '0px');
-    stage.style.setProperty('--glass-sat', a.glass ? a.glassSaturation + '%' : '100%');
-    stage.style.setProperty('--glow-opacity', Math.min(1, a.glowOpacity * 1.7).toFixed(2));
-    stage.style.setProperty('--glow-blur', (3 + a.glowOpacity * 20).toFixed(1) + 'px');
+    // Drive the exact CSS variables read by the real plugin rules in beam.css.
+    beam.style.setProperty('--dsh-beam-cool-stops', stops(paletteOr(state.idle, DEFAULT_IDLE)));
+    beam.style.setProperty('--dsh-beam-busy-stops', stops(paletteOr(state.busy, DEFAULT_BUSY)));
+    beam.style.setProperty('--dsh-composer-beam-glow-strength', String(a.glowOpacity));
+    beam.style.setProperty('--dsh-composer-beam-glow-alpha-x', String(a.glowSideSize / 100));
+    beam.style.setProperty('--dsh-composer-beam-glow-fade-x', a.glowSideLength + 'px');
+    beam.style.setProperty('--dsh-composer-beam-glow-alpha-y', String(a.glowVerticalSize / 100));
+    beam.style.setProperty('--dsh-composer-beam-glow-fade', a.glowVerticalLength + 'px');
+    if (a.glass) {
+      composer.style.removeProperty('--dsh-beam-glass-filter');
+      composer.style.setProperty('--dsh-beam-glass-opacity', a.glassOpacity + '%');
+      composer.style.setProperty('--dsh-beam-glass-blur', a.glassBlur + 'px');
+      composer.style.setProperty('--dsh-beam-glass-saturation', a.glassSaturation + '%');
+      composer.style.setProperty('--dsh-beam-glass-sheen', '1');
+    } else {
+      composer.style.setProperty('--dsh-beam-glass-filter', 'none');
+      composer.style.setProperty('--dsh-beam-glass-opacity', '100%');
+      composer.style.setProperty('--dsh-beam-glass-sheen', '0');
+    }
     themeCode.value = encodeThemeCode();
     var buttons = presetButtons.querySelectorAll('button');
     for (var i = 0; i < buttons.length; i++) {
@@ -158,8 +172,15 @@
     });
   }
   function setMode(mode) {
-    stage.classList.toggle('mode-idle', mode === 'idle'); stage.classList.toggle('mode-busy', mode === 'busy');
     stage.setAttribute('data-mode', mode);
+    beam.setAttribute('data-state', mode);
+    if (mode === 'busy') {
+      beam.style.setProperty('--dsh-composer-beam-origin', '98deg');
+      beam.style.setProperty('--dsh-composer-beam-reveal', '360deg');
+    } else {
+      beam.style.removeProperty('--dsh-composer-beam-origin');
+      beam.style.removeProperty('--dsh-composer-beam-reveal');
+    }
     $('modeIdle').classList.toggle('is-active', mode === 'idle'); $('modeBusy').classList.toggle('is-active', mode === 'busy');
     $('modeIdle').setAttribute('aria-pressed', mode === 'idle' ? 'true' : 'false'); $('modeBusy').setAttribute('aria-pressed', mode === 'busy' ? 'true' : 'false');
   }
