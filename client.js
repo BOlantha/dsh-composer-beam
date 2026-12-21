@@ -1150,6 +1150,122 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-motion-notice { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 28%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 8%, transparent); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }",
     ].join('\n');
 
+    // Sent user messages get the composer's running-light border only: a pure
+    // conic-gradient marquee around the already-sent bubble, with no glow
+    // layer, blur or shadow. The host bubble ([data-message-bubble]) already
+    // owns the rounded shape and keeps the text inside; the ring is a pair of
+    // pointer-events-none pseudo elements painted as a 1.5px border band
+    // (masked out of a spinning conic gradient, same @property angle +
+    // keyframes as the composer beam). Pending steering and optimistic echo
+    // bubbles are marked on their row by the host and are deliberately left
+    // without the ring, so only actually-sent messages show it.
+    //
+    // The ring mirrors the composer's own two layers: ::after is the idle
+    // ring (cool stops, 9s) and ::before is the busy ring (busy stops, 3.2s).
+    // The decorator tags each bubble with data-dsh-beam-msg-state (idle,
+    // busy or leaving) from the live composer beam and the two layers
+    // cross-fade opacity the same way .dsh-beam-cool / .dsh-beam-rgb does.
+    // Colours follow the active composer palette: default or custom idle and
+    // busy colours, the committed reasoning hue in thinking mode, or the
+    // model-linked accent on the idle layer. Off-viewport rings are paused by
+    // the decorator so a long history does not spin dozens of gradients.
+    // Kept as its own constant so the composer-only sweep and motion-notice
+    // rules above stay byte-for-byte what they were.
+    const MESSAGE_MARQUEE_CSS = [
+      "[data-dsh-beam-msg-marquee] {",
+      "  position: relative;",
+      "  --dsh-beam-msg-duration: 9s;",
+      "  --dsh-beam-msg-busy-duration: 3.2s;",
+      "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
+      "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
+      "  --dsh-beam-cool-stops:",
+      "    var(--dsh-beam-cool-a) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 84%, transparent) 45deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 72%, transparent) 90deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 58%, transparent) 135deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 38%, transparent) 180deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 46%, transparent) 225deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-b) 66%, transparent) 270deg,",
+      "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
+      "    var(--dsh-beam-cool-a) 360deg;",
+      "  --dsh-beam-busy-1: #86bcff;",
+      "  --dsh-beam-busy-2: #8fa8ff;",
+      "  --dsh-beam-busy-3: #b08fff;",
+      "  --dsh-beam-busy-4: #cfa0ea;",
+      "  --dsh-beam-busy-5: #eea9c4;",
+      "  --dsh-beam-busy-6: #9fd2f5;",
+      "  --dsh-beam-busy-stops:",
+      "    var(--dsh-beam-busy-1) 0deg,",
+      "    var(--dsh-beam-busy-2) 55deg,",
+      "    var(--dsh-beam-busy-3) 115deg,",
+      "    var(--dsh-beam-busy-4) 175deg,",
+      "    var(--dsh-beam-busy-5) 235deg,",
+      "    var(--dsh-beam-busy-6) 300deg,",
+      "    var(--dsh-beam-busy-1) 360deg;",
+      "}",
+      // Light theme: deepen the default busy palette so the message ring keeps
+      // the same contrast as the composer ring on a white background.
+      "body:not([data-ds-dark-theme]) [data-dsh-beam-msg-marquee] {",
+      "  --dsh-beam-busy-1: #2f7be8;",
+      "  --dsh-beam-busy-2: #4868ef;",
+      "  --dsh-beam-busy-3: #7654e6;",
+      "  --dsh-beam-busy-4: #b64ccf;",
+      "  --dsh-beam-busy-5: #de5689;",
+      "  --dsh-beam-busy-6: #2f9fd5;",
+      "}",
+      // Both layers are the same 1.5px border band; only the gradient, spin
+      // speed and opacity differ. The fade length is the composer's cross-fade.
+      "[data-dsh-beam-msg-marquee]::after,",
+      "[data-dsh-beam-msg-marquee]::before {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  box-sizing: border-box;",
+      "  padding: 1.5px;",
+      "  border-radius: inherit;",
+      "  corner-shape: inherit;",
+      "  pointer-events: none;",
+      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  -webkit-mask-composite: xor;",
+      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
+      "  mask-composite: exclude;",
+      "  transition: opacity var(--dsh-composer-beam-fade, 700ms) ease;",
+      "}",
+      "[data-dsh-beam-msg-marquee]::after {",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
+      "  opacity: 0.95;",
+      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-duration, 9s) linear infinite;",
+      "  animation-play-state: paused;",
+      "}",
+      "[data-dsh-beam-msg-marquee]::before {",
+      "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
+      "  opacity: 0;",
+      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-busy-duration, 3.2s) linear infinite;",
+      "  animation-play-state: paused;",
+      "}",
+      "[data-dsh-beam-msg-marquee=\"run\"][data-dsh-beam-msg-state=\"idle\"]::after,",
+      "[data-dsh-beam-msg-marquee=\"run\"][data-dsh-beam-msg-state=\"busy\"]::before {",
+      "  animation-play-state: running;",
+      "}",
+      // Busy look: the idle ring fades out and the blue-violet ring fades in,
+      // exactly like the composer's cool / rgb pair. The fading-out layer needs
+      // no spin, so only the visible layer keeps running. During the retract
+      // (leaving) the composer's busy layer is frozen; the bubble's busy layer
+      // is not running under that state either, so it stays frozen too. Once
+      // the composer is back to idle the two layers cross-fade back.
+      "[data-dsh-beam-msg-marquee][data-dsh-beam-msg-state=\"busy\"]::after,",
+      "[data-dsh-beam-msg-marquee][data-dsh-beam-msg-state=\"leaving\"]::after { opacity: 0; }",
+      "[data-dsh-beam-msg-marquee][data-dsh-beam-msg-state=\"busy\"]::before,",
+      "[data-dsh-beam-msg-marquee][data-dsh-beam-msg-state=\"leaving\"]::before { opacity: 0.95; }",
+      "@media (prefers-reduced-motion: reduce) {",
+      "  [data-dsh-beam-msg-marquee]::after,",
+      "  [data-dsh-beam-msg-marquee]::before { animation: none; transition: none; }",
+      "}",
+      // Manual low-motion mode mirrors the OS preference for the message rings.
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::after,",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::before { animation: none; transition: none; }",
+    ].join('\n');
+
     // Flowing border for the session todo strip. Active work is a blue-violet
     // sweep; completion fades that out, then fills the rounded border with a
     // calmer green ring plus a slow highlight. State comes from the header text.
@@ -1268,7 +1384,7 @@ window.__ModuleLoader__.load({
       spark: ['#1a8cff', '#6abaff'], baichuan: ['#3d8bff', '#7bc0ff'],
     };
     const MODEL_ACCENT_CSS = Object.entries(MODEL_ACCENT_COLORS).map(([key, pair]) =>
-      ':root[data-dsh-beam-model="' + key + '"] [data-dsh-composer-beam] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
+      ':root[data-dsh-beam-model="' + key + '"] [data-dsh-composer-beam], :root[data-dsh-beam-model="' + key + '"] [data-dsh-beam-msg-marquee] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
     let modelAccentEnabled = false;
     // Last effort hue shown by an EffortPanel. A beam that mounts after the
     // panel's effect (session switch / remount) picks this up immediately.
@@ -1303,6 +1419,199 @@ window.__ModuleLoader__.load({
         const modelId = node.getAttribute('data-model-id') || '';
         const key = modelLogoKey(providerId, modelId, node.textContent || '');
         if (node.getAttribute('data-dsh-model-logo') !== key) node.setAttribute('data-dsh-model-logo', key);
+      }
+    }
+    // Sent user-message marquee: tag only real, already-sent bubbles. The host
+    // marks in-flight steering and optimistic echoes on the row that contains
+    // the bubble, so those rows keep their bubble untouched until the message
+    // has actually landed. Everything else on the row (attachments, actions)
+    // is outside the bubble and is never decorated.
+    let messageVisibility = null;
+    // Sent-message marquee switch (settings field `messageMarquee`, default on).
+    // When off the decorator strips every trace of the ring from the bubbles and
+    // stops observing them; turning it back on decorates them again. Updated from
+    // the same optimistic settings pipeline as the colours, so the click flips
+    // the page immediately and a failed save rolls it back.
+    let messageMarqueeEnabled = true;
+    // Bubbles currently handed to the IntersectionObserver. Observed targets
+    // are held strongly by the observer, so removed/replaced rows must be
+    // unobserved (a long virtualised chat would otherwise retain old nodes).
+    const observedMessageBubbles = new Set();
+    // Bubbles whose visible ring already spins on the composer's clock, keyed
+    // by the layer and startTime it was locked to, so repeated decoration
+    // passes stay cheap. Replaced on cleanup: unmounting pauses every ring.
+    let marqueePhaseLocks = new WeakMap();
+    // The live composer beam. Settings preview cards also carry
+    // data-composer-card and data-dsh-composer-beam, but are never the source
+    // of truth for the session ring.
+    function liveComposerBeam() {
+      if (typeof document.querySelector !== 'function') return null;
+      return document.querySelector('[data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam]');
+    }
+    // What the composer ring currently shows, read once per decoration pass:
+    //   mode       'idle'  idle ring (also during the startup sweep and while
+    //                      the composer is not busy)
+    //              'busy'  busy (rainbow) ring rotating at 3.2s
+    //              'leaving' busy ring frozen while the rainbow retracts; its
+    //                      own busy layer is paused, so no clock is needed
+    //   idleClock  startTime of the composer's idle ring (.dsh-beam-cool::before, 9s)
+    //   busyClock  startTime of the composer's busy ring (.dsh-beam-rgb::before, 3.2s)
+    // Only the clock of the look that is actually on screen is read; the other
+    // composer layer is hidden and paused.
+    function composerMessageLook() {
+      const beam = liveComposerBeam();
+      if (beam === null) return { mode: 'idle', idleClock: null, busyClock: null };
+      const state = beam.getAttribute('data-state');
+      const mode = state === 'busy' ? 'busy' : state === 'leaving' ? 'leaving' : 'idle';
+      if (mode === 'idle') {
+        const layer = beam.querySelector(':scope > .dsh-beam-cool');
+        const animation = layer === null ? null : beamSpinAnimation(layer, '::before');
+        const clock = animation !== null && typeof animation.startTime === 'number' ? animation.startTime : null;
+        return { mode, idleClock: clock, busyClock: null };
+      }
+      if (mode === 'leaving') return { mode, idleClock: null, busyClock: null };
+      const layer = beam.querySelector(':scope > .dsh-beam-rgb');
+      const animation = layer === null ? null : beamSpinAnimation(layer, '::before');
+      const clock = animation !== null && typeof animation.startTime === 'number' ? animation.startTime : null;
+      return { mode, idleClock: null, busyClock: clock };
+    }
+    // Every CSS animation starts its own clock, so a bubble ring created at a
+    // different moment than the composer ring spins with an unrelated angle and
+    // the two running lights never line up. Both sides drive the same @property
+    // angle with the same linear spin, so the bubble's visible layer copies the
+    // startTime of the composer layer that shows the same look:
+    //   bubble ::after  (idle stops, 9s)   ← .dsh-beam-cool::before (9s)
+    //   bubble ::before (busy stops, 3.2s) ← .dsh-beam-rgb::before  (3.2s)
+    // The hidden layer is paused by CSS, so each bubble runs one animation and
+    // needs no clock for the other. Pausing a bubble off-viewport clears its
+    // startTime, and every busy burst starts the busy ring on a fresh clock, so
+    // the lock is re-applied whenever either side restarts.
+    function beamSpinAnimation(root, pseudo) {
+      if (typeof root.getAnimations !== 'function') return null;
+      let animations;
+      try {
+        animations = root.getAnimations({ subtree: true });
+      } catch (error) {
+        return null;
+      }
+      for (const animation of animations) {
+        if (animation.animationName !== 'dsh-composer-beam-spin') continue;
+        const effect = animation.effect;
+        if (effect !== null && effect !== undefined && effect.pseudoElement === pseudo) return animation;
+      }
+      return null;
+    }
+    // Returns true once the visible bubble layer either matches the composer
+    // clock or cannot be aligned (old engine, missing layer, unknown state);
+    // false only while the engine has yet to start or assign the ring, so the
+    // caller retries on the next frame.
+    function syncMessageMarqueePhase(bubble, look) {
+      if (typeof bubble.getAnimations !== 'function') return true;
+      const state = bubble.getAttribute('data-dsh-beam-msg-state');
+      // 'leaving' freezes the bubble's busy layer (the composer's own busy
+      // ring is paused during the retract), so there is nothing to align.
+      if (state === 'leaving') return true;
+      const busy = state === 'busy';
+      const ring = beamSpinAnimation(bubble, busy ? '::before' : '::after');
+      if (ring === null) return false;
+      // A ring that is meant to run but still reads paused is waiting for its
+      // style; retry next frame. startTime is only writable once running.
+      if (ring.playState !== 'running') return false;
+      const clock = busy ? look.busyClock : look.idleClock;
+      // The composer layer is there but the engine has not started it yet: ask
+      // the caller to retry on the next frame instead of leaving the ring on an
+      // unrelated clock.
+      if (clock === null) return false;
+      if (ring.startTime !== clock) ring.startTime = clock;
+      if (typeof ring.startTime !== 'number') return false;
+      // The engine snaps the assigned value to its own time resolution (a
+      // fraction of a millisecond, far below one degree), so remember the clock
+      // that was asked for rather than the value read back.
+      marqueePhaseLocks.set(bubble, (busy ? 'busy@' : 'idle@') + clock);
+      return true;
+    }
+    // Cheap gate for the frequent passes: once a bubble's visible layer sits on
+    // the current composer clock there is nothing to do until that clock changes
+    // (new session, new busy burst) or the layer is restarted.
+    function ensureMessageMarqueePhase(bubble, look) {
+      const busy = look.mode === 'busy';
+      const clock = busy ? look.busyClock : look.idleClock;
+      if (clock !== null && marqueePhaseLocks.get(bubble) === (busy ? 'busy@' : 'idle@') + clock) return;
+      requestMessageMarqueeSync(bubble, look);
+    }
+    // The engine only assigns startTime once the ring actually runs, so the lock
+    // is retried over the next few frames instead of being applied just once.
+    // Retries re-read the composer: a new session or busy burst replaces its ring.
+    function requestMessageMarqueeSync(bubble, look, frames) {
+      const current = look === undefined ? composerMessageLook() : look;
+      if (syncMessageMarqueePhase(bubble, current)) return;
+      const left = frames === undefined ? 4 : frames;
+      if (left <= 0 || typeof requestAnimationFrame !== 'function') return;
+      requestAnimationFrame(() => requestMessageMarqueeSync(bubble, undefined, left - 1));
+    }
+    function decorateMessageMarquees() {
+      if (!messageMarqueeEnabled) {
+        // Off: remove every ring marker (and the state tag) from the bubbles,
+        // stop observing them and drop the phase memory. Re-enabling simply
+        // runs the normal decoration below, which re-tags and re-observes.
+        if (observedMessageBubbles.size > 0) {
+          for (const seen of observedMessageBubbles) {
+            if (messageVisibility !== null) messageVisibility.unobserve(seen);
+          }
+          observedMessageBubbles.clear();
+        }
+        marqueePhaseLocks = new WeakMap();
+        for (const node of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) node.removeAttribute('data-dsh-beam-msg-marquee');
+        for (const node of document.querySelectorAll('[data-dsh-beam-msg-state]')) node.removeAttribute('data-dsh-beam-msg-state');
+        return;
+      }
+      const bubbles = document.querySelectorAll('[data-message-bubble]');
+      const live = [];
+      const look = composerMessageLook();
+      for (const bubble of bubbles) {
+        const skip = bubble.closest('[data-pending-steering], [data-submission-echo]') !== null;
+        if (skip) {
+          if (bubble.hasAttribute('data-dsh-beam-msg-marquee')) bubble.removeAttribute('data-dsh-beam-msg-marquee');
+          if (bubble.hasAttribute('data-dsh-beam-msg-state')) bubble.removeAttribute('data-dsh-beam-msg-state');
+          continue;
+        }
+        live.push(bubble);
+        if (!bubble.hasAttribute('data-dsh-beam-msg-marquee')) {
+          // Without IntersectionObserver (old engines, tests) run everything.
+          bubble.setAttribute('data-dsh-beam-msg-marquee', messageVisibility === null ? 'run' : '');
+        }
+        // Follow the live composer look: busy while its rainbow ring rotates,
+        // leaving while that ring is frozen and retracting, idle otherwise.
+        const lookState = look.mode;
+        if (bubble.getAttribute('data-dsh-beam-msg-state') !== lookState) {
+          bubble.setAttribute('data-dsh-beam-msg-state', lookState);
+        }
+        if (messageVisibility !== null && !observedMessageBubbles.has(bubble)) {
+          observedMessageBubbles.add(bubble);
+          messageVisibility.observe(bubble);
+        }
+        // Keep the reasoning hue on the bubble itself: its ring uses the hue
+        // variable in thinking mode and must follow a level change right away,
+        // even when the bubble mounted after the panel's last effect.
+        if (bubble.style.getPropertyValue('--dsh-beam-thinking-hue') !== activeThinkingHue) {
+          bubble.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
+        }
+        if (bubble.getAttribute('data-dsh-beam-msg-marquee') === 'run') {
+          ensureMessageMarqueePhase(bubble, look);
+        }
+      }
+      if (observedMessageBubbles.size > 0) {
+        for (const seen of [...observedMessageBubbles]) {
+          if (live.includes(seen)) continue;
+          observedMessageBubbles.delete(seen);
+          if (messageVisibility !== null) messageVisibility.unobserve(seen);
+          if (!seen.hasAttribute('data-message-bubble')) seen.removeAttribute('data-dsh-beam-msg-marquee');
+        }
+      }
+      for (const stale of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+        if (!stale.hasAttribute('data-message-bubble')) {
+          stale.removeAttribute('data-dsh-beam-msg-marquee');
+        }
       }
     }
     const TODO_ACTIVE_TEXT = /(?:进行中|進行中|in progress|en progreso|en cours|in Bearbeitung|в процессе|em andamento)/i;
@@ -1563,6 +1872,24 @@ window.__ModuleLoader__.load({
       if (pendingLowPerformance === value) pendingLowPerformance = null;
       for (const listener of colorModeListeners) listener();
     }
+    // Sent-message marquee switch (default on): stored only as an explicit false
+    // turns it off. Like lowMotion it keeps its optimistic value until the stored
+    // snapshot catches up, and is cleared on failure so the rings come back.
+    let pendingMessageMarquee = null;
+    function readMessageMarquee(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingMessageMarquee !== null
+        && snapshot.value.messageMarquee === pendingMessageMarquee) pendingMessageMarquee = null;
+      if (pendingMessageMarquee !== null) return pendingMessageMarquee;
+      return !(snapshot.status === 'ready' && snapshot.value && snapshot.value.messageMarquee === false);
+    }
+    function setPendingMessageMarquee(value) {
+      pendingMessageMarquee = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingMessageMarquee(value) {
+      if (pendingMessageMarquee === value) pendingMessageMarquee = null;
+      for (const listener of colorModeListeners) listener();
+    }
     let pendingModelAccent = null;
     function readModelAccent(snapshot) {
       if (snapshot.status === 'ready' && snapshot.value && pendingModelAccent !== null
@@ -1762,6 +2089,8 @@ window.__ModuleLoader__.load({
         lowPerformanceHint: '减少毛玻璃模糊、外发光和装饰动画开销，保留旋转描边与任务条流光；适合核显。',
         modelAccent: '按模型联动配色',
         modelAccentHint: '使用默认空闲配色时，空闲描边会随当前模型变化；自定义空闲颜色优先。',
+        messageMarqueeLabel: '已发送消息的流光',
+        messageMarqueeHint: '给已发送的用户消息气泡加一圈跑马灯描边，颜色与旋转状态跟随输入框；关闭后输入框本身的流光不受影响。',
         backupLabel: '设置备份',
         exportSettings: '导出设置',
         importSettings: '导入设置',
@@ -1867,6 +2196,8 @@ window.__ModuleLoader__.load({
         lowPerformanceHint: 'Cuts glass blur, outer glow and decorative animation cost while keeping the rotating border and todo flow; for integrated GPUs.',
         modelAccent: 'Model-linked accent',
         modelAccentHint: 'With default idle colors, the idle border follows the active model. Custom idle colors take precedence.',
+        messageMarqueeLabel: 'Sent-message rings',
+        messageMarqueeHint: 'Draw a marquee ring around sent user messages that follows the composer ring’s colors and state. Turning this off leaves the composer ring untouched.',
         backupLabel: 'Settings backup',
         exportSettings: 'Export settings',
         importSettings: 'Import settings',
@@ -2044,6 +2375,12 @@ window.__ModuleLoader__.load({
           + '--dsh-beam-cool-a: ' + hue + '; '
           + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
           + '--dsh-beam-busy-stops: ' + busyStops + '; }');
+        // Sent-message marquees mirror both composer palettes: idle stops when
+        // customised, busy stops so the busy layer matches the composer's.
+        parts.push('[data-dsh-beam-msg-marquee] { '
+          + '--dsh-beam-cool-a: ' + hue + '; '
+          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
+          + '--dsh-beam-busy-stops: ' + busyStops + '; }');
       } else if (idle.length > 0 || busy.length > 0) {
         const declarations = [];
         if (idle.length === 1) {
@@ -2059,6 +2396,13 @@ window.__ModuleLoader__.load({
           declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
         }
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }');
+        // Sent-message marquees take the same idle and busy palettes: the idle
+        // declarations customise ::after, the busy stops customise ::before.
+        const idleDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-cool-'));
+        const busyDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-busy-stops:'));
+        if (idleDeclarations.length > 0 || busyDeclarations.length > 0) {
+          parts.push('[data-dsh-beam-msg-marquee] { ' + idleDeclarations.concat(busyDeclarations).join(' ') + ' }');
+        }
       }
       if (glowStrength <= 0) {
         // Zero hides the glow completely; the ring is untouched.
@@ -2227,6 +2571,8 @@ window.__ModuleLoader__.load({
       ['[data-dsh-effort-text]', 'data-dsh-effort-text'],
       ['[data-dsh-beam-todo-active]', 'data-dsh-beam-todo-active'],
       ['[data-dsh-beam-todo-done]', 'data-dsh-beam-todo-done'],
+      ['[data-dsh-beam-msg-marquee]', 'data-dsh-beam-msg-marquee'],
+      ['[data-dsh-beam-msg-state]', 'data-dsh-beam-msg-state'],
     ];
     // Keep the busy (RGB) look up for at least this long once it appears, and
     // bridge short gaps between busy bursts so the colors do not flicker. Both
@@ -2505,7 +2851,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const style = document.createElement('style');
           style.setAttribute(STYLE_ATTR, '');
-          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
+          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MESSAGE_MARQUEE_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
           document.head.appendChild(style);
           return () => style.remove();
         });
@@ -2527,22 +2873,46 @@ window.__ModuleLoader__.load({
           let raf = 0;
           const schedule = () => {
             if (raf !== 0) return;
-            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncModelAccent(); decorateTodoState(); });
+            raf = requestAnimationFrame(() => { raf = 0; decorateModelLogos(); decorateEfforts(); syncModelAccent(); decorateTodoState(); decorateMessageMarquees(); });
           };
+          // Only bubbles currently intersecting the viewport keep the marquee
+          // running; scrolled-away history pauses so long chats stay cheap.
+          if (typeof IntersectionObserver === 'function') {
+            messageVisibility = new IntersectionObserver((entries) => {
+              const look = composerMessageLook();
+              for (const entry of entries) {
+                const node = entry.target;
+                if (!node.hasAttribute('data-dsh-beam-msg-marquee')) continue;
+                if (entry.isIntersecting) {
+                  node.setAttribute('data-dsh-beam-msg-marquee', 'run');
+                  // Coming back on screen restarts the ring, so it needs the
+                  // phase again; going off screen leaves nothing to align.
+                  requestMessageMarqueeSync(node, look);
+                } else if (node.getAttribute('data-dsh-beam-msg-marquee') !== '') {
+                  node.setAttribute('data-dsh-beam-msg-marquee', '');
+                }
+              }
+            }, { rootMargin: '120px 0px' });
+          }
           decorateModelLogos();
           decorateEfforts();
           syncModelAccent();
           decorateTodoState();
+          decorateMessageMarquees();
           const observer = typeof MutationObserver === 'function'
             ? new MutationObserver(schedule) : null;
           if (observer !== null) {
             observer.observe(document.body, {
               subtree: true, childList: true, characterData: true,
-              attributes: true, attributeFilter: ['data-model-id', 'data-provider-id'],
+              attributes: true, attributeFilter: ['data-model-id', 'data-provider-id', 'data-pending-steering', 'data-submission-echo', 'data-message-bubble', 'data-state'],
             });
           }
           return () => {
             if (observer !== null) observer.disconnect();
+            if (messageVisibility !== null) { messageVisibility.disconnect(); messageVisibility = null; }
+            observedMessageBubbles.clear();
+            marqueePhaseLocks = new WeakMap();
+            messageMarqueeEnabled = true;
             if (raf !== 0) cancelAnimationFrame(raf);
             // Strip every attribute this plugin added so the host markup returns
             // to exactly what it looked like before the plugin mounted.
@@ -2554,6 +2924,11 @@ window.__ModuleLoader__.load({
             }
             for (const [selector, attribute] of DECORATIONS) {
               for (const node of document.querySelectorAll(selector)) node.removeAttribute(attribute);
+            }
+            // The thinking hue is an inline style on the bubbles, not a
+            // decoration attribute, so strip it here as well.
+            for (const bubble of document.querySelectorAll('[data-message-bubble]')) {
+              bubble.style.removeProperty('--dsh-beam-thinking-hue');
             }
           };
         });
@@ -2598,6 +2973,15 @@ window.__ModuleLoader__.load({
             const applyColors = () => {
               const snapshot = form.getSnapshot();
               const root = document.documentElement || null;
+              // Mirror the sent-message marquee switch. It shares this effect
+              // because both the form snapshot and optimistic listeners notify
+              // here, so the rings appear/disappear with the click and roll
+              // back automatically when the save fails.
+              const enabled = snapshot.status === 'ready' ? readMessageMarquee(snapshot) : messageMarqueeEnabled;
+              if (enabled !== messageMarqueeEnabled) {
+                messageMarqueeEnabled = enabled;
+                decorateMessageMarquees();
+              }
               if (snapshot.status !== 'ready') {
                 style.textContent = '';
                 modelAccentEnabled = false;
@@ -2964,6 +3348,15 @@ window.__ModuleLoader__.load({
               setPendingModelAccent(value);
               persistFormSetting('modelAccent', value, () => clearPendingModelAccent(value));
             };
+            const messageMarquee = readMessageMarquee(snapshot);
+            const setMessageMarquee = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingMessageMarquee(value);
+              persistFormSetting('messageMarquee', value, () => clearPendingMessageMarquee(value));
+            };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
@@ -3279,7 +3672,7 @@ window.__ModuleLoader__.load({
                 out.customPresets = parsedCustomPresets;
                 any = true;
               }
-              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance']) {
+              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance', 'messageMarquee']) {
                 if (!has(key)) continue;
                 if (typeof settings[key] !== 'boolean') return null;
                 out[key] = settings[key];
@@ -3295,6 +3688,7 @@ window.__ModuleLoader__.load({
               pendingGlass.clear();
               pendingLowMotion = null;
               pendingLowPerformance = null;
+              pendingMessageMarquee = null;
               pendingModelAccent = null;
               pendingCustomPresets = null;
               for (const listener of colorModeListeners) listener();
@@ -3370,6 +3764,11 @@ window.__ModuleLoader__.load({
                 setPendingModelAccent(value);
                 ops.push({ op: 'set', path: ['modelAccent'], value });
               }
+              if (next.messageMarquee !== undefined) {
+                const value = next.messageMarquee === true;
+                setPendingMessageMarquee(value);
+                ops.push({ op: 'set', path: ['messageMarquee'], value });
+              }
               const failed = () => {
                 setFailure(tr('saveFailed'));
                 setNotice('');
@@ -3396,6 +3795,7 @@ window.__ModuleLoader__.load({
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                 ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
+                messageMarquee,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
@@ -3404,6 +3804,7 @@ window.__ModuleLoader__.load({
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
+                messageMarquee: true,
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
                 if (!ok) return;
@@ -3428,7 +3829,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent,
+                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee,
                 },
               };
               try {
@@ -3811,6 +4212,26 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ) : null,
+                // Sent-message ring switch: independent of the composer ring,
+                // only shows/hides the rings on already-sent bubbles.
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-message-marquee-label' }, tr('messageMarqueeLabel')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-message-marquee-hint' }, tr('messageMarqueeHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-message-marquee-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-message-marquee-label',
+                      'aria-describedby': 'dsh-beam-settings-message-marquee-hint',
+                      'aria-checked': messageMarquee ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setMessageMarquee(!messageMarquee),
+                    }),
+                  ),
+                ),
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('span', { className: 'dsh-beam-settings-label' }, tr('backupLabel')),
@@ -4398,10 +4819,17 @@ window.__ModuleLoader__.load({
                 activeThinkingHue = committedHue;
                 const beams = document.querySelectorAll('[data-dsh-composer-beam]');
                 for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                // Sent-message rings follow the same committed hue in thinking mode.
+                for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+                  bubble.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                }
                 return () => {
                   if (activeThinkingHue === committedHue) {
                     activeThinkingHue = '#6ea8fe';
                     for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                    for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
+                      bubble.style.removeProperty('--dsh-beam-thinking-hue');
+                    }
                   }
                 };
               }, [committedHue]);

@@ -33,6 +33,8 @@ export const Config = z.object({
   modelAccent: z.boolean().default(false).volatile(),
   /** Where the border colours come from: 'custom' uses idleColor/busyColor, 'thinking' follows the reasoning effort hue. */
   colorMode: z.string().default('custom').volatile(),
+  /** Show the sent-message marquee ring around user bubbles. Off removes the rings entirely. */
+  messageMarquee: z.boolean().default(true).volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */
