@@ -233,10 +233,7 @@
         if (progress < 1) { successRaf = requestAnimationFrame(tick); return; }
         successRaf = 0;
         setMode('idle');
-        successTimer = setTimeout(function () {
-          successTimer = 0;
-          beam.removeAttribute('data-dsh-beam-success');
-        }, 260);
+        beam.removeAttribute('data-dsh-beam-success');
       }
       successRaf = requestAnimationFrame(tick);
     }, 240);

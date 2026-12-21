@@ -154,7 +154,7 @@ if (!activityRegistered || activityRegistered.opts.name !== 'conversation.input.
 if (!activityHintRegistered || activityHintRegistered.opts.id !== 'dsh-composer-beam-activity-hint') throw new Error('session activity hint not registered');
 if (modelNode.attrs['data-dsh-model-logo'] !== 'deepseek') throw new Error('expected deepseek logo, got ' + modelNode.attrs['data-dsh-model-logo']);
 const styleText = made.styles[0].textContent;
-for (const needle of ['conic-gradient', 'data-state="busy"', 'data-state="leaving"', 'animation-play-state: paused', 'dsh-beam-rgb', 'dsh-beam-glow', 'dsh-beam-cool']) {
+for (const needle of ['conic-gradient', 'data-state="busy"', 'data-state="leaving"', 'animation-play-state: paused', 'dsh-beam-rgb', 'dsh-beam-glow', 'dsh-beam-cool', 'dsh-beam-feedback-success']) {
   if (!styleText.includes(needle)) throw new Error('style missing ' + needle);
 }
 // Regression coverage for the merged PR #5/1.4.7 glow layers:
@@ -192,7 +192,7 @@ if (reducedMotion) {
   console.log('SIM_REDUCED_MOTION_OK', JSON.stringify({ state: 'idle', directBusy: true, noSweepRaf: true }));
   process.exit(0);
 }
-if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring and error-feedback layers');
+if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-success,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring, success arc and error-feedback layers');
 // Startup sweep: mounting into an idle session sweeps the blue look in from the bottom-right.
 if (beam.attrs['data-state'] !== 'starting') throw new Error('expected starting on mount, got ' + beam.attrs['data-state']);
 const origin = parseFloat(beam.style.props['--dsh-composer-beam-origin']);
@@ -252,7 +252,7 @@ if (beam.attrs['data-state'] !== 'busy') throw new Error('busy state left before
 // Stops quickly: RGB must linger for the minimum visible time, then retract in reverse.
 sessionRunning = false; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy to linger');
-if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected success tint to be armed for the reverse wipe');
+if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected success arc to be armed for the reverse wipe');
 advance(699);
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy still just before MIN_VISIBLE');
 if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('success should use the slow reverse wipe, not an overlay');
@@ -276,9 +276,7 @@ for (let i = 0; i < reverseSeen.length; i++) {
 }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after reverse, got ' + beam.attrs['data-state']);
 if (parseFloat(beam.style.props['--dsh-composer-beam-reveal']) > 0.01) throw new Error('reveal not reset after idle');
-if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected the green tint to hold briefly after the wipe');
-advance(500);
-if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('success tint should clear after the hold');
+if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('success arc should clear when leaving ends');
 // Short gap between busy bursts must not drop the busy state.
 sessionRunning = true; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy on second run');

@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
       "  mask-composite: exclude;",
       "  animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease; }",
+      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); }",
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
@@ -119,7 +119,6 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
-      "  transition: opacity var(--dsh-composer-beam-fade) ease, filter 520ms ease;",
       "  will-change: opacity;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
@@ -204,10 +203,6 @@ window.__ModuleLoader__.load({
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "}",
-      // Completion green stays close to the idle palette: a temporary hue shift of
-      // the real idle layer (ring and both halos), then the filter eases back to 0.
-      "[data-composer-card] [data-dsh-composer-beam][data-dsh-beam-success] > .dsh-beam-cool { filter: hue-rotate(-42deg) saturate(1.05) brightness(1.06); }",
-      "[data-composer-card] [data-dsh-composer-beam][data-dsh-beam-success] > .dsh-beam-glow-idle { filter: blur(var(--dsh-beam-glow-blur)) hue-rotate(-42deg) saturate(1.05) brightness(1.06); }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
@@ -224,13 +219,27 @@ window.__ModuleLoader__.load({
       // spinning; their angle animations otherwise repaint conic gradients on
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, { animation-play-state: paused; }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }",
       "@keyframes dsh-beam-feedback-presence { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-success { transition: none; }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; padding: 2.5px; }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 9px rgba(251,113,133,0.9)); }",
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-presence 1300ms ease-out both; }",
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 0deg) + var(--dsh-composer-beam-angle, 0deg)), #fff1f2 0deg, #fb7185 26deg, #fb923c 62deg, transparent 125deg); animation: dsh-composer-beam-spin 850ms cubic-bezier(0.2,0.75,0.25,1) both; }",
+      // Success accent: a short green-cyan arc trails the reveal front while the
+      // real idle blue ring + halos enter behind it. The arc rides the same
+      // --dsh-composer-beam-reveal boundary and disappears when leaving ends.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"][data-dsh-beam-success] > .dsh-beam-feedback-success {",
+      "  opacity: 1;",
+      "  filter: drop-shadow(0 0 9px rgba(94,234,212,0.9));",
+      "  transition: none;",
+      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
+      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"][data-dsh-beam-success] > .dsh-beam-feedback-success::before {",
+      "  background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 98deg) + var(--dsh-composer-beam-reveal, 0deg)), #ecfdf5 0deg, #5eead4 16deg, #67e8f9 44deg, rgba(103,232,249,0.45) 78deg, transparent 104deg);",
+      "}",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
@@ -2785,6 +2794,9 @@ window.__ModuleLoader__.load({
         const glowBusy = document.createElement('span');
         glowBusy.className = 'dsh-beam-glow dsh-beam-glow-busy';
         glowBusy.setAttribute('aria-hidden', 'true');
+        const feedbackSuccess = document.createElement('span');
+        feedbackSuccess.className = 'dsh-beam-feedback dsh-beam-feedback-success';
+        feedbackSuccess.setAttribute('aria-hidden', 'true');
         beam.appendChild(glowIdle);
         beam.appendChild(glowBusy);
         const feedbackError = document.createElement('span');
@@ -2792,6 +2804,7 @@ window.__ModuleLoader__.load({
         feedbackError.setAttribute('aria-hidden', 'true');
         beam.appendChild(cool);
         beam.appendChild(rgb);
+        beam.appendChild(feedbackSuccess);
         beam.appendChild(feedbackError);
         const existing = card.querySelector(':scope > [data-dsh-composer-beam]');
         if (existing !== null) existing.remove();
@@ -2955,22 +2968,16 @@ window.__ModuleLoader__.load({
           pendingBusy = false;
           beam.setAttribute('data-state', 'idle');
           setReveal(0);
+          clearSuccessTint();
           if (resume) {
             // The model started working again while the rainbow was retracting.
             // Finish the retract first, then sweep the rainbow back in from the
             // bottom-right corner instead of refilling from mid-border.
-            clearSuccessTint();
             active = true;
             shownAt = performance.now();
             lastSeen = shownAt;
             beam.setAttribute('data-state', 'busy');
             startSweep();
-          } else if (beam.getAttribute('data-dsh-beam-success') !== null) {
-            if (successHoldTimer !== 0) window.clearTimeout(successHoldTimer);
-            successHoldTimer = window.setTimeout(() => {
-              successHoldTimer = 0;
-              beam.removeAttribute('data-dsh-beam-success');
-            }, 260);
           }
         };
         const applyState = (on) => {
