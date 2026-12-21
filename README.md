@@ -23,7 +23,7 @@
 
 <sub>真实界面截图合成的状态演示 · 空闲 → 忙碌 → 推理强度面板（实际旋转为连续动画）</sub>
 
-**当前版本：v1.4.10-fix1 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.4.11 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
 
 ```sh
 dsh plugin add dsh-composer-beam
@@ -92,10 +92,10 @@ dsh plugin add dsh-composer-beam
 
 ## 安装
 
-**v1.4.10-fix1** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
+**v1.4.11** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
 
-- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.10-fix1`
-- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.10-fix1/dsh-composer-beam-1.4.10-fix1.tgz`
+- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.11`
+- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.11/dsh-composer-beam-1.4.11.tgz`
 - 从 GitHub `main` 安装（最新开发版）：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：把插件包目录作为 bundle 目录加入 DSH 配置档，或通过 `plugin_manager` 的 `install_bundle` 安装。
 
