@@ -213,6 +213,9 @@ window.__ModuleLoader__.load({
       "  [data-dsh-composer-beam] > span { transition: none; }",
       "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
+      // Master switch (default off): hide only the live composer beam/glow.
+      // Settings preview cards keep theirs so the switch still has a preview.
+      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }",
       "}",
       ".dsh-beam-settings {",
       "  display: flex;",
@@ -1899,6 +1902,24 @@ window.__ModuleLoader__.load({
       if (pendingMessageMarquee === value) pendingMessageMarquee = null;
       for (const listener of colorModeListeners) listener();
     }
+    // Composer beam master switch (default off). Visibility is applied in
+    // applyColors below from either the stored snapshot or the optimistic value.
+    let pendingComposerBeam = null;
+    let composerBeamEnabled = false;
+    function readComposerBeam(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingComposerBeam !== null
+        && snapshot.value.composerBeam === pendingComposerBeam) pendingComposerBeam = null;
+      if (pendingComposerBeam !== null) return pendingComposerBeam;
+      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.composerBeam === true);
+    }
+    function setPendingComposerBeam(value) {
+      pendingComposerBeam = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingComposerBeam(value) {
+      if (pendingComposerBeam === value) pendingComposerBeam = null;
+      for (const listener of colorModeListeners) listener();
+    }
     let pendingModelAccent = null;
     function readModelAccent(snapshot) {
       if (snapshot.status === 'ready' && snapshot.value && pendingModelAccent !== null
@@ -2038,7 +2059,7 @@ window.__ModuleLoader__.load({
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
-        description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光，更改会立即生效。',
+        description: '自定义输入框边框颜色；留空时保持默认的蓝紫流光。输入框流光默认关闭，可在本页开启。',
         motionNotice: '当前正在减少动态效果：扫入 / 收回衔接动画不会播放。可在系统辅助功能或本页「低动态模式」里调整。',
         previewText: '输入框预览',
         previewIdle: '空闲',
@@ -2100,6 +2121,8 @@ window.__ModuleLoader__.load({
         modelAccentHint: '使用默认空闲配色时，空闲描边会随当前模型变化；自定义空闲颜色优先。',
         messageMarqueeLabel: '已发送消息的流光',
         messageMarqueeHint: '给已发送的用户消息气泡加一圈跑马灯描边，颜色与旋转状态跟随输入框；关闭后输入框本身的流光不受影响。',
+        composerBeamLabel: '输入框流光',
+        composerBeamHint: '在输入框卡片边缘显示流光与光晕，默认关闭；开启后可在下方调整光晕参数。关闭只隐藏输入框流光，不影响毛玻璃、推理强度面板或已发送消息的流光。',
         backupLabel: '设置备份',
         exportSettings: '导出设置',
         importSettings: '导入设置',
@@ -2145,7 +2168,7 @@ window.__ModuleLoader__.load({
       },
       en: {
         title: 'Composer border beam',
-        description: 'Customize the composer border colors; leave a field empty to keep the default blue-violet beam. Changes apply immediately.',
+        description: 'Customize the composer border colors; leave a field empty to keep the default blue-violet beam. The composer beam is off by default and can be enabled on this page.',
         motionNotice: 'Reduced motion is active: the sweep-in / retract transition is not played. Change your system animation setting or turn off Low-motion mode below.',
         previewText: 'Composer preview',
         previewIdle: 'Idle',
@@ -2207,6 +2230,8 @@ window.__ModuleLoader__.load({
         modelAccentHint: 'With default idle colors, the idle border follows the active model. Custom idle colors take precedence.',
         messageMarqueeLabel: 'Sent-message rings',
         messageMarqueeHint: 'Draw a marquee ring around sent user messages that follows the composer ring’s colors and state. Turning this off leaves the composer ring untouched.',
+        composerBeamLabel: 'Composer beam',
+        composerBeamHint: 'Show the moving border and glow around the composer. Off by default; when enabled, tune the glow below. Turning this off leaves frosted glass, the effort panel and sent-message rings untouched.',
         backupLabel: 'Settings backup',
         exportSettings: 'Export settings',
         importSettings: 'Import settings',
@@ -2984,6 +3009,20 @@ window.__ModuleLoader__.load({
             const applyColors = () => {
               const snapshot = form.getSnapshot();
               const root = document.documentElement || null;
+              // Composer beam master switch: default off until explicitly enabled.
+              // The root-level off switch hides only the live beam, never the
+              // settings preview, and drops stale message-ring phase locks when
+              // the beam is shown or hidden.
+              const beamEnabled = snapshot.status === 'ready' ? readComposerBeam(snapshot) : composerBeamEnabled;
+              if (root !== null) {
+                if (beamEnabled) root.removeAttribute('data-dsh-beam-composer-off');
+                else root.setAttribute('data-dsh-beam-composer-off', '');
+              }
+              if (beamEnabled !== composerBeamEnabled) {
+                composerBeamEnabled = beamEnabled;
+                marqueePhaseLocks = new WeakMap();
+                decorateMessageMarquees();
+              }
               // Mirror the sent-message marquee switch. It shares this effect
               // because both the form snapshot and optimistic listeners notify
               // here, so the rings appear/disappear with the click and roll
@@ -3027,8 +3066,10 @@ window.__ModuleLoader__.load({
             return () => {
               unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
               modelAccentEnabled = false;
+              composerBeamEnabled = false;
               const root = document.documentElement || null;
               if (root !== null) {
+                root.removeAttribute('data-dsh-beam-composer-off');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-model');
@@ -3368,6 +3409,15 @@ window.__ModuleLoader__.load({
               setPendingMessageMarquee(value);
               persistFormSetting('messageMarquee', value, () => clearPendingMessageMarquee(value));
             };
+            const composerBeam = readComposerBeam(snapshot);
+            const setComposerBeam = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              setPendingComposerBeam(value);
+              persistFormSetting('composerBeam', value, () => clearPendingComposerBeam(value));
+            };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
@@ -3683,7 +3733,7 @@ window.__ModuleLoader__.load({
                 out.customPresets = parsedCustomPresets;
                 any = true;
               }
-              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance', 'messageMarquee']) {
+              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance', 'messageMarquee', 'composerBeam']) {
                 if (!has(key)) continue;
                 if (typeof settings[key] !== 'boolean') return null;
                 out[key] = settings[key];
@@ -3699,6 +3749,7 @@ window.__ModuleLoader__.load({
               pendingGlass.clear();
               pendingLowMotion = null;
               pendingLowPerformance = null;
+              pendingComposerBeam = null;
               pendingMessageMarquee = null;
               pendingModelAccent = null;
               pendingCustomPresets = null;
@@ -3770,6 +3821,11 @@ window.__ModuleLoader__.load({
                 setPendingLowPerformance(value);
                 ops.push({ op: 'set', path: ['lowPerformance'], value });
               }
+              if (next.composerBeam !== undefined) {
+                const value = next.composerBeam === true;
+                setPendingComposerBeam(value);
+                ops.push({ op: 'set', path: ['composerBeam'], value });
+              }
               if (next.modelAccent !== undefined) {
                 const value = next.modelAccent === true;
                 setPendingModelAccent(value);
@@ -3806,7 +3862,7 @@ window.__ModuleLoader__.load({
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                 ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
-                messageMarquee,
+                messageMarquee, composerBeam,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
@@ -3815,7 +3871,7 @@ window.__ModuleLoader__.load({
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
-                messageMarquee: true,
+                messageMarquee: true, composerBeam: false,
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
                 if (!ok) return;
@@ -3840,7 +3896,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee,
+                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee, composerBeam,
                 },
               };
               try {
@@ -3986,6 +4042,24 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dsh-beam-settings-card' },
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-composer-beam-label' }, tr('composerBeamLabel')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-composer-beam-hint' }, tr('composerBeamHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-composer-beam-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-composer-beam-label',
+                      'aria-describedby': 'dsh-beam-settings-composer-beam-hint',
+                      'aria-checked': composerBeam ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setComposerBeam(!composerBeam),
+                    }),
+                  ),
+                ),
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label dsh-beam-settings-preset-label' }, tr('presetLabel')),
                   ),
                   h('div', { className: 'dsh-beam-settings-controls dsh-beam-settings-preset-controls' },
@@ -4082,6 +4156,8 @@ window.__ModuleLoader__.load({
                 ),
                 customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: false }) : null,
                 customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }) : null,
+                // Glow is composer-beam-only; hide its controls while the master switch is off.
+                composerBeam ? h(React.Fragment, null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', htmlFor: 'dsh-beam-settings-glow-opacity' }, tr('glowLabel')),
@@ -4147,6 +4223,7 @@ window.__ModuleLoader__.load({
                     renderGlowGeometryRow('glowVerticalLength', 'glowVerticalLength', glowGeometry.glowVerticalLength, 48, 'px',
                       (v) => setGlowGeometry('glowVerticalLength', v)),
                   ),
+                ) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('glassLabel')),

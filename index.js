@@ -35,6 +35,8 @@ export const Config = z.object({
   colorMode: z.string().default('custom').volatile(),
   /** Show the sent-message marquee ring around user bubbles. Off removes the rings entirely. */
   messageMarquee: z.boolean().default(true).volatile(),
+  /** Master switch for the moving composer border. Off by default; other effects stay independent. */
+  composerBeam: z.boolean().default(false).volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */

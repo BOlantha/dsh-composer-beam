@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { createClientHost, installClientGlobals, loadClientModule } from './helpers/client-fixture.mjs';
 
 const reducedMotion = process.argv.includes('--reduced-motion');
 installClientGlobals({ reducedMotion });
+const rootAttrs = new Map();
+document.documentElement.hasAttribute = (key) => rootAttrs.has(key);
+document.documentElement.setAttribute = (key, value) => { rootAttrs.set(key, String(value)); };
+document.documentElement.removeAttribute = (key) => { rootAttrs.delete(key); };
 const loaded = loadClientModule();
 function useState(initial) { return [typeof initial === 'function' ? initial() : initial, () => {}]; }
 const React = {
@@ -27,15 +32,34 @@ const ctx = createClientHost({ slots, form: fakeForm, sessionActivities });
 const plugin = loaded.factory((name) => { if (name === 'react') return React; throw new Error('unexpected ' + name); });
 plugin.apply(ctx);
 if (!section) throw new Error('settings section missing');
+if (!rootAttrs.has('data-dsh-beam-composer-off')) throw new Error('composer beam must default off');
+if (!readFileSync(new URL('../index.js', import.meta.url), 'utf8').includes('composerBeam: z.boolean().default(false).volatile()')) throw new Error('host composerBeam default must be false');
 if (section.opts.id !== 'dsh-composer-beam' || section.opts.order !== 80) throw new Error('bad section options');
 const tree = section.comp({ t: (key) => key });
 const flat = [];
 const walk = (node) => { if (!node) return; if (typeof node === 'string') { flat.push(node); return; } flat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walk(c); };
 walk(tree);
 const text = flat.join(' ');
-for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch']) {
+for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch']) {
   if (!text.includes(needle)) throw new Error('missing UI piece: ' + needle);
 }
+if (text.includes('glowLabel')) throw new Error('glow controls must be hidden when composer beam is off');
+if (!text.includes('\"id\":\"dsh-beam-settings-composer-beam-switch\"')) throw new Error('composer switch missing');
+let composerSwitch = null;
+(function findSwitch(node) {
+  if (!node || typeof node === 'string') return;
+  if (node.props && node.props.id === 'dsh-beam-settings-composer-beam-switch') composerSwitch = node;
+  for (const child of node.children || []) findSwitch(child);
+})(tree);
+if (!composerSwitch) throw new Error('composer switch node missing');
+if (composerSwitch.props['aria-checked'] !== 'false') throw new Error('composer beam switch must default off');
+composerSwitch.props.onClick();
+await Promise.resolve(); await Promise.resolve();
+if (rootAttrs.has('data-dsh-beam-composer-off')) throw new Error('enabling composer beam must remove the root off switch');
+const onFlat = [];
+const walkOn = (node) => { if (!node) return; if (typeof node === 'string') { onFlat.push(node); return; } onFlat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walkOn(c); };
+walkOn(section.comp({ t: (key) => key }));
+if (!onFlat.join(' ').includes('glowLabel')) throw new Error('glow controls should show after enabling composer beam');
 if (reducedMotion && !text.includes('motionNotice')) throw new Error('missing reduced-motion notice');
 if (!reducedMotion && text.includes('motionNotice')) throw new Error('reduced-motion notice should be hidden when motion is allowed');
 if (!activityHint || activityHint.opts.id !== 'dsh-composer-beam-activity-hint') throw new Error('session activity hint slot missing');
