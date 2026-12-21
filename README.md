@@ -19,9 +19,9 @@
 
 <br />
 
-<img src="assets/demo-motion.gif" alt="dsh-composer-beam 动态演示：空闲蓝、忙碌蓝紫与推理强度面板" width="900" />
+<img src="assets/demo-motion.gif" alt="dsh-composer-beam 真实动态演示：空闲蓝、忙碌蓝紫与推理强度面板（描边旋转）" width="900" />
 
-<sub>真实界面截图合成的状态演示 · 空闲 → 忙碌 → 推理强度面板（实际旋转为连续动画）</sub>
+<sub>真实界面截图 + 插件实际流光 CSS 的 9 秒循环动效（描边在 GIF 中实时旋转）· 空闲 → 忙碌 → 推理强度面板</sub>
 
 **当前版本：v1.4.11 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
 
