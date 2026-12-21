@@ -611,8 +611,6 @@ window.__ModuleLoader__.load({
       "  .dsh-beam-settings-hex { flex: 1 1 90px; min-width: 0; }",
       "}",
 ].join('\n');
-    // Claude-style slider panel cues and effort budget copy adapted from dsh-claude-slider
-    // (MIT, Copyright (c) 2026 yicun0316).
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
@@ -4706,8 +4704,8 @@ window.__ModuleLoader__.load({
                     }
                     context.globalAlpha = 1;
                   }
-                  // The dragged thumb is drawn here instead of moving DOM nodes.
-                  // This mirrors dsh-claude-slider's single-rAF canvas approach.
+                  // The dragged thumb is drawn here instead of moving DOM nodes;
+                  // all of its layers repaint in a single rAF pass.
                   if (ratioOnCanvas !== null) {
                     const hueNow = liveHueRef.current || '#6ea8fe';
                     const inset = 15;
