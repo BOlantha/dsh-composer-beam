@@ -57,6 +57,7 @@ const hookState = { refs: [], effects: [], refIndex: 0, effectIndex: 0, pending:
 let registered = null;
 let sessionRunning = false;
 let sessionError = '';
+let sessionContinuation = null;
 const React = {
   Fragment: 'fragment',
   createElement: (type, props, ...children) => ({ type, props, children }),
@@ -70,7 +71,10 @@ const React = {
 };
 function render() {
   hookState.refIndex = 0; hookState.effectIndex = 0; hookState.pending = [];
-  const out = registered.comp({ useSession: (sel) => sel({ sessionId: 'sim-session', running: sessionRunning, lastAgentError: sessionError || null, promptError: null }) });
+  const out = registered.comp({
+    useSession: (sel) => sel({ sessionId: 'sim-session', running: sessionRunning, lastAgentError: sessionError || null, promptError: null }),
+    useProjection: (key) => key === 'conversationContinuation' ? sessionContinuation : undefined,
+  });
   for (const p of hookState.pending) {
     if (!p.changed) continue;
     if (hookState.effects[p.i] && typeof hookState.effects[p.i].cleanup === 'function') hookState.effects[p.i].cleanup();
@@ -327,6 +331,11 @@ sessionRunning = true; render();
 sessionRunning = false; render();
 advance(300);
 if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected success pulse after a clean retry');
+// A model failure may exist only as turn/end error (conversationContinuation),
+// with no lastAgentError/promptError. That must pulse the rose feedback too.
+sessionContinuation = null; sessionRunning = true; render();
+sessionContinuation = 9001; sessionRunning = false; render();
+if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('expected rose pulse for a turn/end model failure');
 for (const e of hookState.effects) if (e && typeof e.cleanup === 'function') e.cleanup();
 if (!beam.removed) throw new Error('beam not removed on cleanup');
 if (timers.size !== 0) throw new Error('timers leaked: ' + timers.size);

@@ -2744,6 +2744,10 @@ window.__ModuleLoader__.load({
       const errorSig = props.useSession(s => s.lastAgentError || (s.promptError
         ? 'prompt:' + s.promptError.op + ':' + (s.promptError.error?.message || s.promptError.error?.code || '')
         : ''));
+      // Most model failures end the turn with `turn/end { reason: error }`; DSH
+      // exposes that failure as the conversationContinuation projection, not via
+      // lastAgentError. Watch both signals so real request failures get feedback.
+      const failureSeq = props.useProjection ? props.useProjection('conversationContinuation') : null;
       const anchorRef = React.useRef(null);
       const syncRef = React.useRef(null);
       const feedbackRef = React.useRef(null);
@@ -3036,13 +3040,17 @@ window.__ModuleLoader__.load({
         const sig = errorSig || '';
         if (prev === null || prev.sessionId !== sessionId) {
           if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
-          feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, runError: false };
+          feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, failureSeq, runError: false };
           return;
         }
         let newError = false;
         if (sig !== prev.errorSig) {
           prev.errorSig = sig;
           if (sig !== '') { prev.runError = true; newError = true; }
+        }
+        if (failureSeq !== prev.failureSeq) {
+          prev.failureSeq = failureSeq;
+          if (failureSeq != null) { prev.runError = true; newError = true; }
         }
         if (running && !prev.wasRunning) {
           prev.runError = false;
@@ -3060,7 +3068,7 @@ window.__ModuleLoader__.load({
           }, 160);
         }
         prev.wasRunning = running;
-      }, [running, sessionId, errorSig]);
+      }, [running, sessionId, errorSig, failureSeq]);
 
       return h('span', { ref: anchorRef, hidden: true, 'aria-hidden': 'true' });
     }
