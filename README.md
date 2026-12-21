@@ -111,6 +111,7 @@ npm test
 node scripts/release.mjs <新版本号>
 ```
 
+首次运行前确认 Git 提交身份已配置（`git config user.name` / `git config user.email`）。
 脚本会校验版本高于当前版本、更新 `package.json` / README / 市场目录 / CHANGELOG 日期，跑完整测试，然后提交、打对应的 `v<新版本号>` tag 并推送；推送 tag 会触发 Trusted Publishing 发布 npm 与 GitHub Release。`--dry-run` 只打印计划，`--no-push` 停在本地提交和 tag。
 
 ## 常见问题

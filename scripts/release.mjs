@@ -56,6 +56,7 @@ if (dirty && !dryRun) fail('工作区不干净，请先提交或清理：\n' + d
 if (!dryRun) {
   const branch = git(['symbolic-ref', '--short', 'HEAD'], { capture: true }).stdout.trim();
   if (branch !== 'main') fail('请先切到 main 分支（当前 ' + branch + '）');
+  if (!git(['config', '--get', 'user.name'], { capture: true }).stdout.trim() || !git(['config', '--get', 'user.email'], { capture: true }).stdout.trim()) fail('请先配置 Git 提交身份：git config user.name <名字> && git config user.email <邮箱>');
   if (git(['rev-parse', '-q', '--verify', 'refs/tags/v' + version], { capture: true }).status === 0) fail('tag v' + version + ' 已存在');
 }
 
