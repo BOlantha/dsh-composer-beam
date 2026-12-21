@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕与毛玻璃，复制主题码即可分享。">
+  <title>在线试色台 · dsh-composer-beam</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>dsh-composer-beam</a>
+  <nav aria-label="主要链接">
+    <a href="https://github.com/BOlantha/dsh-composer-beam">GitHub</a>
+    <a href="https://www.npmjs.com/package/dsh-composer-beam">npm</a>
+    <a class="top-cta" href="https://github.com/BOlantha/dsh-composer-beam#安装">安装</a>
+  </nav>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <p class="eyebrow">DSH COMPOSER BEAM · 在线试色台</p>
+    <h1>先调一圈，<em>再装也不迟。</em></h1>
+    <p class="lede">给 DeepSeek Harness 的输入框换一种流光。选预设、改颜色、拉一拉光晕和毛玻璃——调好以后复制主题码，发给朋友或贴回插件设置。</p>
+    <div class="chips" aria-label="特性">
+      <span>纯前端</span><span>不联网</span><span>不需要安装</span><span>默认关闭</span>
+    </div>
+  </section>
+
+  <section class="studio" aria-label="在线试色台">
+    <div class="preview-panel">
+      <div class="panel-topline">
+        <div class="segmented" role="group" aria-label="预览状态">
+          <button type="button" id="modeIdle" class="is-active" aria-pressed="true">空闲</button>
+          <button type="button" id="modeBusy" aria-pressed="false">忙碌</button>
+        </div>
+        <span class="live-dot"><i></i>实时预览</span>
+      </div>
+      <div class="composer-stage mode-idle" id="stage" data-mode="idle">
+        <span class="ambient ambient-a" aria-hidden="true"></span>
+        <span class="ambient ambient-b" aria-hidden="true"></span>
+        <div class="composer">
+          <div class="ring idle" aria-hidden="true"></div>
+          <div class="ring busy" aria-hidden="true"></div>
+          <div class="composer-content">
+            <div class="placeholder">描述你想要构建的内容，/ 调用指令，@ 文件或对话</div>
+            <div class="toolbar">
+              <span class="round-btn">+</span>
+              <span class="tool-name">工作区内修改 <small>⌄</small></span>
+              <span class="tool-spacer"></span>
+              <span class="tool-model">DeepSeek-V4.1-Flash <small>⌄</small></span>
+              <span class="effort-switch"><i></i>推理 High <small>⌄</small></span>
+              <span class="send-btn" aria-hidden="true">↑</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="preview-note">配色与外观来自插件内置预设。空闲环 9 秒 / 忙碌环 3.2 秒一圈，在页面中实时旋转。</p>
+    </div>
+
+    <aside class="control-panel" aria-label="外观调整">
+      <section class="control-group">
+        <div class="group-head"><h2>外观预设</h2><span>选一个起点</span></div>
+        <div id="presetButtons" class="preset-grid"></div>
+      </section>
+      <section class="control-group">
+        <div class="group-head"><h2>配色</h2><span>点色块改色</span></div>
+        <div class="color-row"><span>空闲环</span><div id="idleSwatches" class="swatches"></div></div>
+        <div class="color-row"><span>忙碌环</span><div id="busySwatches" class="swatches"></div></div>
+      </section>
+      <section class="control-group">
+        <div class="group-head"><h2>质感</h2><span>实时生效</span></div>
+        <label class="slider-row"><span>光晕强度 <output id="glowOut">0.30</output></span><input id="glowInput" type="range" min="0" max="1" step="0.05"></label>
+        <label class="slider-row"><span>毛玻璃不透明度 <output id="opacityOut">60%</output></span><input id="opacityInput" type="range" min="0" max="100" step="1"></label>
+        <label class="slider-row"><span>模糊强度 <output id="blurOut">18px</output></span><input id="blurInput" type="range" min="0" max="40" step="1"></label>
+        <label class="slider-row"><span>饱和度 <output id="satOut">145%</output></span><input id="satInput" type="range" min="0" max="200" step="5"></label>
+      </section>
+      <section class="control-group theme-share">
+        <label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
+        <div class="button-row">
+          <button type="button" class="primary" id="copyTheme">复制主题码</button>
+          <button type="button" id="copyInstall">复制安装命令</button>
+        </div>
+        <label class="code-label" for="themeCode">当前主题码</label>
+        <textarea id="themeCode" class="code-box" readonly rows="3" spellcheck="false" aria-label="当前主题码"></textarea>
+        <details class="import-box">
+          <summary>导入朋友的主题码</summary>
+          <textarea id="importCode" class="code-box" rows="3" spellcheck="false" placeholder="粘贴 dsh-beam:v1: 开头的主题码"></textarea>
+          <button type="button" id="applyImport">应用主题码</button>
+        </details>
+      </section>
+    </aside>
+  </section>
+
+  <section class="howto">
+    <div class="step"><span>01</span><h2>复制主题码</h2><p>调好颜色和质感，点击「复制主题码」。</p></div>
+    <div class="step"><span>02</span><h2>贴进 DSH</h2><p>在插件设置里打开「导入主题码」，粘贴并应用。</p></div>
+    <div class="step"><span>03</span><h2>打开流光</h2><p>如果还没开，记得在设置顶部打开「输入框流光」。</p></div>
+  </section>
+
+  <p class="footnote">这是外观的在线预览。推理强度面板、已发送消息流光、任务条等完整效果，安装后在 DSH 里体验。 <a href="https://github.com/BOlantha/dsh-composer-beam">查看源码</a> · <a href="https://github.com/BOlantha/dsh-composer-beam#安装">安装说明</a></p>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 [![CI](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-composer-beam?style=flat-square&label=npm%20downloads&color=F59E0B)](https://www.npmjs.com/package/dsh-composer-beam)
 
-[安装](#安装) · [功能](#功能) · [设置](#设置) · [兼容与边界](#兼容与边界) · [常见问题](#常见问题) · [更新日志](CHANGELOG.md)
+[在线试玩](https://bolantha.github.io/dsh-composer-beam/) · [安装](#安装) · [功能](#功能) · [设置](#设置) · [兼容与边界](#兼容与边界) · [常见问题](#常见问题) · [更新日志](CHANGELOG.md)
 
 <br />
 
@@ -37,6 +37,9 @@ dsh plugin add dsh-composer-beam
 - **五套外观 + 自定义预设**：默认 / 极光 / 雾蓝 / 暮紫 / 暗夜一键套用；支持自定义 1–7 色、毛玻璃、光晕，并保存最多 8 套预设。
 - **已发送消息流光**：用户气泡也有同状态、同配色、同相位的跑马灯描边，可独立开关（默认开启）。
 - **其它细节**：模型 Logo、待处理卡片琥珀流光、活动提示胶囊、任务条扫光、设置导入导出。
+- **主题码分享**：把当前外观压成一段 `dsh-beam:v1:…` 主题码发给朋友，或粘贴朋友的主题码一键导入为预设并应用。
+- **在线试色台**：不安装也能在 [网页里试色](https://bolantha.github.io/dsh-composer-beam/)：改颜色、光晕和毛玻璃，实时预览并复制主题码。
+- **结束反馈**：开启输入框流光后，一轮工作正常完成会闪一圈绿色流光，出现错误会闪玫红色流光。
 - **性能与适配**：低动态 / 低性能模式、系统减弱动态效果、`forced-colors` 高对比度；纯 Web UI，无网络请求、无遥测。
 
 <img src="assets/preset-gallery-v2.png" alt="五套内置外观：默认、极光、雾蓝、暮紫、暗夜" width="920" />
@@ -68,6 +71,7 @@ dsh plugin add dsh-composer-beam
 | 毛玻璃 | 不透明度、模糊强度、饱和度 |
 | 低动态 / 低性能 | 停掉动画，或降低模糊与外发光开销 |
 | 已发送消息的流光 | 独立开关，**默认开启** |
+| 主题码 | 复制当前外观给朋友；粘贴主题码导入为预设并立即应用 |
 | 设置备份 | JSON 导入 / 导出；恢复默认后约 8 秒内可撤销 |
 
 ## 兼容与边界

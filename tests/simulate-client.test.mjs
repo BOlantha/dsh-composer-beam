@@ -16,6 +16,7 @@ globalThis.window = {
   __ModuleLoader__: { load(def) { loaded = def; } },
   matchMedia: () => ({ matches: reducedMotion }),
   setTimeout(fn, ms) { const id = ++timerSeq; timers.set(id, { fn, at: fakeNow + ms }); return id; },
+  clearTimeout(id) { timers.delete(id); },
 };
 globalThis.setTimeout = globalThis.window.setTimeout;
 globalThis.clearTimeout = (id) => { timers.delete(id); };
@@ -55,6 +56,7 @@ if (!loaded || loaded.id !== 'dsh-composer-beam') throw new Error('id mismatch')
 const hookState = { refs: [], effects: [], refIndex: 0, effectIndex: 0, pending: [] };
 let registered = null;
 let sessionRunning = false;
+let sessionError = '';
 const React = {
   Fragment: 'fragment',
   createElement: (type, props, ...children) => ({ type, props, children }),
@@ -68,7 +70,7 @@ const React = {
 };
 function render() {
   hookState.refIndex = 0; hookState.effectIndex = 0; hookState.pending = [];
-  const out = registered.comp({ useSession: (sel) => sel({ running: sessionRunning }) });
+  const out = registered.comp({ useSession: (sel) => sel({ sessionId: 'sim-session', running: sessionRunning, lastAgentError: sessionError || null, promptError: null }) });
   for (const p of hookState.pending) {
     if (!p.changed) continue;
     if (hookState.effects[p.i] && typeof hookState.effects[p.i].cleanup === 'function') hookState.effects[p.i].cleanup();
@@ -190,7 +192,7 @@ if (reducedMotion) {
   console.log('SIM_REDUCED_MOTION_OK', JSON.stringify({ state: 'idle', directBusy: true, noSweepRaf: true }));
   process.exit(0);
 }
-if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb') throw new Error('expected glow-idle+glow-busy+cool+rgb layers');
+if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-success,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring and feedback layers');
 // Startup sweep: mounting into an idle session sweeps the blue look in from the bottom-right.
 if (beam.attrs['data-state'] !== 'starting') throw new Error('expected starting on mount, got ' + beam.attrs['data-state']);
 const origin = parseFloat(beam.style.props['--dsh-composer-beam-origin']);
@@ -251,6 +253,7 @@ sessionRunning = false; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy to linger');
 advance(699);
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy still just before MIN_VISIBLE');
+if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected green success pulse after a run completes');
 advance(1);
 // Hold elapsed: state is leaving while the reverse reveal plays.
 if (beam.attrs['data-state'] !== 'leaving') throw new Error('expected leaving state during reverse, got ' + beam.attrs['data-state']);
@@ -311,6 +314,19 @@ if (!(restartReveal < 40)) throw new Error('busy should restart from origin, got
 sessionRunning = false; render();
 for (let i = 0; i < 80 && beam.attrs['data-state'] !== 'idle'; i++) { advance(50); rts += 50; if (rafQueue.size > 0) stepRaf(rts); }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle at end, got ' + beam.attrs['data-state']);
+// A run ending with a fresh agent error pulses the rose feedback, not success.
+sessionRunning = true; render();
+sessionError = 'simulated failure'; render();
+if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('expected rose error pulse');
+sessionRunning = false; render();
+advance(300);
+if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('error pulse must not be replaced by success');
+// A later clean run clears the previous error and completes with the green pulse.
+sessionError = ''; render();
+sessionRunning = true; render();
+sessionRunning = false; render();
+advance(300);
+if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected success pulse after a clean retry');
 for (const e of hookState.effects) if (e && typeof e.cleanup === 'function') e.cleanup();
 if (!beam.removed) throw new Error('beam not removed on cleanup');
 if (timers.size !== 0) throw new Error('timers leaked: ' + timers.size);

@@ -208,11 +208,23 @@ window.__ModuleLoader__.load({
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
+      "@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 10% { opacity: 1; } 45% { opacity: 0.35; } 62% { opacity: 0.95; } 100% { opacity: 0; } }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-success { filter: drop-shadow(0 0 5px rgba(52,211,153,0.65)); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 5px rgba(251,113,133,0.65)); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-success::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #34d399 0deg, #6ee7b7 70deg, rgba(110,231,183,0.2) 140deg, rgba(52,211,153,0.1) 230deg, #34d399 360deg); }",
+      "[data-dsh-composer-beam] > .dsh-beam-feedback-error::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #fb7185 0deg, #fb923c 70deg, rgba(251,146,60,0.18) 155deg, rgba(251,113,133,0.12) 240deg, #fb7185 360deg); }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success { animation: dsh-beam-feedback-flash 1300ms ease-out both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-flash 1500ms ease-out both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success::before { animation: dsh-composer-beam-spin 1300ms linear both; }",
+      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { animation: dsh-composer-beam-spin 900ms linear both; }",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
       "  [data-dsh-composer-beam] > span { transition: none; }",
       "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
+      "  [data-dsh-composer-beam] > .dsh-beam-feedback { animation: none !important; opacity: 0 !important; }",
       // Master switch (default off): hide only the live composer beam/glow.
       // Settings preview cards keep theirs so the switch still has a preview.
       ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }",
@@ -412,6 +424,11 @@ window.__ModuleLoader__.load({
       "  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent);",
       "}",
       ".dsh-beam-settings-hex:disabled { opacity: 0.5; cursor: default; }",
+      ".dsh-beam-settings-theme-panel { display: flex; flex-direction: column; gap: 8px; padding: 0 0 16px; }",
+      ".dsh-beam-settings-theme-code { box-sizing: border-box; width: 100%; min-height: 62px; padding: 8px 10px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; line-height: 16px; resize: vertical; outline: none; }",
+      ".dsh-beam-settings-theme-code:focus-visible { border-color: var(--dsw-alias-state-business-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-business-primary) 25%, transparent); }",
+      ".dsh-beam-settings-theme-code:disabled { opacity: 0.5; cursor: default; }",
+      ".dsh-beam-settings-theme-actions { display: flex; justify-content: flex-end; gap: 8px; }",
       ".dsh-beam-settings-reset {",
       "  height: 32px;",
       "  padding: 0 10px;",
@@ -1124,6 +1141,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span { transition: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span::before, :root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-feedback { animation: none !important; opacity: 0 !important; }",
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb-ripple { display: none; }",
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb { transition: none; }",
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-thumb-core { animation: none; transition: none; }",
@@ -2132,6 +2150,18 @@ window.__ModuleLoader__.load({
         exportDone: '设置已导出为 dsh-composer-beam-settings.json。',
         presetSaveCurrent: '保存当前外观',
         presetNamePlaceholder: '预设名称',
+        themeCodeLabel: '主题码',
+        themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码。只分享颜色、光晕与毛玻璃，不包含开关。',
+        themeCodeCopy: '复制当前主题',
+        themeCodeImport: '导入主题码',
+        themeCodeCopied: '主题码已复制，去分享吧。',
+        themeCodeManualCopy: '主题码已生成，请在上方文本框手动复制。',
+        themeCodeImported: '主题码已导入并应用。',
+        themeCodeInvalid: '主题码无效或已损坏。',
+        themeCodePlaceholder: '粘贴 dsh-beam:v1: 开头的主题码',
+        themeCodeConfirm: '导入并应用',
+        themeCodeCopyAgain: '再次复制',
+        themeCodeDefaultName: '我的流光',
         presetSave: '保存',
         presetCancel: '取消',
         removePreset: '删除预设',
@@ -2241,6 +2271,18 @@ window.__ModuleLoader__.load({
         exportDone: 'Settings exported as dsh-composer-beam-settings.json.',
         presetSaveCurrent: 'Save current look',
         presetNamePlaceholder: 'Preset name',
+        themeCodeLabel: 'Theme code',
+        themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code. Shares colors, glow and glass only, never switches.',
+        themeCodeCopy: 'Copy current theme',
+        themeCodeImport: 'Import theme code',
+        themeCodeCopied: 'Theme code copied — share away.',
+        themeCodeManualCopy: 'Theme code generated. Copy it from the box above.',
+        themeCodeImported: 'Theme code imported and applied.',
+        themeCodeInvalid: 'That theme code is invalid or damaged.',
+        themeCodePlaceholder: 'Paste a theme code starting with dsh-beam:v1:',
+        themeCodeConfirm: 'Import and apply',
+        themeCodeCopyAgain: 'Copy again',
+        themeCodeDefaultName: 'My glow',
         presetSave: 'Save',
         presetCancel: 'Cancel',
         removePreset: 'Delete preset',
@@ -2579,6 +2621,87 @@ window.__ModuleLoader__.load({
       }
       return normalizeCustomPresets(source);
     }
+    // theme-code:begin
+    // Self-contained codec shared with the static playground and unit tests.
+    // A code carries one shareable look, never toggles or any other settings.
+    const THEME_CODE_PREFIX = 'dsh-beam:v1:';
+    function encodeThemeCode(preset) {
+      const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
+      if (preset.colorMode === 'thinking') payload.m = 'thinking';
+      if (preset.appearance) payload.a = preset.appearance;
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return THEME_CODE_PREFIX + encoded;
+    }
+    function normalizeThemeHex(input) {
+      if (typeof input !== 'string') return '';
+      const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(input.trim());
+      if (!match) return '';
+      const value = match[1].toLowerCase();
+      return '#' + (value.length === 3 ? value.replace(/./g, ch => ch + ch) : value);
+    }
+    function normalizeThemeColors(value) {
+      if (!Array.isArray(value) || value.length > 7) return null;
+      const out = [];
+      for (const entry of value) {
+        if (typeof entry !== 'string') return null;
+        const hex = normalizeThemeHex(entry);
+        if (hex === '') return null;
+        out.push(hex);
+      }
+      return out;
+    }
+    function clampThemeNumber(value, min, max, round) {
+      return Math.max(min, Math.min(max, Math.round(value * round) / round));
+    }
+    function parseThemeCode(input) {
+      if (typeof input !== 'string' || input.length > 8192) return null;
+      const start = input.indexOf(THEME_CODE_PREFIX);
+      if (start < 0) return null;
+      const tail = input.slice(start + THEME_CODE_PREFIX.length).replace(/\s+/g, '');
+      const raw = (tail.match(/^[A-Za-z0-9_-]+/) || [''])[0];
+      if (raw === '') return null;
+      try {
+        const pad = '='.repeat((4 - raw.length % 4) % 4);
+        const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/') + pad);
+        const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        if (!data || typeof data !== 'object' || Array.isArray(data) || data.v !== 1) return null;
+        const name = typeof data.n === 'string' ? data.n.trim().slice(0, 16) : '';
+        const idle = normalizeThemeColors(data.i);
+        const busy = normalizeThemeColors(data.b);
+        if (!name || idle === null || busy === null) return null;
+        if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
+        let appearance;
+        if (data.a !== undefined) {
+          if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
+          const a = data.a;
+          const numbers = ['glowOpacity', 'glowSideSize', 'glowSideLength', 'glowVerticalSize', 'glowVerticalLength', 'glassOpacity', 'glassBlur', 'glassSaturation'];
+          if (numbers.some(key => typeof a[key] !== 'number' || !Number.isFinite(a[key]))) return null;
+          if (typeof a.glass !== 'boolean' || (a.glowGeometryMode !== 'linked' && a.glowGeometryMode !== 'separate')) return null;
+          appearance = {
+            glowOpacity: clampThemeNumber(a.glowOpacity, 0, 1, 100),
+            glowGeometryMode: a.glowGeometryMode,
+            glass: a.glass,
+            glowSideSize: clampThemeNumber(a.glowSideSize, 0, 100, 1),
+            glowSideLength: clampThemeNumber(a.glowSideLength, 0, 48, 1),
+            glowVerticalSize: clampThemeNumber(a.glowVerticalSize, 0, 100, 1),
+            glowVerticalLength: clampThemeNumber(a.glowVerticalLength, 0, 48, 1),
+            glassOpacity: clampThemeNumber(a.glassOpacity, 0, 100, 1),
+            glassBlur: clampThemeNumber(a.glassBlur, 0, 40, 1),
+            glassSaturation: clampThemeNumber(a.glassSaturation, 0, 200, 1),
+          };
+        }
+        if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
+        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', ...(appearance ? { appearance } : {}) };
+      } catch {
+        return null;
+      }
+    }
+    // theme-code:end
+
     let pendingCustomPresets = null;
     function readCustomPresets(snapshot) {
       if (pendingCustomPresets !== null && snapshot.status === 'ready'
@@ -2617,8 +2740,15 @@ window.__ModuleLoader__.load({
 
     function ComposerBeam(props) {
       const running = props.useSession(s => s.running === true);
+      const sessionId = props.useSession(s => s.sessionId);
+      const errorSig = props.useSession(s => s.lastAgentError || (s.promptError
+        ? 'prompt:' + s.promptError.op + ':' + (s.promptError.error?.message || s.promptError.error?.code || '')
+        : ''));
       const anchorRef = React.useRef(null);
       const syncRef = React.useRef(null);
+      const feedbackRef = React.useRef(null);
+      const feedbackStateRef = React.useRef(null);
+      const successTimerRef = React.useRef(0);
 
       React.useEffect(() => {
         const anchor = anchorRef.current;
@@ -2646,12 +2776,34 @@ window.__ModuleLoader__.load({
         glowBusy.setAttribute('aria-hidden', 'true');
         beam.appendChild(glowIdle);
         beam.appendChild(glowBusy);
+        const feedbackSuccess = document.createElement('span');
+        feedbackSuccess.className = 'dsh-beam-feedback dsh-beam-feedback-success';
+        feedbackSuccess.setAttribute('aria-hidden', 'true');
+        const feedbackError = document.createElement('span');
+        feedbackError.className = 'dsh-beam-feedback dsh-beam-feedback-error';
+        feedbackError.setAttribute('aria-hidden', 'true');
         beam.appendChild(cool);
         beam.appendChild(rgb);
+        beam.appendChild(feedbackSuccess);
+        beam.appendChild(feedbackError);
         const existing = card.querySelector(':scope > [data-dsh-composer-beam]');
         if (existing !== null) existing.remove();
         beam.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         card.appendChild(beam);
+        // Completion / failure pulse (success green, error rose). The attribute
+        // is removed after the fade by this timer, then re-added on the next
+        // event after a reflow so CSS restarts the same animation.
+        let feedbackTimer = 0;
+        feedbackRef.current = (kind) => {
+          if (feedbackTimer !== 0) { window.clearTimeout(feedbackTimer); feedbackTimer = 0; }
+          beam.removeAttribute('data-dsh-beam-feedback');
+          void beam.offsetWidth;
+          beam.setAttribute('data-dsh-beam-feedback', kind);
+          feedbackTimer = window.setTimeout(() => {
+            feedbackTimer = 0;
+            beam.removeAttribute('data-dsh-beam-feedback');
+          }, kind === 'error' ? 1600 : 1400);
+        };
 
         // Geometry helpers: point on the rounded-rect border at a given arc length,
         // starting at the bottom-right corner and going clockwise (bottom edge first).
@@ -2865,9 +3017,12 @@ window.__ModuleLoader__.load({
         return () => {
           reverseToken += 1;
           syncRef.current = null;
+          feedbackRef.current = null;
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
+          if (feedbackTimer !== 0) clearTimeout(feedbackTimer);
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
           beam.remove();
         };
       }, []);
@@ -2875,6 +3030,37 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (syncRef.current !== null) syncRef.current(running);
       }, [running]);
+
+      React.useEffect(() => {
+        const prev = feedbackStateRef.current;
+        const sig = errorSig || '';
+        if (prev === null || prev.sessionId !== sessionId) {
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
+          feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, runError: false };
+          return;
+        }
+        let newError = false;
+        if (sig !== prev.errorSig) {
+          prev.errorSig = sig;
+          if (sig !== '') { prev.runError = true; newError = true; }
+        }
+        if (running && !prev.wasRunning) {
+          prev.runError = false;
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
+        }
+        if (newError) {
+          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
+          if (feedbackRef.current !== null) feedbackRef.current('error');
+        }
+        if (prev.wasRunning && !running && !prev.runError) {
+          if (successTimerRef.current !== 0) window.clearTimeout(successTimerRef.current);
+          successTimerRef.current = window.setTimeout(() => {
+            successTimerRef.current = 0;
+            if (feedbackRef.current !== null) feedbackRef.current('success');
+          }, 160);
+        }
+        prev.wasRunning = running;
+      }, [running, sessionId, errorSig]);
 
       return h('span', { ref: anchorRef, hidden: true, 'aria-hidden': 'true' });
     }
@@ -3090,6 +3276,8 @@ window.__ModuleLoader__.load({
             const [busyText, setBusyText] = React.useState(joinColorList(busyList));
             const [failure, setFailure] = React.useState('');
             const [notice, setNotice] = React.useState('');
+            const [themePanel, setThemePanel] = React.useState(null);
+            const [themeCodeDraft, setThemeCodeDraft] = React.useState('');
             const [reducedMotionActive, setReducedMotionActive] = React.useState(() => prefersReducedMotion());
             const [presetNaming, setPresetNaming] = React.useState(false);
             const [presetNameDraft, setPresetNameDraft] = React.useState('');
@@ -3618,6 +3806,76 @@ window.__ModuleLoader__.load({
               if (source.appearance) copy.appearance = { ...source.appearance };
               saveCustomPresets(customPresets.concat(copy));
             };
+            const writeThemeClipboard = (text) => {
+              try {
+                if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                  const result = navigator.clipboard.writeText(text);
+                  return result && typeof result.then === 'function' ? result.then(() => true, () => false) : Promise.resolve(true);
+                }
+              } catch { /* clipboard unavailable: the visible textarea is the fallback */ }
+              return Promise.resolve(false);
+            };
+            const shareCurrentTheme = () => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              const active = APPEARANCE_PRESETS.concat(customPresets).find(presetActive);
+              const name = active ? (active.labelKey ? tr(active.labelKey) : active.name) : tr('themeCodeDefaultName');
+              const code = encodeThemeCode({
+                name,
+                idle: idleColors.slice(),
+                busy: busyColors.slice(),
+                colorMode,
+                appearance: {
+                  glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
+                  glass: glassSettings.glass, glassOpacity: glassSettings.glassOpacity,
+                  glassBlur: glassSettings.glassBlur, glassSaturation: glassSettings.glassSaturation,
+                },
+              });
+              setThemeCodeDraft(code);
+              setThemePanel('share');
+              writeThemeClipboard(code).then(ok => { setNotice(ok ? tr('themeCodeCopied') : tr('themeCodeManualCopy')); });
+            };
+            const copyThemeAgain = () => {
+              if (disabled) return;
+              writeThemeClipboard(themeCodeDraft).then(ok => { setFailure(''); setNotice(ok ? tr('themeCodeCopied') : tr('themeCodeManualCopy')); });
+            };
+            const openThemeImport = () => {
+              if (disabled) return;
+              setFailure('');
+              setNotice('');
+              setThemeCodeDraft('');
+              setThemePanel('import');
+              focusLater('dsh-beam-settings-theme-code');
+            };
+            const closeThemePanel = () => {
+              setThemePanel(null);
+              setThemeCodeDraft('');
+              setFailure('');
+            };
+            const importThemeCode = () => {
+              if (disabled) return;
+              const imported = parseThemeCode(themeCodeDraft);
+              if (imported === null) { setFailure(tr('themeCodeInvalid')); return; }
+              if (customPresets.length >= MAX_CUSTOM_PRESETS) { setFailure(tr('presetLimit')); return; }
+              let name = imported.name;
+              if (customPresets.some(preset => preset.name === name)) {
+                const suffix = ' ' + tr('presetCopySuffix');
+                name = name.slice(0, Math.max(0, CUSTOM_PRESET_NAME_MAX - suffix.length)) + suffix;
+              }
+              const preset = {
+                id: 'shared-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                name, idle: imported.idle.slice(), busy: imported.busy.slice(),
+              };
+              if (imported.appearance) preset.appearance = { ...imported.appearance };
+              setFailure('');
+              saveCustomPresets(customPresets.concat(preset));
+              applyPreset(preset);
+              if (imported.colorMode === 'thinking') setColorMode('thinking');
+              setThemePanel(null);
+              setThemeCodeDraft('');
+              setNotice(tr('themeCodeImported'));
+            };
             const renderPresetManager = () => {
               if (!presetManaging || customPresets.length === 0) return null;
               return h('div', { className: 'dsh-beam-settings-preset-manager', role: 'group', 'aria-label': tr('presetManagerLabel') },
@@ -3762,6 +4020,8 @@ window.__ModuleLoader__.load({
               setPresetRenamingId(null);
               setPresetRenameDraft('');
               clearPending();
+              setThemePanel(null);
+              setThemeCodeDraft('');
               setFailure('');
               setNotice('');
               const ops = [];
@@ -4125,6 +4385,50 @@ window.__ModuleLoader__.load({
                   ),
                 ),
                 presetManaging ? renderPresetManager() : null,
+                h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('span', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-theme-code-label' }, tr('themeCodeLabel')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-theme-code-hint' }, tr('themeCodeHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', id: 'dsh-beam-settings-theme-share', className: 'dsh-beam-settings-reset',
+                      disabled, 'aria-describedby': 'dsh-beam-settings-theme-code-hint',
+                      onClick: shareCurrentTheme,
+                    }, tr('themeCodeCopy')),
+                    h('button', {
+                      type: 'button', id: 'dsh-beam-settings-theme-import-toggle', className: 'dsh-beam-settings-reset',
+                      disabled, 'aria-describedby': 'dsh-beam-settings-theme-code-hint',
+                      onClick: openThemeImport,
+                    }, tr('themeCodeImport')),
+                  ),
+                ),
+                themePanel !== null ? h('div', { className: 'dsh-beam-settings-theme-panel' },
+                  h('textarea', {
+                    id: 'dsh-beam-settings-theme-code', className: 'dsh-beam-settings-theme-code',
+                    value: themeCodeDraft, rows: 3, spellCheck: false, disabled,
+                    readOnly: themePanel === 'share',
+                    placeholder: themePanel === 'import' ? tr('themeCodePlaceholder') : '',
+                    'aria-label': tr('themeCodeLabel'),
+                    onChange: event => setThemeCodeDraft(event.target.value),
+                    onFocus: event => { if (themePanel === 'share') { try { event.currentTarget.select(); } catch { /* selection is a convenience */ } } },
+                  }),
+                  h('div', { className: 'dsh-beam-settings-theme-actions' },
+                    themePanel === 'share'
+                      ? h('button', {
+                        type: 'button', id: 'dsh-beam-settings-theme-copy-again', className: 'dsh-beam-settings-reset',
+                        disabled, onClick: copyThemeAgain,
+                      }, tr('themeCodeCopyAgain'))
+                      : h('button', {
+                        type: 'button', id: 'dsh-beam-settings-theme-confirm', className: 'dsh-beam-settings-reset',
+                        disabled, onClick: importThemeCode,
+                      }, tr('themeCodeConfirm')),
+                    h('button', {
+                      type: 'button', id: 'dsh-beam-settings-theme-cancel', className: 'dsh-beam-settings-reset',
+                      disabled, onClick: closeThemePanel,
+                    }, tr('presetCancel')),
+                  ),
+                ) : null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),

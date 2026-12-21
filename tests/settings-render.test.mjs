@@ -40,7 +40,7 @@ const flat = [];
 const walk = (node) => { if (!node) return; if (typeof node === 'string') { flat.push(node); return; } flat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walk(c); };
 walk(tree);
 const text = flat.join(' ');
-for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch']) {
+for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch', 'dsh-beam-settings-theme-share', 'dsh-beam-settings-theme-import-toggle']) {
   if (!text.includes(needle)) throw new Error('missing UI piece: ' + needle);
 }
 if (text.includes('glowLabel')) throw new Error('glow controls must be hidden when composer beam is off');
