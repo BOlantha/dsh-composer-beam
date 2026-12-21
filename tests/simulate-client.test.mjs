@@ -252,6 +252,7 @@ if (beam.attrs['data-state'] !== 'busy') throw new Error('busy state left before
 // Stops quickly: RGB must linger for the minimum visible time, then retract in reverse.
 sessionRunning = false; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy to linger');
+if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected success tint to be armed for the reverse wipe');
 advance(699);
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy still just before MIN_VISIBLE');
 if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('success should use the slow reverse wipe, not an overlay');
@@ -275,6 +276,9 @@ for (let i = 0; i < reverseSeen.length; i++) {
 }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after reverse, got ' + beam.attrs['data-state']);
 if (parseFloat(beam.style.props['--dsh-composer-beam-reveal']) > 0.01) throw new Error('reveal not reset after idle');
+if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('expected the green tint to hold briefly after the wipe');
+advance(500);
+if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('success tint should clear after the hold');
 // Short gap between busy bursts must not drop the busy state.
 sessionRunning = true; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy on second run');
@@ -320,6 +324,7 @@ sessionRunning = true; render();
 sessionError = 'simulated failure'; render();
 if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('expected rose error pulse');
 sessionRunning = false; render();
+if (beam.attrs['data-dsh-beam-success'] !== undefined) throw new Error('error completion must not tint success');
 advance(300);
 if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('error pulse must not be replaced by success');
 // Let the rose pulse expire, then a clean retry should end with the slow busy→blue wipe and no error overlay.
@@ -327,6 +332,7 @@ advance(1400);
 sessionError = ''; render();
 sessionRunning = true; render();
 sessionRunning = false; render();
+if (beam.attrs['data-dsh-beam-success'] === undefined) throw new Error('clean retry should arm the success tint');
 advance(3000);
 for (let i = 0; i < 60 && (rafQueue.size > 0 || timers.size > 0); i++) { rts += 50; stepRaf(rts); advance(50); }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after clean retry wipe, got ' + beam.attrs['data-state']);

@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
       "  mask-composite: exclude;",
       "  animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;",
       "}",
-      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); }",
+      "[data-dsh-composer-beam] > .dsh-beam-cool { opacity: var(--dsh-composer-beam-ring-opacity); transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease; }",
       "[data-dsh-composer-beam] > .dsh-beam-cool::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "}",
@@ -119,6 +119,7 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);",
       "  --dsh-beam-glow-gain: 1.7;",
       "  filter: blur(var(--dsh-beam-glow-blur));",
+      "  transition: opacity var(--dsh-composer-beam-fade) ease, filter 700ms ease;",
       "  will-change: opacity;",
       "}",
       "[data-dsh-composer-beam] > .dsh-beam-glow::before {",
@@ -192,7 +193,23 @@ window.__ModuleLoader__.load({
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
       "}",
+      // During the busy→idle reveal the halos follow the same wipe front as the ring.
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle {",
+      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
+      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
+      "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
+      "  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));",
+      "}",
+      // Completion green stays close to the idle palette: a temporary hue shift of
+      // the real idle layer (ring and both halos), then the filter eases back to 0.
+      "[data-composer-card] [data-dsh-composer-beam][data-dsh-beam-success] > .dsh-beam-cool { filter: hue-rotate(-42deg) saturate(1.05) brightness(1.06); }",
+      "[data-composer-card] [data-dsh-composer-beam][data-dsh-beam-success] > .dsh-beam-glow-idle { filter: blur(var(--dsh-beam-glow-blur)) hue-rotate(-42deg) saturate(1.05) brightness(1.06); }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy {",
       "  opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));",
@@ -2780,11 +2797,21 @@ window.__ModuleLoader__.load({
         if (existing !== null) existing.remove();
         beam.style.setProperty('--dsh-beam-thinking-hue', activeThinkingHue);
         card.appendChild(beam);
-        // Completion / failure pulse (success green, error rose). The attribute
-        // is removed after the fade by this timer, then re-added on the next
-        // event after a reflow so CSS restarts the same animation.
+        // Error feedback is a rose sweep overlay. Success feedback instead tints
+        // the real idle ring + halos for the duration of the slow busy→idle wipe,
+        // then eases the hue back to the original idle palette.
         let feedbackTimer = 0;
+        let successHoldTimer = 0;
+        const clearSuccessTint = () => {
+          if (successHoldTimer !== 0) { window.clearTimeout(successHoldTimer); successHoldTimer = 0; }
+          beam.removeAttribute('data-dsh-beam-success');
+        };
         feedbackRef.current = (kind) => {
+          if (kind === 'success') {
+            if (!prefersReducedMotion()) beam.setAttribute('data-dsh-beam-success', '');
+            return;
+          }
+          clearSuccessTint();
           if (feedbackTimer !== 0) { window.clearTimeout(feedbackTimer); feedbackTimer = 0; }
           beam.removeAttribute('data-dsh-beam-feedback');
           void beam.offsetWidth;
@@ -2792,7 +2819,7 @@ window.__ModuleLoader__.load({
           feedbackTimer = window.setTimeout(() => {
             feedbackTimer = 0;
             beam.removeAttribute('data-dsh-beam-feedback');
-          }, kind === 'error' ? 1600 : 1400);
+          }, 1600);
         };
 
         // Geometry helpers: point on the rounded-rect border at a given arc length,
@@ -2932,15 +2959,23 @@ window.__ModuleLoader__.load({
             // The model started working again while the rainbow was retracting.
             // Finish the retract first, then sweep the rainbow back in from the
             // bottom-right corner instead of refilling from mid-border.
+            clearSuccessTint();
             active = true;
             shownAt = performance.now();
             lastSeen = shownAt;
             beam.setAttribute('data-state', 'busy');
             startSweep();
+          } else if (beam.getAttribute('data-dsh-beam-success') !== null) {
+            if (successHoldTimer !== 0) window.clearTimeout(successHoldTimer);
+            successHoldTimer = window.setTimeout(() => {
+              successHoldTimer = 0;
+              beam.removeAttribute('data-dsh-beam-success');
+            }, 460);
           }
         };
         const applyState = (on) => {
           if (on) {
+            clearSuccessTint();
             leaving = false;
             pendingBusy = false;
             beam.setAttribute('data-state', 'busy');
@@ -3013,26 +3048,36 @@ window.__ModuleLoader__.load({
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
           if (feedbackTimer !== 0) clearTimeout(feedbackTimer);
+          if (successHoldTimer !== 0) clearTimeout(successHoldTimer);
           beam.remove();
         };
       }, []);
 
-      React.useEffect(() => {
-        if (syncRef.current !== null) syncRef.current(running);
-      }, [running]);
-
+      // This effect is intentionally before the running sync below: on a clean
+      // stop it marks the success tint before sync starts the busy→idle wipe.
       React.useEffect(() => {
         const prev = feedbackStateRef.current;
         const sig = errorSig || '';
         if (prev === null || prev.sessionId !== sessionId) {
-          feedbackStateRef.current = { sessionId, errorSig: sig };
+          feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, runError: false };
           return;
         }
+        let newError = false;
         if (sig !== prev.errorSig) {
           prev.errorSig = sig;
-          if (sig !== '' && feedbackRef.current !== null) feedbackRef.current('error');
+          if (sig !== '') { prev.runError = true; newError = true; }
         }
+        if (running && !prev.wasRunning) prev.runError = false;
+        if (newError && feedbackRef.current !== null) feedbackRef.current('error');
+        if (prev.wasRunning && !running && !prev.runError && feedbackRef.current !== null) {
+          feedbackRef.current('success');
+        }
+        prev.wasRunning = running;
       }, [running, sessionId, errorSig]);
+
+      React.useEffect(() => {
+        if (syncRef.current !== null) syncRef.current(running);
+      }, [running]);
 
       return h('span', { ref: anchorRef, hidden: true, 'aria-hidden': 'true' });
     }

@@ -203,6 +203,7 @@
     if (successRaf) { cancelAnimationFrame(successRaf); successRaf = 0; }
     if (successTimer) { clearTimeout(successTimer); successTimer = 0; }
     beam.removeAttribute('data-dsh-beam-feedback');
+    beam.removeAttribute('data-dsh-beam-success');
     if (feedbackTimer) { clearTimeout(feedbackTimer); feedbackTimer = 0; }
   }
   function playFeedback() {
@@ -219,6 +220,7 @@
   $('playSuccess').addEventListener('click', function () {
     stopSuccessWipe();
     setMode('busy');
+    beam.setAttribute('data-dsh-beam-success', '');
     successTimer = setTimeout(function () {
       successTimer = 0;
       beam.setAttribute('data-state', 'leaving');
@@ -231,6 +233,10 @@
         if (progress < 1) { successRaf = requestAnimationFrame(tick); return; }
         successRaf = 0;
         setMode('idle');
+        successTimer = setTimeout(function () {
+          successTimer = 0;
+          beam.removeAttribute('data-dsh-beam-success');
+        }, 460);
       }
       successRaf = requestAnimationFrame(tick);
     }, 240);
