@@ -33,7 +33,7 @@ const flat = [];
 const walk = (node) => { if (!node) return; if (typeof node === 'string') { flat.push(node); return; } flat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walk(c); };
 walk(tree);
 const text = flat.join(' ');
-for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card']) {
+for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch']) {
   if (!text.includes(needle)) throw new Error('missing UI piece: ' + needle);
 }
 if (reducedMotion && !text.includes('motionNotice')) throw new Error('missing reduced-motion notice');

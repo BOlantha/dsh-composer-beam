@@ -1491,7 +1491,7 @@ window.__ModuleLoader__.load({
       let animations;
       try {
         animations = root.getAnimations({ subtree: true });
-      } catch (error) {
+      } catch {
         return null;
       }
       for (const animation of animations) {
