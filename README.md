@@ -76,7 +76,17 @@
 npm test
 ```
 
-测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`；再通过 npm Trusted Publishing（OIDC，无长期 token）执行 `npm publish --provenance` 发布到 npm，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
+测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达、真实 `EffortPanel` 的悬停 / 移出 / 点击交互，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`；再通过 npm Trusted Publishing（OIDC，无长期 token）执行 `npm publish --provenance` 发布到 npm，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
+
+### 发版
+
+先在 `CHANGELOG.md` 的 `## 未发布（main）` 写下变更，再执行：
+
+```sh
+node scripts/release.mjs <新版本号>
+```
+
+脚本会校验版本高于当前版本、更新 `package.json` / README / 市场目录 / CHANGELOG 日期，跑完整测试，然后提交、打 `v1.4.10` tag 并推送；推送 tag 会触发 Trusted Publishing 发布 npm 与 GitHub Release。`--dry-run` 只打印计划，`--no-push` 停在本地提交和 tag。
 
 ## 常见问题
 

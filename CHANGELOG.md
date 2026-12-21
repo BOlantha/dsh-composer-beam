@@ -1,3 +1,11 @@
+# 更新记录
+
+## 未发布（main）
+
+- 新增真实交互行为测试：挂载实际 `EffortPanel`，验证悬停仅改变面板预览、不改变顶栏文字 / 提示 / 强调色，鼠标移出后恢复，点击后才提交并更新顶栏。
+- 新增一键发版脚本 `scripts/release.mjs`：校验版本、更新 package / README / 目录 / CHANGELOG、跑测试、提交、打 tag 并推送；支持 `--dry-run` 与 `--no-push`。
+- 修复 CHANGELOG 顶层标题在 1.4.9 发版文本中缺失的问题。
+
 ## 1.4.9（2026-12-21）
 
 - 发布流程接入 npm Trusted Publishing（GitHub Actions OIDC）：推送 `v*` tag 后自动跑测试、`npm publish --provenance` 发布 npm，并创建带版本号和稳定别名 `dsh-composer-beam.tgz` 的 GitHub Release；不再依赖长期 npm token。
