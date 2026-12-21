@@ -16,6 +16,7 @@
     "locale/*.json",
     "README.md",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "icon.svg",
     "assets",
     "screenshots.json",
@@ -57,7 +58,7 @@
     "smooth-drag",
     "canvas"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BOlantha/dsh-composer-beam.git"

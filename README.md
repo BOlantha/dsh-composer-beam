@@ -11,7 +11,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-composer-beam?style=flat-square&label=version&color=4D6BFE)](https://www.npmjs.com/package/dsh-composer-beam)
 [![DSH Plugin](https://img.shields.io/badge/DSH-Web%20UI%20Plugin-22C55E?style=flat-square)](#兼容与边界)
 [![DSH Plugin Market](https://img.shields.io/badge/DSH%20Plugin%20Market-listed-0EA5E9?style=flat-square)](https://awesome-dsh-plugin.com/p/BOlantha/dsh-composer-beam/)
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 [![CI](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BOlantha/dsh-composer-beam/actions/workflows/ci.yml)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-composer-beam?style=flat-square&label=npm%20downloads&color=F59E0B)](https://www.npmjs.com/package/dsh-composer-beam)
 
@@ -19,11 +19,17 @@
 
 <br />
 
-<img src="assets/screenshot-effort.png" alt="dsh-composer-beam 预览：输入框流光边框与推理强度面板" width="820" />
+<img src="assets/demo-motion.gif" alt="dsh-composer-beam 动态演示：空闲蓝、忙碌蓝紫与推理强度面板" width="900" />
 
-<sub>真实 DSH 界面截图 · 推理强度面板（High 档）与输入框流光</sub>
+<sub>真实界面截图合成的状态演示 · 空闲 → 忙碌 → 推理强度面板（实际旋转为连续动画）</sub>
 
-**当前版本：v1.4.10-fix1 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.4.10-fix1 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
+
+```sh
+dsh plugin add dsh-composer-beam
+```
+
+<sub>一条命令安装最新版 · 也可以到下方「安装」复制精确版本或 GitHub Release 地址</sub>
 
 </div>
 
@@ -39,6 +45,12 @@
 | 模型思考 / 输出 / 调用工具时的忙碌态 | 空闲态 |
 
 <sub>截图为真实 DSH 界面（预览图已清理对话背景，仅保留输入框与面板）。</sub>
+
+### 五套内置外观
+
+<img src="assets/preset-gallery.png" alt="五套内置外观：默认、极光、雾蓝、暮紫、暗夜" width="920" />
+
+<sub>配色示意：颜色、光晕与毛玻璃参数取自内置预设。五套均可一键切换，也可以继续自定义并保存自己的预设。</sub>
 
 ## 为什么值得一试
 
@@ -131,4 +143,10 @@ node scripts/release.mjs <新版本号>
 
 - 光效气质参考 Gemini 的雾感「neural expressive」设计；不使用 Gemini 的品牌色或素材。
 - 模型品牌标志来自 MIT 许可的 @lobehub/icons 静态集与 CC0 的 simple-icons（Gemini）。
-- 本项目以 [MIT License](LICENSE) 发布。
+- 本项目自 **1.4.11** 起以 [GNU GPL v3.0 or later](LICENSE) 发布；此前版本仍按 MIT 发布。第三方归属与许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 收录授权
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库并展示插件信息。
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
