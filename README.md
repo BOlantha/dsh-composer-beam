@@ -23,7 +23,7 @@
 
 <sub>真实 DSH 界面截图 · 推理强度面板（High 档）与输入框流光</sub>
 
-**当前版本：v1.4.10 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.4.10-fix1 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
 
 </div>
 
@@ -78,10 +78,10 @@
 
 ## 安装
 
-**v1.4.10** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
+**v1.4.10-fix1** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
 
-- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.10`
-- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.10/dsh-composer-beam-1.4.10.tgz`
+- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.10-fix1`
+- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.10-fix1/dsh-composer-beam-1.4.10-fix1.tgz`
 - 从 GitHub `main` 安装（最新开发版）：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：把插件包目录作为 bundle 目录加入 DSH 配置档，或通过 `plugin_manager` 的 `install_bundle` 安装。
 
