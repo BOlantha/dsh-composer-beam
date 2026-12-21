@@ -25,6 +25,8 @@
   var busySwatches = $('busySwatches');
   var toastTimer = 0;
   var feedbackTimer = 0;
+  var successRaf = 0;
+  var successTimer = 0;
 
   function toast(message) {
     toastEl.textContent = message;
@@ -197,19 +199,46 @@
     } else fallback();
   }
 
-  function playFeedback(kind) {
+  function stopSuccessWipe() {
+    if (successRaf) { cancelAnimationFrame(successRaf); successRaf = 0; }
+    if (successTimer) { clearTimeout(successTimer); successTimer = 0; }
+    beam.removeAttribute('data-dsh-beam-feedback');
+    if (feedbackTimer) { clearTimeout(feedbackTimer); feedbackTimer = 0; }
+  }
+  function playFeedback() {
     beam.removeAttribute('data-dsh-beam-feedback');
     void beam.offsetWidth;
-    beam.setAttribute('data-dsh-beam-feedback', kind);
+    beam.setAttribute('data-dsh-beam-feedback', 'error');
     if (feedbackTimer) clearTimeout(feedbackTimer);
-    feedbackTimer = setTimeout(function () { feedbackTimer = 0; beam.removeAttribute('data-dsh-beam-feedback'); }, kind === 'error' ? 1600 : 1400);
+    feedbackTimer = setTimeout(function () { feedbackTimer = 0; beam.removeAttribute('data-dsh-beam-feedback'); }, 1600);
   }
-  $('playSuccess').addEventListener('click', function () { playFeedback('success'); });
-  $('playError').addEventListener('click', function () { playFeedback('error'); });
+  $('playError').addEventListener('click', function () {
+    stopSuccessWipe();
+    playFeedback();
+  });
+  $('playSuccess').addEventListener('click', function () {
+    stopSuccessWipe();
+    setMode('busy');
+    successTimer = setTimeout(function () {
+      successTimer = 0;
+      beam.setAttribute('data-state', 'leaving');
+      var start = 0;
+      var duration = 1600;
+      function tick(now) {
+        if (!start) start = now;
+        var progress = Math.min(1, (now - start) / duration);
+        beam.style.setProperty('--dsh-composer-beam-reveal', ((1 - progress) * 360).toFixed(2) + 'deg');
+        if (progress < 1) { successRaf = requestAnimationFrame(tick); return; }
+        successRaf = 0;
+        setMode('idle');
+      }
+      successRaf = requestAnimationFrame(tick);
+    }, 240);
+  });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
-  $('modeIdle').addEventListener('click', function () { setMode('idle'); });
-  $('modeBusy').addEventListener('click', function () { setMode('busy'); });
+  $('modeIdle').addEventListener('click', function () { stopSuccessWipe(); setMode('idle'); });
+  $('modeBusy').addEventListener('click', function () { stopSuccessWipe(); setMode('busy'); });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {
       state.appearance[item[1]] = Number(e.target.value); if (item[1] !== 'glowOpacity') state.appearance.glass = true; state.preset = null; syncSliders(); paint();

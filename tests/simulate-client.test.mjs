@@ -192,7 +192,7 @@ if (reducedMotion) {
   console.log('SIM_REDUCED_MOTION_OK', JSON.stringify({ state: 'idle', directBusy: true, noSweepRaf: true }));
   process.exit(0);
 }
-if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-success,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring and feedback layers');
+if (beam.children.map(c => c.className).join(',') !== 'dsh-beam-glow dsh-beam-glow-idle,dsh-beam-glow dsh-beam-glow-busy,dsh-beam-cool,dsh-beam-rgb,dsh-beam-feedback dsh-beam-feedback-error') throw new Error('expected glow, ring and error-feedback layers');
 // Startup sweep: mounting into an idle session sweeps the blue look in from the bottom-right.
 if (beam.attrs['data-state'] !== 'starting') throw new Error('expected starting on mount, got ' + beam.attrs['data-state']);
 const origin = parseFloat(beam.style.props['--dsh-composer-beam-origin']);
@@ -231,6 +231,7 @@ const expectedAt = (p) => {
 };
 if (rafQueue.size === 0) throw new Error('sweep rAF not scheduled');
 const SWEEP_MS = 320;
+const REVERSE_SWEEP_MS = 1600;
 const reveals = [];
 const times = [];
 stepRaf(0);
@@ -253,14 +254,14 @@ sessionRunning = false; render();
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy to linger');
 advance(699);
 if (beam.attrs['data-state'] !== 'busy') throw new Error('expected busy still just before MIN_VISIBLE');
-if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected green success pulse after a run completes');
+if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('success should use the slow reverse wipe, not an overlay');
 advance(1);
 // Hold elapsed: state is leaving while the reverse reveal plays.
 if (beam.attrs['data-state'] !== 'leaving') throw new Error('expected leaving state during reverse, got ' + beam.attrs['data-state']);
 if (parseFloat(beam.style.props['--dsh-composer-beam-reveal']) < 359) throw new Error('reveal was not full before exit');
 const reverseSeen = [];
 let rts = ts;
-for (let i = 0; i < 14 && rafQueue.size > 0; i++) {
+for (let i = 0; i < 40 && rafQueue.size > 0; i++) {
   rts += 50;
   stepRaf(rts);
   reverseSeen.push(parseFloat(beam.style.props['--dsh-composer-beam-reveal']));
@@ -268,7 +269,7 @@ for (let i = 0; i < 14 && rafQueue.size > 0; i++) {
 if (!(reverseSeen.length >= 5)) throw new Error('reverse animation did not advance');
 if (!(reverseSeen[reverseSeen.length - 1] < reverseSeen[0])) throw new Error('reveal did not shrink during reverse');
 for (let i = 0; i < reverseSeen.length; i++) {
-  const back = Math.max(0, 1 - i * 50 / SWEEP_MS);
+  const back = Math.max(0, 1 - i * 50 / REVERSE_SWEEP_MS);
   const exp = back <= 0 ? 0 : back >= 1 ? 360 : expectedAt(back);
   if (Math.abs(reverseSeen[i] - exp) > 0.5) throw new Error('reverse reveal ' + reverseSeen[i] + ' != expected ' + exp + ' (i=' + i + ')');
 }
@@ -286,7 +287,7 @@ const runningDuringGap = parseFloat(beam.style.props['--dsh-composer-beam-reveal
 if (!(runningDuringGap > 0 && runningDuringGap <= 360)) throw new Error('brief gap reset the active sweep unexpectedly: ' + runningDuringGap);
 sessionRunning = false; render();
 advance(3000);
-for (let i = 0; i < 16 && rafQueue.size > 0; i++) { rts += 50; stepRaf(rts); }
+for (let i = 0; i < 60 && rafQueue.size > 0; i++) { rts += 50; stepRaf(rts); }
 if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after final hold, got ' + beam.attrs['data-state']);
 // Mid-retract busy: the reverse must finish first, then a fresh forward sweep starts from the origin.
 // Leave any queued frames/timers from earlier sections idle first.
@@ -321,14 +322,17 @@ if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('expected 
 sessionRunning = false; render();
 advance(300);
 if (beam.attrs['data-dsh-beam-feedback'] !== 'error') throw new Error('error pulse must not be replaced by success');
-// A later clean run clears the previous error and completes with the green pulse.
+// Let the rose pulse expire, then a clean retry should end with the slow busy→blue wipe and no error overlay.
+advance(1400);
 sessionError = ''; render();
 sessionRunning = true; render();
 sessionRunning = false; render();
-advance(300);
-if (beam.attrs['data-dsh-beam-feedback'] !== 'success') throw new Error('expected success pulse after a clean retry');
+advance(3000);
+for (let i = 0; i < 60 && (rafQueue.size > 0 || timers.size > 0); i++) { rts += 50; stepRaf(rts); advance(50); }
+if (beam.attrs['data-state'] !== 'idle') throw new Error('expected idle after clean retry wipe, got ' + beam.attrs['data-state']);
+if (beam.attrs['data-dsh-beam-feedback'] !== undefined) throw new Error('clean retry should not replay the error overlay');
 for (const e of hookState.effects) if (e && typeof e.cleanup === 'function') e.cleanup();
 if (!beam.removed) throw new Error('beam not removed on cleanup');
 if (timers.size !== 0) throw new Error('timers leaked: ' + timers.size);
 if (rafQueue.size !== 0) throw new Error('rAF leaked: ' + rafQueue.size);
-console.log('SIM_OK', JSON.stringify({ slot: registered.opts.name, styleInjected: made.styles.length, busyFromRunning: true, minVisibleMs: 700, lingerMs: 260, sweepMs: SWEEP_MS, originAngle: +origin.toFixed(2), reverseExit: true, cleanup: true }));
+console.log('SIM_OK', JSON.stringify({ slot: registered.opts.name, styleInjected: made.styles.length, busyFromRunning: true, minVisibleMs: 700, lingerMs: 260, sweepMs: SWEEP_MS, reverseSweepMs: REVERSE_SWEEP_MS, originAngle: +origin.toFixed(2), reverseExit: true, cleanup: true }));

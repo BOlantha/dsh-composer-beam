@@ -211,11 +211,8 @@ window.__ModuleLoader__.load({
       "@keyframes dsh-beam-feedback-presence { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; padding: 2.5px; }",
-      "[data-dsh-composer-beam] > .dsh-beam-feedback-success { filter: drop-shadow(0 0 9px rgba(52,211,153,0.9)); }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 9px rgba(251,113,133,0.9)); }",
-      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success { animation: dsh-beam-feedback-presence 1200ms ease-out both; }",
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-presence 1300ms ease-out both; }",
-      "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success::before { background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 0deg) + var(--dsh-composer-beam-angle, 0deg)), #f0fdf4 0deg, #4ade80 26deg, #34d399 62deg, transparent 125deg); animation: dsh-composer-beam-spin 850ms cubic-bezier(0.2,0.75,0.25,1) both; }",
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { background: conic-gradient(from calc(var(--dsh-composer-beam-origin, 0deg) + var(--dsh-composer-beam-angle, 0deg)), #fff1f2 0deg, #fb7185 26deg, #fb923c 62deg, transparent 125deg); animation: dsh-composer-beam-spin 850ms cubic-bezier(0.2,0.75,0.25,1) both; }",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
@@ -2746,7 +2743,6 @@ window.__ModuleLoader__.load({
       const syncRef = React.useRef(null);
       const feedbackRef = React.useRef(null);
       const feedbackStateRef = React.useRef(null);
-      const successTimerRef = React.useRef(0);
 
       React.useEffect(() => {
         const anchor = anchorRef.current;
@@ -2774,15 +2770,11 @@ window.__ModuleLoader__.load({
         glowBusy.setAttribute('aria-hidden', 'true');
         beam.appendChild(glowIdle);
         beam.appendChild(glowBusy);
-        const feedbackSuccess = document.createElement('span');
-        feedbackSuccess.className = 'dsh-beam-feedback dsh-beam-feedback-success';
-        feedbackSuccess.setAttribute('aria-hidden', 'true');
         const feedbackError = document.createElement('span');
         feedbackError.className = 'dsh-beam-feedback dsh-beam-feedback-error';
         feedbackError.setAttribute('aria-hidden', 'true');
         beam.appendChild(cool);
         beam.appendChild(rgb);
-        beam.appendChild(feedbackSuccess);
         beam.appendChild(feedbackError);
         const existing = card.querySelector(':scope > [data-dsh-composer-beam]');
         if (existing !== null) existing.remove();
@@ -2863,6 +2855,7 @@ window.__ModuleLoader__.load({
         if (resize !== null) resize.observe(card);
 
         const SWEEP_MS = 320;
+        const REVERSE_SWEEP_MS = 1600;
         let sweepRaf = 0;
         let reverseToken = 0;
         const setReveal = (deg) => beam.style.setProperty('--dsh-composer-beam-reveal', deg.toFixed(2) + 'deg');
@@ -2873,7 +2866,7 @@ window.__ModuleLoader__.load({
         };
         // Animate the reveal wedge between two angles along border arc length so
         // the sweep front moves at constant perimeter speed in either direction.
-        const animateReveal = (fromDeg, toDeg, token) => {
+        const animateReveal = (fromDeg, toDeg, token, durationMs = SWEEP_MS) => {
           if (sweepRaf !== 0) { cancelAnimationFrame(sweepRaf); sweepRaf = 0; }
           const reduced = prefersReducedMotion();
           const g = geometry();
@@ -2888,7 +2881,7 @@ window.__ModuleLoader__.load({
           const tick = (ts) => {
             if (token !== reverseToken) { sweepRaf = 0; return; }
             if (t0 < 0) t0 = ts;
-            const progress = Math.min(1, (ts - t0) / SWEEP_MS);
+            const progress = Math.min(1, (ts - t0) / durationMs);
             const p = fromP + (toP - fromP) * progress;
             let delta;
             if (p >= 1) delta = 360;
@@ -2913,7 +2906,7 @@ window.__ModuleLoader__.load({
         const startReverse = (done) => {
           reverseToken += 1;
           const token = reverseToken;
-          const animated = animateReveal(currentReveal(), 0, token);
+          const animated = animateReveal(currentReveal(), 0, token, REVERSE_SWEEP_MS);
           if (!animated) { done(); return; }
           const watch = () => {
             if (token !== reverseToken) return;
@@ -3020,7 +3013,6 @@ window.__ModuleLoader__.load({
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
           if (feedbackTimer !== 0) clearTimeout(feedbackTimer);
-          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
           beam.remove();
         };
       }, []);
@@ -3033,31 +3025,13 @@ window.__ModuleLoader__.load({
         const prev = feedbackStateRef.current;
         const sig = errorSig || '';
         if (prev === null || prev.sessionId !== sessionId) {
-          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
-          feedbackStateRef.current = { sessionId, wasRunning: running, errorSig: sig, runError: false };
+          feedbackStateRef.current = { sessionId, errorSig: sig };
           return;
         }
-        let newError = false;
         if (sig !== prev.errorSig) {
           prev.errorSig = sig;
-          if (sig !== '') { prev.runError = true; newError = true; }
+          if (sig !== '' && feedbackRef.current !== null) feedbackRef.current('error');
         }
-        if (running && !prev.wasRunning) {
-          prev.runError = false;
-          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
-        }
-        if (newError) {
-          if (successTimerRef.current !== 0) { window.clearTimeout(successTimerRef.current); successTimerRef.current = 0; }
-          if (feedbackRef.current !== null) feedbackRef.current('error');
-        }
-        if (prev.wasRunning && !running && !prev.runError) {
-          if (successTimerRef.current !== 0) window.clearTimeout(successTimerRef.current);
-          successTimerRef.current = window.setTimeout(() => {
-            successTimerRef.current = 0;
-            if (feedbackRef.current !== null) feedbackRef.current('success');
-          }, 160);
-        }
-        prev.wasRunning = running;
       }, [running, sessionId, errorSig]);
 
       return h('span', { ref: anchorRef, hidden: true, 'aria-hidden': 'true' });
