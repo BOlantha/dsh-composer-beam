@@ -4,7 +4,7 @@
 
 为 DeepSeek Harness 的消息输入框加一圈会呼吸、会思考、也会提醒你「该确认了」的流光。空闲、忙碌、推理档位、待处理事项各有自己的光效，不只是换个颜色。
 
-**当前版本：v1.4.8 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.4.9 · DSH Web UI 插件 · MIT · 纯前端 · 不联网 / 无遥测**
 
 ![推理强度面板](assets/screenshot-effort.png)
 
@@ -53,10 +53,10 @@
 
 ## 安装
 
-**v1.4.8** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
+**v1.4.9** 已发布到 GitHub Release 和 npm，下面这些功能都包含在其中。
 
-- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.8`
-- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.8/dsh-composer-beam-1.4.8.tgz`
+- 从 npm 安装（推荐国内网络）：`dsh plugin add dsh-composer-beam@1.4.9`
+- 从 GitHub Release 安装（备用）：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.4.9/dsh-composer-beam-1.4.9.tgz`
 - 从 GitHub `main` 安装（最新开发版）：`dsh plugin add github:BOlantha/dsh-composer-beam`
 - 从本地目录：把插件包目录作为 bundle 目录加入 DSH 配置档，或通过 `plugin_manager` 的 `install_bundle` 安装。
 
@@ -76,7 +76,7 @@
 npm test
 ```
 
-测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release（不发布 npm）。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
+测试覆盖设置页渲染与减少动态效果提示、客户端注册和状态机扫入 / 收回动画、以及内外两层 `::before` / `::after` 光带的暂停与降级规则、减少动态效果下的状态直达，以及 effort 悬停隔离的源码契约；GitHub Actions 在 Node 22 和 24 上运行。推送 `v*` tag 后，`.github/workflows/release.yml` 会校验版本、跑测试、执行 `npm pack`；再通过 npm Trusted Publishing（OIDC，无长期 token）执行 `npm publish --provenance` 发布到 npm，并把带版本号的包和稳定别名 `dsh-composer-beam.tgz` 一起上传到 GitHub Release。插件市场使用 `releases/latest/download/dsh-composer-beam.tgz` 检查并安装最新正式版，因此每次发版必须保留这个稳定别名。
 
 ## 常见问题
 

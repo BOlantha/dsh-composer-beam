@@ -1,10 +1,9 @@
-# 更新记录
+## 1.4.9（2026-12-21）
 
-## 未发布（main）
-
-- GitHub Release 现在同时上传带版本号的文件和稳定别名 `dsh-composer-beam.tgz`；插件市场条目使用 `releases/latest/download/dsh-composer-beam.tgz` 后，dsh-market 才能对比已安装的旧版并提示更新。发布工作流也会自动上传这两个资产。
-- 新增 GitHub Release 工作流：推送 `v*` tag 自动校验 `package.json` 版本、执行 `npm test`、打包并上传 tgz 到 GitHub Release（不碰 npm）。
+- 发布流程接入 npm Trusted Publishing（GitHub Actions OIDC）：推送 `v*` tag 后自动跑测试、`npm publish --provenance` 发布 npm，并创建带版本号和稳定别名 `dsh-composer-beam.tgz` 的 GitHub Release；不再依赖长期 npm token。
+- GitHub Release 同时上传带版本号的文件和稳定别名 `dsh-composer-beam.tgz`；市场条目使用 `releases/latest/download/dsh-composer-beam.tgz` 后，dsh-market 才能对比已安装的旧版并提示更新。
 - 将客户端回归测试纳入仓库（设置页渲染 / 减少动态效果提示 / 状态机扫入与收回 / 减少动态效果下的状态直达 / 内外两层 `::after` 光带暂停与降级规则 / effort 悬停隔离契约），添加 `npm test` 与 GitHub Actions CI（Node 22 / 24）。
+- 本版客户端运行时代码与 1.4.8 相同；主要更新为可复现测试、CI 与发布链路。
 
 ## 1.4.8（2026-12-21）
 
