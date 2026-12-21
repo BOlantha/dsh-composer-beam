@@ -39,7 +39,10 @@ jobs:
           # so dsh-market can detect future published updates.
           cp "$FILE" dsh-composer-beam.tgz
       - name: Publish to npm with Trusted Publishing
-        run: npm publish --provenance --access public
+        # npm requires an explicit dist-tag for prerelease versions (for example
+        # 1.4.10-fix1); keep it on latest so `dsh plugin add dsh-composer-beam`
+        # and the market's npm latest lookup see the hotfix.
+        run: npm publish --provenance --access public --tag latest
       - name: Create or update the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
