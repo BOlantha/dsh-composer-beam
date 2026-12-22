@@ -5694,15 +5694,20 @@ window.__ModuleLoader__.load({
                 if (!active) { setPlace(null); return undefined; }
                 let observer = null;
                 let observedCard = null;
+                let frame = 0;
+                let last = null;
                 const update = () => {
                   const hint = hintRef.current;
                   if (!hint) return;
                   let card = null;
-                  for (const item of document.querySelectorAll('[data-composer-card]')) {
+                  for (const item of document.querySelectorAll('[data-composer-card]:not(.dsh-beam-settings-preview-card)')) {
                     const rect = item.getBoundingClientRect();
                     if (rect.width > 0 && rect.height > 0) card = item;
                   }
-                  if (!card) { setPlace(null); return; }
+                  if (!card) {
+                    if (last !== null) { last = null; setPlace(null); }
+                    return;
+                  }
                   if (observer !== null && observedCard !== card) {
                     observer.disconnect();
                     observer.observe(card);
@@ -5713,18 +5718,27 @@ window.__ModuleLoader__.load({
                   const height = hint.offsetHeight;
                   let left = rect.right - width - 22;
                   left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-                  setPlace({ left, top: rect.top - height / 2 });
+                  const top = rect.top - height / 2;
+                  if (last !== null && Math.abs(last.left - left) < 0.5 && Math.abs(last.top - top) < 0.5) return;
+                  last = { left, top };
+                  setPlace({ left, top });
+                };
+                const tick = () => {
+                  frame = requestAnimationFrame(tick);
+                  update();
                 };
                 window.addEventListener('resize', update);
                 window.addEventListener('scroll', update, true);
                 if (typeof ResizeObserver === 'function') observer = new ResizeObserver(update);
                 update();
+                if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick);
                 return () => {
+                  if (frame !== 0) cancelAnimationFrame(frame);
                   window.removeEventListener('resize', update);
                   window.removeEventListener('scroll', update, true);
                   if (observer !== null) observer.disconnect();
                 };
-              }, [active, hintText]);
+              }, [active, hintText, sessionId]);
               if (!active) return null;
               const openSessionPanel = () => {
                 let toggle = null;

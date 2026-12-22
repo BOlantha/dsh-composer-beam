@@ -69,4 +69,10 @@ const walkHint = (node) => { if (!node) return; if (typeof node === 'string') { 
 walkHint(hintTree);
 const hintText = hintFlat.join(' ');
 for (const needle of ['dsh-beam-activity-hint', '自动电脑操作 1']) { if (!hintText.includes(needle)) throw new Error('missing activity hint piece: ' + needle); }
+const clientSource = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
+const hintStart = clientSource.indexOf('function ActivityHint(props)');
+const hintBlock = clientSource.slice(hintStart, hintStart + 12000);
+if (hintStart < 0 || !hintBlock.includes("document.querySelectorAll('[data-composer-card]:not(.dsh-beam-settings-preview-card)')")) throw new Error('activity hint must ignore the settings preview composer');
+if (!hintBlock.includes('requestAnimationFrame(tick)')) throw new Error('activity hint must keep tracking the live composer after layout changes');
+if (!hintBlock.includes('[active, hintText, sessionId]')) throw new Error('activity hint must re-bind when the session changes');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });

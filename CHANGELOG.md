@@ -4,6 +4,7 @@
 
 - 发布流程：新增 `scripts/release-followup.mjs` 与 `RELEASING.md`，发版后可自动同步本地 DSH 开发副本，并检查 npm / GitHub Release / awesome-dsh-plugin PR / dsh-plugin.org issue 与页面状态。
 - 小窗口底栏恢复自然换行：内容不拥挤时保持单行；放不下时右侧控制区自动折到下一行并留 6px 行距，不再强制 `nowrap`。
+- 活动提示胶囊「自动电脑操作 1」改为每帧跟踪实时输入框，切换会话时重新绑定；不再把设置页预览卡片当锚点，避免布局变化后停在旧位置。
 
 ## 1.5.0（2026-12-22）
 
