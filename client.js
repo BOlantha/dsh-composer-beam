@@ -634,8 +634,8 @@ window.__ModuleLoader__.load({
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 8px !important; row-gap: 4px !important; padding: 2px 4px 6px !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 8px !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 2px 6px !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 6px !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       ".dsh-beam-effort-trigger {",
@@ -1165,7 +1165,7 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten both groups; the row can still wrap onto a second line when space runs out. */",
-      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 4px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
       // At narrow widths tighten the whole footer a little more so the controls stay together when possible.
       "@media (max-width: 1100px) {",
       "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) { gap: 8px !important; }",
