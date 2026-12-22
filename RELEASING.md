@@ -14,7 +14,7 @@
 node scripts/release-followup.mjs
 ```
 
-- 自动把本仓库发布文件同步到同级的 `../dsh-composer-beam` DSH 开发副本。
+- 自动把本仓库完整开发源（代码、脚本、测试、工作流和文档）同步到同级的 `../dsh-composer-beam` DSH 开发副本；不会删除副本里的额外文件。
 - 检查 npm `latest`、GitHub Release、awesome-dsh-plugin PR/页面、dsh-plugin.org issue/页面。
 - 选项：`--dry-run`、`--no-local`、`--local-dir <目录>`、`--no-network`。
 - npm 刚发布时可能显示“正在处理”，等几十秒再运行一次即可。

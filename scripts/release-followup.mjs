@@ -34,20 +34,23 @@ if (noLocal) {
 } else if (path.resolve(localDir) === path.resolve(root)) {
   console.log('local sync: skipped (local path is the repo itself)');
 } else {
-  const entries = [...new Set([...(pkg.files || []), 'package.json', 'dsh-market-catalog.json'])];
+  // Copy the whole dev source, not only package.files: scripts, tests, workflows
+  // and docs are part of the local working copy too. Leave git internals and
+  // installed dependencies alone; do not delete extra files in the local copy.
+  const skip = new Set(['.git', 'node_modules', '.local']);
+  const entries = fs.readdirSync(root, { withFileTypes: true }).filter(e => !skip.has(e.name));
   let copied = 0;
-  for (const rel of entries) {
-    const src = path.join(root, rel);
-    if (!fs.existsSync(src)) continue;
-    if (dryRun) { console.log('  would copy ' + rel); continue; }
-    fs.cpSync(src, path.join(localDir, rel), { recursive: true, force: true });
+  for (const entry of entries) {
+    const src = path.join(root, entry.name);
+    if (dryRun) { console.log('  would copy ' + entry.name); continue; }
+    fs.cpSync(src, path.join(localDir, entry.name), { recursive: true, force: true });
     copied += 1;
   }
   if (dryRun) {
     console.log('local sync: dry-run -> ' + localDir);
   } else {
     const localPkg = JSON.parse(fs.readFileSync(path.join(localDir, 'package.json'), 'utf8'));
-    console.log('local sync: ' + copied + ' entries -> ' + localDir + ' (v' + localPkg.version + ')');
+    console.log('local sync: ' + copied + ' top-level entries -> ' + localDir + ' (v' + localPkg.version + ')');
   }
 }
 

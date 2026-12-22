@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布（main）
+
+- 发布后同步改为复制完整开发源（含 scripts、tests、workflows、RELEASING.md），不再只同步 npm 包文件；本地 DSH 开发副本不会再出现「运行时是 1.5.1，但开发文件还是旧的」的情况。
+
 ## 1.5.1（2026-12-22）
 
 - 发布流程：新增 `scripts/release-followup.mjs` 与 `RELEASING.md`，发版后可自动同步本地 DSH 开发副本，并检查 npm / GitHub Release / awesome-dsh-plugin PR / dsh-plugin.org issue 与页面状态。
