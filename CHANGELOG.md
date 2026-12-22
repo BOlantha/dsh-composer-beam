@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（main）
+## 1.5.1（2026-12-22）
 
 - 发布流程：新增 `scripts/release-followup.mjs` 与 `RELEASING.md`，发版后可自动同步本地 DSH 开发副本，并检查 npm / GitHub Release / awesome-dsh-plugin PR / dsh-plugin.org issue 与页面状态。
 - 小窗口底栏恢复自然换行：内容不拥挤时保持单行；放不下时右侧控制区自动折到下一行并留 6px 行距，不再强制 `nowrap`。

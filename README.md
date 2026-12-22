@@ -18,7 +18,7 @@
 
 <sub>真实界面截图 + 插件实际流光 CSS 的 9 秒循环动效 · 空闲 → 忙碌 → 推理强度面板</sub>
 
-**当前版本：v1.5.0 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.5.1 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
 
 ```sh
 dsh plugin add dsh-composer-beam
@@ -48,14 +48,14 @@ dsh plugin add dsh-composer-beam
 
 ## 安装
 
-**v1.5.0** 已发布到 GitHub Release 和 npm。
+**v1.5.1** 已发布到 GitHub Release 和 npm。
 
 ```sh
 dsh plugin add dsh-composer-beam
 ```
 
-- 指定版本：`dsh plugin add dsh-composer-beam@1.5.0`
-- GitHub Release 安装：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.5.0/dsh-composer-beam-1.5.0.tgz`
+- 指定版本：`dsh plugin add dsh-composer-beam@1.5.1`
+- GitHub Release 安装：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.5.1/dsh-composer-beam-1.5.1.tgz`
 - 最新开发版：`dsh plugin add github:BOlantha/dsh-composer-beam`
 
 ## 设置
