@@ -89,6 +89,8 @@ npm test
 
 CI 在 Node 22 / 24 上运行。发版使用 `node scripts/release.mjs <版本号>`，支持 `--dry-run`、`--no-push` 与 `--prerelease`；详见 [scripts/release.mjs](scripts/release.mjs)。
 
+发版后运行 `node scripts/release-followup.mjs` 同步本地开发副本，并检查 npm / GitHub Release / 市场状态；完整步骤见 [RELEASING.md](RELEASING.md)。
+
 ## 常见问题
 
 **安装后没有流光？** 输入框流光默认关闭，请到设置页打开「输入框流光」。

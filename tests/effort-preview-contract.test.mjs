@@ -38,4 +38,6 @@ for (const needle of ["'--dsh-beam-effort-hue': committedHue", "'aria-label': tr
   requireText(trigger, needle);
 }
 if (trigger.includes('currentName') || trigger.includes(': hue')) throw new Error('toolbar trigger still renders preview text/hue');
+requireText(source, 'flex-wrap: wrap !important; row-gap: 6px !important;');
+if (source.includes('flex-wrap: nowrap !important')) throw new Error('composer toolbar should wrap when crowded, not force nowrap');
 console.log('EFFORT_PREVIEW_CONTRACT_OK', { hoverRepaintsPanelOnly: true, committedTrigger: true });

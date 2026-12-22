@@ -149,3 +149,4 @@ try {
 console.log('发布准备完成: v' + version);
 console.log('  GitHub Actions 将用 Trusted Publishing 发布 npm + GitHub Release' + (push ? '。' : '（尚未推送 tag）。'));
 console.log('  GitHub Release: https://github.com/BOlantha/dsh-composer-beam/releases/tag/v' + version);
+console.log('  Release follow-up (after Actions): node scripts/release-followup.mjs');
