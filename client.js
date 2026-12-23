@@ -634,7 +634,7 @@ window.__ModuleLoader__.load({
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 2px 6px !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 2px 0 !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 6px !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
@@ -1169,7 +1169,7 @@ window.__ModuleLoader__.load({
       // At narrow widths tighten the whole footer a little more so the controls stay together when possible.
       "@media (max-width: 1100px) {",
       "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) { gap: 8px !important; }",
-      "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { column-gap: 6px !important; row-gap: 3px !important; padding: 2px 2px 5px !important; }",
+      "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { column-gap: 6px !important; row-gap: 3px !important; padding: 2px 2px 0 !important; }",
       "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { gap: 6px !important; }",
       "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
       "}",
@@ -5816,9 +5816,12 @@ window.__ModuleLoader__.load({
                 if (!active) { setPlace(null); return undefined; }
                 let observer = null;
                 let observedCard = null;
-                let frame = 0;
+                let queued = 0;
+                let queuedMode = '';
+                let interval = 0;
                 let last = null;
                 const update = () => {
+                  if (typeof document !== 'undefined' && document.hidden === true) return;
                   const hint = hintRef.current;
                   if (!hint) return;
                   let card = null;
@@ -5845,19 +5848,37 @@ window.__ModuleLoader__.load({
                   last = { left, top };
                   setPlace({ left, top });
                 };
-                const tick = () => {
-                  frame = requestAnimationFrame(tick);
-                  update();
+                // The hint used to poll every animation frame (and query the
+                // composer cards each time). Layout events schedule a single
+                // coalesced measurement instead; a low-frequency heartbeat
+                // still catches a replaced card or an unexpected layout shift.
+                const scheduledUpdate = () => {
+                  if (queued !== 0) return;
+                  if (typeof requestAnimationFrame === 'function') {
+                    queuedMode = 'raf';
+                    queued = requestAnimationFrame(() => { queued = 0; queuedMode = ''; update(); });
+                  } else {
+                    queuedMode = 'timeout';
+                    queued = setTimeout(() => { queued = 0; queuedMode = ''; update(); }, 0);
+                  }
                 };
-                window.addEventListener('resize', update);
-                window.addEventListener('scroll', update, true);
-                if (typeof ResizeObserver === 'function') observer = new ResizeObserver(update);
+                window.addEventListener('resize', scheduledUpdate);
+                window.addEventListener('scroll', scheduledUpdate, true);
+                if (typeof ResizeObserver === 'function') observer = new ResizeObserver(scheduledUpdate);
                 update();
-                if (typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick);
+                if (typeof setInterval === 'function') {
+                  interval = setInterval(() => {
+                    if (document.hidden !== true) scheduledUpdate();
+                  }, 250);
+                }
                 return () => {
-                  if (frame !== 0) cancelAnimationFrame(frame);
-                  window.removeEventListener('resize', update);
-                  window.removeEventListener('scroll', update, true);
+                  if (queued !== 0) {
+                    if (queuedMode === 'raf' && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(queued);
+                    else clearTimeout(queued);
+                  }
+                  if (interval !== 0) clearInterval(interval);
+                  window.removeEventListener('resize', scheduledUpdate);
+                  window.removeEventListener('scroll', scheduledUpdate, true);
                   if (observer !== null) observer.disconnect();
                 };
               }, [active, hintText, sessionId]);

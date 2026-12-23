@@ -73,6 +73,9 @@ const clientSource = readFileSync(new URL('../client.js', import.meta.url), 'utf
 const hintStart = clientSource.indexOf('function ActivityHint(props)');
 const hintBlock = clientSource.slice(hintStart, hintStart + 12000);
 if (hintStart < 0 || !hintBlock.includes("document.querySelectorAll('[data-composer-card]:not(.dsh-beam-settings-preview-card)')")) throw new Error('activity hint must ignore the settings preview composer');
-if (!hintBlock.includes('requestAnimationFrame(tick)')) throw new Error('activity hint must keep tracking the live composer after layout changes');
+if (hintBlock.includes('requestAnimationFrame(tick)')) throw new Error('activity hint must not poll every animation frame');
+if (!hintBlock.includes("window.addEventListener('resize', scheduledUpdate)")) throw new Error('activity hint must reschedule on layout events');
+if (!hintBlock.includes('new ResizeObserver(scheduledUpdate)')) throw new Error('activity hint must track composer resizes');
+if (!hintBlock.includes('}, 250);')) throw new Error('activity hint fallback heartbeat missing');
 if (!hintBlock.includes('[active, hintText, sessionId]')) throw new Error('activity hint must re-bind when the session changes');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
