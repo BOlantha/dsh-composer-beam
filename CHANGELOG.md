@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（main）
+## 1.5.4（2026-12-24）
 
 - 审查修复：配色模式保存失败时的回滚仍引用重构中删掉的 `pendingColorMode` 变量；现在改走 `clearPendingColorMode`，并补了失败回滚回归测试。重复的主题码 hex 规范化也并入自包含 codec 的 `normalizeHexColor`。
 - 代码精简：把重复的乐观 pending 状态读写、glow/glass pending map 和 thinking/custom 配色声明合并为共享 helper / 声明字符串。`client.js` 从 5927 行降到 5801 行（净删 126 行 / 约 -5.6KB）。
