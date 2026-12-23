@@ -1880,7 +1880,7 @@ window.__ModuleLoader__.load({
       pendingFlags.push(flag);
       return flag;
     }
-    const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
+    const { read: readColorMode, set: setPendingColorMode, clear: clearPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
     const { read: readMotionStyle, set: setPendingMotionStyle, clear: clearPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
     const { read: readLowMotion, set: setPendingLowMotion, clear: clearPendingLowMotion } = makePendingFlag('lowMotion', false);
     const { read: readLowPerformance, set: setPendingLowPerformance, clear: clearPendingLowPerformance } = makePendingFlag('lowPerformance', false);
@@ -2254,15 +2254,6 @@ window.__ModuleLoader__.load({
       },
     };
 
-    /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
-    function normalizeHexColor(input) {
-      if (typeof input !== 'string') return '';
-      let value = input.trim().toLowerCase();
-      if (value.startsWith('#')) value = value.slice(1);
-      if (/^[0-9a-f]{3}$/.test(value)) value = value.split('').map(ch => ch + ch).join('');
-      return /^[0-9a-f]{6}$/.test(value) ? '#' + value : '';
-    }
-
     /** Up to MAX_COLORS comma-separated #rrggbb values; invalid entries are dropped. */
     function parseColorList(input) {
       if (typeof input !== 'string') return [];
@@ -2582,6 +2573,14 @@ window.__ModuleLoader__.load({
     // Self-contained codec shared with the static playground and unit tests.
     // A code carries one shareable look, never toggles or any other settings.
     const THEME_CODE_PREFIX = 'dsh-beam:v1:';
+    /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
+    function normalizeHexColor(input) {
+      if (typeof input !== 'string') return '';
+      let value = input.trim().toLowerCase();
+      if (value.startsWith('#')) value = value.slice(1);
+      if (/^[0-9a-f]{3}$/.test(value)) value = value.split('').map(ch => ch + ch).join('');
+      return /^[0-9a-f]{6}$/.test(value) ? '#' + value : '';
+    }
     function encodeThemeCode(preset) {
       const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
       if (preset.colorMode === 'thinking') payload.m = 'thinking';
@@ -2593,19 +2592,12 @@ window.__ModuleLoader__.load({
       const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       return THEME_CODE_PREFIX + encoded;
     }
-    function normalizeThemeHex(input) {
-      if (typeof input !== 'string') return '';
-      const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(input.trim());
-      if (!match) return '';
-      const value = match[1].toLowerCase();
-      return '#' + (value.length === 3 ? value.replace(/./g, ch => ch + ch) : value);
-    }
     function normalizeThemeColors(value) {
       if (!Array.isArray(value) || value.length > 7) return null;
       const out = [];
       for (const entry of value) {
         if (typeof entry !== 'string') return null;
-        const hex = normalizeThemeHex(entry);
+        const hex = normalizeHexColor(entry);
         if (hex === '') return null;
         out.push(hex);
       }
@@ -3600,9 +3592,7 @@ window.__ModuleLoader__.load({
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
               setPendingColorMode(mode);
-              persistFormSetting('colorMode', mode, () => {
-                if (pendingColorMode === mode) setPendingColorMode(null);
-              });
+              persistFormSetting('colorMode', mode, () => clearPendingColorMode(mode));
             };
 
             const applyAppearance = (appearance) => {

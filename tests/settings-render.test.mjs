@@ -78,4 +78,17 @@ if (!hintBlock.includes("window.addEventListener('resize', scheduledUpdate)")) t
 if (!hintBlock.includes('new ResizeObserver(scheduledUpdate)')) throw new Error('activity hint must track composer resizes');
 if (!hintBlock.includes('}, 250);')) throw new Error('activity hint fallback heartbeat missing');
 if (!hintBlock.includes('[active, hintText, sessionId]')) throw new Error('activity hint must re-bind when the session changes');
+// Regression: a failed color-mode save must roll back its optimistic value
+// cleanly; the pending-helper refactor once left a stale variable here.
+const colorTree = section.comp({ t: (key) => key });
+let colorCustom = null;
+(function findColorMode(node) {
+  if (!node || typeof node === 'string') return;
+  if (node.props && node.props.onClick && (node.children || []).includes('colorModeCustom')) colorCustom = node;
+  for (const child of node.children || []) findColorMode(child);
+})(colorTree);
+if (!colorCustom) throw new Error('colorModeCustom button missing');
+fakeForm.set = () => Promise.resolve(false);
+colorCustom.props.onClick();
+await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
