@@ -20,7 +20,7 @@ requires(normalized, '[data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-ma
 requires(normalized, "'--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet)", 'busy palette mirror missing');
 requires(normalized, "--dsh-beam-cool-stops: ' + thinkingComet", 'comet idle palette mirror missing');
 requires(host, "messageMarquee: z.boolean().default(true).volatile(),", 'host config default missing');
-requires(normalized, "pendingMessageMarquee = null;", 'pending state not reset with other settings');
+requires(normalized, "for (const flag of pendingFlags) flag.reset();", 'pending state not reset with other settings');
 requires(normalized, "marqueePhaseLocks.delete(bubble);", 'phase cache not cleared for skipped bubbles');
 requires(settingsTest, 'dsh-beam-settings-message-marquee-switch', 'settings test does not assert the new switch');
 console.log('MESSAGE_MARQUEE_CONTRACT_OK', { layers: ['idle:after', 'busy:before'], forcedColorsHidden: true });

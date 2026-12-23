@@ -1856,124 +1856,44 @@ window.__ModuleLoader__.load({
     })();
     const COLOR_STYLE_ATTR = 'data-dsh-composer-beam-colors';
     const SETTINGS_NS = 'dsh-composer-beam';
-    // Optimistic colorMode: the settings page flips the CSS and its own
-    // segmented control immediately on click; the persisted snapshot catches
-    // up asynchronously. Cleared once the stored value matches, or on failure.
-    let pendingColorMode = null;
     let activeActivityHintCount = 0;
     const colorModeListeners = new Set();
-    function readColorMode(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === pendingColorMode) {
-        pendingColorMode = null;
-      }
-      if (pendingColorMode !== null) return pendingColorMode;
-      return snapshot.status === 'ready' && snapshot.value && snapshot.value.colorMode === 'thinking' ? 'thinking' : 'custom';
+    // Optimistic settings share one small pending store: a click flips the
+    // value (and repaints listeners) immediately; the pending value clears
+    // once the stored snapshot catches up, and a failed save rolls it back.
+    const pendingFlags = [];
+    function makePendingFlag(key, fallback, readStored) {
+      let pending = null;
+      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const flag = {
+        read(snapshot) {
+          const stored = snapshot.status === 'ready' && snapshot.value ? snapshot.value[key] : undefined;
+          if (pending !== null && stored === pending) pending = null;
+          if (pending !== null) return pending;
+          if (snapshot.status !== 'ready' || !snapshot.value) return fallback;
+          return readStored ? readStored(stored) : fallback ? stored !== false : stored === true;
+        },
+        set(value) { pending = value; notify(); },
+        clear(value) { if (pending === value) pending = null; notify(); },
+        reset() { pending = null; },
+      };
+      pendingFlags.push(flag);
+      return flag;
     }
-    function setPendingColorMode(mode) {
-      pendingColorMode = mode;
-      for (const listener of colorModeListeners) listener();
-    }
-    let pendingMotionStyle = null;
-    function readMotionStyle(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingMotionStyle !== null
-        && snapshot.value.motionStyle === pendingMotionStyle) pendingMotionStyle = null;
-      if (pendingMotionStyle !== null) return pendingMotionStyle;
-      return snapshot.status === 'ready' && snapshot.value && snapshot.value.motionStyle === 'comet' ? 'comet' : 'classic';
-    }
-    function setPendingMotionStyle(value) {
-      pendingMotionStyle = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingMotionStyle(value) {
-      if (pendingMotionStyle === value) pendingMotionStyle = null;
-      for (const listener of colorModeListeners) listener();
-    }
+    const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
+    const { read: readMotionStyle, set: setPendingMotionStyle, clear: clearPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
+    const { read: readLowMotion, set: setPendingLowMotion, clear: clearPendingLowMotion } = makePendingFlag('lowMotion', false);
+    const { read: readLowPerformance, set: setPendingLowPerformance, clear: clearPendingLowPerformance } = makePendingFlag('lowPerformance', false);
+    // messageMarquee is stored only as an explicit false; missing means on.
+    const { read: readMessageMarquee, set: setPendingMessageMarquee, clear: clearPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
+    const { read: readComposerBeam, set: setPendingComposerBeam, clear: clearPendingComposerBeam } = makePendingFlag('composerBeam', false);
+    const { read: readModelAccent, set: setPendingModelAccent, clear: clearPendingModelAccent } = makePendingFlag('modelAccent', false);
+    let composerBeamEnabled = false;
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
       return typeof document !== 'undefined' && !!document.documentElement
         && document.documentElement.hasAttribute('data-dsh-beam-reduced-motion');
-    }
-    let pendingLowMotion = null;
-    function readLowMotion(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingLowMotion !== null
-        && snapshot.value.lowMotion === pendingLowMotion) pendingLowMotion = null;
-      if (pendingLowMotion !== null) return pendingLowMotion;
-      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.lowMotion === true);
-    }
-    function setPendingLowMotion(value) {
-      pendingLowMotion = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingLowMotion(value) {
-      if (pendingLowMotion === value) pendingLowMotion = null;
-      for (const listener of colorModeListeners) listener();
-    }
-    let pendingLowPerformance = null;
-    function readLowPerformance(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingLowPerformance !== null
-        && snapshot.value.lowPerformance === pendingLowPerformance) pendingLowPerformance = null;
-      if (pendingLowPerformance !== null) return pendingLowPerformance;
-      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.lowPerformance === true);
-    }
-    function setPendingLowPerformance(value) {
-      pendingLowPerformance = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingLowPerformance(value) {
-      if (pendingLowPerformance === value) pendingLowPerformance = null;
-      for (const listener of colorModeListeners) listener();
-    }
-    // Sent-message marquee switch (default on): stored only as an explicit false
-    // turns it off. Like lowMotion it keeps its optimistic value until the stored
-    // snapshot catches up, and is cleared on failure so the rings come back.
-    let pendingMessageMarquee = null;
-    function readMessageMarquee(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingMessageMarquee !== null
-        && snapshot.value.messageMarquee === pendingMessageMarquee) pendingMessageMarquee = null;
-      if (pendingMessageMarquee !== null) return pendingMessageMarquee;
-      return !(snapshot.status === 'ready' && snapshot.value && snapshot.value.messageMarquee === false);
-    }
-    function setPendingMessageMarquee(value) {
-      pendingMessageMarquee = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingMessageMarquee(value) {
-      if (pendingMessageMarquee === value) pendingMessageMarquee = null;
-      for (const listener of colorModeListeners) listener();
-    }
-    // Composer beam master switch (default off). Visibility is applied in
-    // applyColors below from either the stored snapshot or the optimistic value.
-    let pendingComposerBeam = null;
-    let composerBeamEnabled = false;
-    function readComposerBeam(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingComposerBeam !== null
-        && snapshot.value.composerBeam === pendingComposerBeam) pendingComposerBeam = null;
-      if (pendingComposerBeam !== null) return pendingComposerBeam;
-      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.composerBeam === true);
-    }
-    function setPendingComposerBeam(value) {
-      pendingComposerBeam = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingComposerBeam(value) {
-      if (pendingComposerBeam === value) pendingComposerBeam = null;
-      for (const listener of colorModeListeners) listener();
-    }
-    let pendingModelAccent = null;
-    function readModelAccent(snapshot) {
-      if (snapshot.status === 'ready' && snapshot.value && pendingModelAccent !== null
-        && snapshot.value.modelAccent === pendingModelAccent) pendingModelAccent = null;
-      if (pendingModelAccent !== null) return pendingModelAccent;
-      return !!(snapshot.status === 'ready' && snapshot.value && snapshot.value.modelAccent === true);
-    }
-    function setPendingModelAccent(value) {
-      pendingModelAccent = value;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingModelAccent(value) {
-      if (pendingModelAccent === value) pendingModelAccent = null;
-      for (const listener of colorModeListeners) listener();
     }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
@@ -1985,6 +1905,32 @@ window.__ModuleLoader__.load({
     function userHasGlowField(snapshot, key) {
       return !!(snapshot && snapshot.user && typeof snapshot.user === 'object'
         && Object.prototype.hasOwnProperty.call(snapshot.user, key));
+    }
+    // Per-key optimistic values for glow geometry and glass controls.
+    function makePendingMap(defaults, normalize) {
+      const pending = new Map();
+      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const controller = {
+        read(snapshot) {
+          const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+          const out = {};
+          for (const key of Object.keys(defaults)) {
+            const raw = stored ? stored[key] : undefined;
+            let value = pending.get(key);
+            if (value !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === value) {
+              pending.delete(key);
+              value = undefined;
+            }
+            out[key] = value !== undefined ? value : normalize(key, raw);
+          }
+          return out;
+        },
+        set(key, value) { pending.set(key, value); notify(); },
+        clear(key, value) { if (pending.get(key) === value) pending.delete(key); notify(); },
+        reset() { pending.clear(); },
+      };
+      pendingFlags.push(controller);
+      return controller;
     }
     function readGlowStrength(snapshot) {
       const ready = snapshot.status === 'ready';
@@ -2009,36 +1955,15 @@ window.__ModuleLoader__.load({
     // Per-axis glow geometry: deliberate defaults are the values the user liked.
     const GLOW_GEOMETRY_DEFAULTS = { glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18 };
     const GLOW_GEOMETRY_RANGES = { glowSideSize: [0, 100], glowSideLength: [0, 48], glowVerticalSize: [0, 100], glowVerticalLength: [0, 48] };
-    const pendingGlowGeometry = new Map();
     function normalizeGlowGeometry(key, value) {
       const fallback = GLOW_GEOMETRY_DEFAULTS[key];
       if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
       const range = GLOW_GEOMETRY_RANGES[key];
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
-    function readGlowGeometry(snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
-      const out = {};
-      for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
-        const raw = stored ? stored[key] : undefined;
-        let pending = pendingGlowGeometry.get(key);
-        if (pending !== undefined && userHasGlowField(snapshot, key)
-          && snapshot.user[key] === pending) {
-          pendingGlowGeometry.delete(key);
-          pending = undefined;
-        }
-        out[key] = pending !== undefined ? pending : normalizeGlowGeometry(key, raw);
-      }
-      return out;
-    }
-    function setPendingGlowGeometry(key, value) {
-      pendingGlowGeometry.set(key, value);
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingGlowGeometry(key, value) {
-      if (pendingGlowGeometry.get(key) === value) pendingGlowGeometry.delete(key);
-      for (const listener of colorModeListeners) listener();
-    }
+    const {
+      read: readGlowGeometry, set: setPendingGlowGeometry, clear: clearPendingGlowGeometry,
+    } = makePendingMap(GLOW_GEOMETRY_DEFAULTS, normalizeGlowGeometry);
     // Glow geometry may be tuned per axis ('separate', the default and the
     // legacy behaviour) or with one shared size and length ('linked'). Only an
     // explicit stored 'linked' switches to the combined sliders.
@@ -2066,7 +1991,6 @@ window.__ModuleLoader__.load({
     // pending value until the stored snapshot catches up, so sliders feel live.
     const GLASS_DEFAULTS = { glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
     const GLASS_RANGES = { glassOpacity: [0, 100], glassBlur: [0, 40], glassSaturation: [0, 200] };
-    const pendingGlass = new Map();
     function normalizeGlassSetting(key, value) {
       if (key === 'glass') return typeof value === 'boolean' ? value : true;
       const fallback = GLASS_DEFAULTS[key];
@@ -2074,28 +1998,9 @@ window.__ModuleLoader__.load({
       const range = GLASS_RANGES[key];
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
-    function readGlassSettings(snapshot) {
-      const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
-      const out = {};
-      for (const key of Object.keys(GLASS_DEFAULTS)) {
-        const raw = stored ? stored[key] : undefined;
-        let pending = pendingGlass.get(key);
-        if (pending !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === pending) {
-          pendingGlass.delete(key);
-          pending = undefined;
-        }
-        out[key] = pending !== undefined ? pending : normalizeGlassSetting(key, raw);
-      }
-      return out;
-    }
-    function setPendingGlass(key, value) {
-      pendingGlass.set(key, value);
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingGlass(key, value) {
-      if (pendingGlass.get(key) === value) pendingGlass.delete(key);
-      for (const listener of colorModeListeners) listener();
-    }
+    const {
+      read: readGlassSettings, set: setPendingGlass, clear: clearPendingGlass,
+    } = makePendingMap(GLASS_DEFAULTS, normalizeGlassSetting);
     const SETTINGS_LOCALES = {
       zh: {
         title: '输入框流光描边',
@@ -2494,18 +2399,13 @@ window.__ModuleLoader__.load({
           hue + ' 360deg',
         ].join(', ');
         const thinkingComet = motionStyle === 'comet' ? cometStops([hue]) : null;
-        parts.push('[data-composer-card] [data-dsh-composer-beam] { '
-          + '--dsh-beam-cool-a: ' + hue + '; '
+        const declarations = '--dsh-beam-cool-a: ' + hue + '; '
           + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
           + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
-          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + '; }');
-        // Sent-message marquees mirror both composer palettes: idle stops when
-        // customised, busy stops so the busy layer matches the composer's.
-        parts.push('[data-dsh-beam-msg-marquee] { '
-          + '--dsh-beam-cool-a: ' + hue + '; '
-          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
-          + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
-          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + '; }');
+          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + ';';
+        // Sent-message marquees mirror both composer palettes.
+        parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations + ' }');
+        parts.push('[data-dsh-beam-msg-marquee] { ' + declarations + ' }');
       } else if (idle.length > 0 || busy.length > 0 || motionStyle === 'comet') {
         const declarations = [];
         if (motionStyle === 'comet') {
@@ -2532,18 +2432,10 @@ window.__ModuleLoader__.load({
             declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
           }
         }
-        parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }');
-        // Sent-message marquees take the same idle and busy palettes: the idle
-        // declarations customise ::after, the busy stops customise ::before.
-        if (motionStyle === 'comet') {
-          parts.push('[data-dsh-beam-msg-marquee] { ' + declarations.join(' ') + ' }');
-        } else {
-          const idleDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-cool-'));
-          const busyDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-busy-stops:'));
-          if (idleDeclarations.length > 0 || busyDeclarations.length > 0) {
-            parts.push('[data-dsh-beam-msg-marquee] { ' + idleDeclarations.concat(busyDeclarations).join(' ') + ' }');
-          }
-        }
+        const palette = declarations.join(' ');
+        parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + palette + ' }');
+        // Sent-message marquees take the same idle and busy palettes.
+        parts.push('[data-dsh-beam-msg-marquee] { ' + palette + ' }');
       }
       if (glowStrength <= 0) {
         // Zero hides the glow completely; the ring is untouched.
@@ -4092,17 +3984,9 @@ window.__ModuleLoader__.load({
               return any ? out : null;
             };
             const clearOtherPendingSettings = () => {
-              pendingColorMode = null;
               pendingGlowStrength = null;
-              pendingGlowGeometry.clear();
               pendingGlowGeometryMode = null;
-              pendingGlass.clear();
-              pendingLowMotion = null;
-              pendingLowPerformance = null;
-              pendingComposerBeam = null;
-              pendingMessageMarquee = null;
-              pendingModelAccent = null;
-              pendingMotionStyle = null;
+              for (const flag of pendingFlags) flag.reset();
               pendingCustomPresets = null;
               for (const listener of colorModeListeners) listener();
             };
