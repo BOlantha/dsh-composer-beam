@@ -17,7 +17,8 @@ requires(normalized, '[data-dsh-beam-msg-state="leaving"]::before { opacity: 0.9
 requires(normalized, '@media (prefers-reduced-motion: reduce) {', 'reduced-motion guard missing');
 requires(normalized, ':root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::after,', 'manual low-motion guard missing');
 requires(normalized, '[data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-marquee]::after, [data-dsh-composer-beam] > span,', 'forced-colors hide rule missing marquee layers');
-requires(normalized, "'--dsh-beam-busy-stops: ' + busyStops", 'busy palette mirror missing');
+requires(normalized, "'--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet)", 'busy palette mirror missing');
+requires(normalized, "--dsh-beam-cool-stops: ' + thinkingComet", 'comet idle palette mirror missing');
 requires(host, "messageMarquee: z.boolean().default(true).volatile(),", 'host config default missing');
 requires(normalized, "pendingMessageMarquee = null;", 'pending state not reset with other settings');
 requires(normalized, "marqueePhaseLocks.delete(bubble);", 'phase cache not cleared for skipped bubbles');

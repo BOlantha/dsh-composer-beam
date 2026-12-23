@@ -1873,6 +1873,22 @@ window.__ModuleLoader__.load({
       pendingColorMode = mode;
       for (const listener of colorModeListeners) listener();
     }
+    let pendingMotionStyle = null;
+    function normalizeMotionStyle(value) { return value === 'comet' ? 'comet' : 'classic'; }
+    function readMotionStyle(snapshot) {
+      if (snapshot.status === 'ready' && snapshot.value && pendingMotionStyle !== null
+        && snapshot.value.motionStyle === pendingMotionStyle) pendingMotionStyle = null;
+      if (pendingMotionStyle !== null) return pendingMotionStyle;
+      return snapshot.status === 'ready' && snapshot.value && snapshot.value.motionStyle === 'comet' ? 'comet' : 'classic';
+    }
+    function setPendingMotionStyle(value) {
+      pendingMotionStyle = value;
+      for (const listener of colorModeListeners) listener();
+    }
+    function clearPendingMotionStyle(value) {
+      if (pendingMotionStyle === value) pendingMotionStyle = null;
+      for (const listener of colorModeListeners) listener();
+    }
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -2127,6 +2143,10 @@ window.__ModuleLoader__.load({
         glowLength: '光晕长度',
         colorModeLabel: '边框配色',
         colorModeThinking: '推理等级颜色',
+        motionStyleLabel: '动效风格',
+        motionStyleHint: '经典：整圈渐变；彗星：一段带拖尾的亮弧沿边框扫过。',
+        motionStyleClassic: '经典',
+        motionStyleComet: '彗星',
         presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
@@ -2158,7 +2178,7 @@ window.__ModuleLoader__.load({
         presetSaveCurrent: '保存当前外观',
         presetNamePlaceholder: '预设名称',
         themeCodeLabel: '主题码',
-        themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码。只分享颜色、光晕与毛玻璃，不包含开关。',
+        themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码。只分享颜色、光晕、毛玻璃与动效风格，不包含开关。',
         themeCodeCopy: '复制当前主题',
         themeCodeImport: '导入主题码',
         themeCodeCopied: '主题码已复制，去分享吧。',
@@ -2248,6 +2268,10 @@ window.__ModuleLoader__.load({
         glowLength: 'Glow length',
         colorModeLabel: 'Border colors',
         colorModeThinking: 'Reasoning level color',
+        motionStyleLabel: 'Motion style',
+        motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc sweeps around the border.',
+        motionStyleClassic: 'Classic',
+        motionStyleComet: 'Comet',
         presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
@@ -2279,7 +2303,7 @@ window.__ModuleLoader__.load({
         presetSaveCurrent: 'Save current look',
         presetNamePlaceholder: 'Preset name',
         themeCodeLabel: 'Theme code',
-        themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code. Shares colors, glow and glass only, never switches.',
+        themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code. Shares colors, glow, glass and motion style only, never switches.',
         themeCodeCopy: 'Copy current theme',
         themeCodeImport: 'Import theme code',
         themeCodeCopied: 'Theme code copied — share away.',
@@ -2381,6 +2405,21 @@ window.__ModuleLoader__.load({
       return stops.join(', ');
     }
 
+    // The optional comet style keeps one bright arc with a fading tail. The
+    // rest of the circle stays transparent; the existing --angle animation
+    // carries the whole arc around the border.
+    function cometStops(colors) {
+      const count = colors.length;
+      if (count === 0) return 'transparent 0deg, transparent 360deg';
+      const stops = ['transparent 0deg', 'transparent 238deg'];
+      for (let index = 0; index < count; index += 1) {
+        const t = (index + 1) / count;
+        const alpha = Math.round((0.12 + 0.88 * t * t) * 100);
+        stops.push('color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + (238 + 122 * t).toFixed(2) + 'deg');
+      }
+      return stops.join(', ');
+    }
+
     function hexToRgb(hex) {
       const value = parseInt(hex.slice(1), 16);
       return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
@@ -2438,7 +2477,8 @@ window.__ModuleLoader__.load({
       const glassSaturation = normalizeGlassSetting('glassSaturation', value && value.glassSaturation);
       const glassDefault = glassEnabled && glassOpacity === 60 && glassBlur === 18 && glassSaturation === 145;
       const thinking = !!(value && value.colorMode === 'thinking');
-      if (idle.length === 0 && busy.length === 0 && !thinking && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
+      const motionStyle = value && value.motionStyle === 'comet' ? 'comet' : 'classic';
+      if (idle.length === 0 && busy.length === 0 && !thinking && motionStyle === 'classic' && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
       const parts = [];
       if (thinking) {
         // Follow the reasoning-effort hue published on <html> by EffortPanel.
@@ -2454,37 +2494,56 @@ window.__ModuleLoader__.load({
           'color-mix(in srgb, ' + hue + ' 62%, transparent) 300deg',
           hue + ' 360deg',
         ].join(', ');
+        const thinkingComet = motionStyle === 'comet' ? cometStops([hue]) : null;
         parts.push('[data-composer-card] [data-dsh-composer-beam] { '
           + '--dsh-beam-cool-a: ' + hue + '; '
           + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
-          + '--dsh-beam-busy-stops: ' + busyStops + '; }');
+          + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
+          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + '; }');
         // Sent-message marquees mirror both composer palettes: idle stops when
         // customised, busy stops so the busy layer matches the composer's.
         parts.push('[data-dsh-beam-msg-marquee] { '
           + '--dsh-beam-cool-a: ' + hue + '; '
           + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
-          + '--dsh-beam-busy-stops: ' + busyStops + '; }');
-      } else if (idle.length > 0 || busy.length > 0) {
+          + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
+          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + '; }');
+      } else if (idle.length > 0 || busy.length > 0 || motionStyle === 'comet') {
         const declarations = [];
-        if (idle.length === 1) {
-          // A single idle colour keeps the two-tone ring it has always produced.
-          declarations.push('--dsh-beam-cool-a: ' + idle[0] + ';');
-          declarations.push('--dsh-beam-cool-b: ' + shiftColor(idle[0], 13.4, 1, 1.7) + ';');
-        } else if (idle.length > 1) {
-          declarations.push('--dsh-beam-cool-stops: ' + ringStops(idle) + ';');
-        }
-        if (busy.length > 0) {
-          // The busy ring shows exactly the chosen colours; one colour is a flat
-          // single hue instead of the derived multi-hue palette.
-          declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
+        if (motionStyle === 'comet') {
+          const idleComet = idle.length === 0
+            ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
+            : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
+          const busyComet = busy.length === 0
+            ? ['var(--dsh-beam-busy-1)', 'var(--dsh-beam-busy-2)', 'var(--dsh-beam-busy-3)',
+               'var(--dsh-beam-busy-4)', 'var(--dsh-beam-busy-5)', 'var(--dsh-beam-busy-6)']
+            : busy;
+          declarations.push('--dsh-beam-cool-stops: ' + cometStops(idleComet) + ';');
+          declarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
+        } else {
+          if (idle.length === 1) {
+            // A single idle colour keeps the two-tone ring it has always produced.
+            declarations.push('--dsh-beam-cool-a: ' + idle[0] + ';');
+            declarations.push('--dsh-beam-cool-b: ' + shiftColor(idle[0], 13.4, 1, 1.7) + ';');
+          } else if (idle.length > 1) {
+            declarations.push('--dsh-beam-cool-stops: ' + ringStops(idle) + ';');
+          }
+          if (busy.length > 0) {
+            // The busy ring shows exactly the chosen colours; one colour is a flat
+            // single hue instead of the derived multi-hue palette.
+            declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
+          }
         }
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations.join(' ') + ' }');
         // Sent-message marquees take the same idle and busy palettes: the idle
         // declarations customise ::after, the busy stops customise ::before.
-        const idleDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-cool-'));
-        const busyDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-busy-stops:'));
-        if (idleDeclarations.length > 0 || busyDeclarations.length > 0) {
-          parts.push('[data-dsh-beam-msg-marquee] { ' + idleDeclarations.concat(busyDeclarations).join(' ') + ' }');
+        if (motionStyle === 'comet') {
+          parts.push('[data-dsh-beam-msg-marquee] { ' + declarations.join(' ') + ' }');
+        } else {
+          const idleDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-cool-'));
+          const busyDeclarations = declarations.filter(line => line.startsWith('--dsh-beam-busy-stops:'));
+          if (idleDeclarations.length > 0 || busyDeclarations.length > 0) {
+            parts.push('[data-dsh-beam-msg-marquee] { ' + idleDeclarations.concat(busyDeclarations).join(' ') + ' }');
+          }
         }
       }
       if (glowStrength <= 0) {
@@ -2635,6 +2694,7 @@ window.__ModuleLoader__.load({
     function encodeThemeCode(preset) {
       const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
       if (preset.colorMode === 'thinking') payload.m = 'thinking';
+      payload.s = preset.motionStyle === 'comet' ? 'comet' : 'classic';
       if (preset.appearance) payload.a = preset.appearance;
       const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let binary = '';
@@ -2681,6 +2741,7 @@ window.__ModuleLoader__.load({
         const busy = normalizeThemeColors(data.b);
         if (!name || idle === null || busy === null) return null;
         if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
+        if (data.s !== undefined && data.s !== 'classic' && data.s !== 'comet') return null;
         let appearance;
         if (data.a !== undefined) {
           if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -2702,7 +2763,7 @@ window.__ModuleLoader__.load({
           };
         }
         if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
-        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', ...(appearance ? { appearance } : {}) };
+        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: data.s === 'comet' ? 'comet' : 'classic', ...(appearance ? { appearance } : {}) };
       } catch {
         return null;
       }
@@ -3255,6 +3316,7 @@ window.__ModuleLoader__.load({
               syncModelAccent();
               const effective = Object.assign({}, snapshot.value, {
                 colorMode: mode,
+                motionStyle: readMotionStyle(snapshot),
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
                 ...readGlassSettings(snapshot),
@@ -3621,6 +3683,15 @@ window.__ModuleLoader__.load({
               setPendingComposerBeam(value);
               persistFormSetting('composerBeam', value, () => clearPendingComposerBeam(value));
             };
+            const motionStyle = readMotionStyle(snapshot);
+            const setMotionStyle = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === 'comet' ? 'comet' : 'classic';
+              setPendingMotionStyle(value);
+              persistFormSetting('motionStyle', value, () => clearPendingMotionStyle(value));
+            };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
@@ -3841,6 +3912,7 @@ window.__ModuleLoader__.load({
                 idle: idleColors.slice(),
                 busy: busyColors.slice(),
                 colorMode,
+                motionStyle,
                 appearance: {
                   glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                   glass: glassSettings.glass, glassOpacity: glassSettings.glassOpacity,
@@ -3887,6 +3959,7 @@ window.__ModuleLoader__.load({
               saveCustomPresets(customPresets.concat(preset));
               applyPreset(preset);
               if (imported.colorMode === 'thinking') setColorMode('thinking');
+              if (imported.motionStyle) setMotionStyle(imported.motionStyle);
               setThemePanel(null);
               setThemeCodeDraft('');
               setNotice(tr('themeCodeImported'));
@@ -3973,6 +4046,11 @@ window.__ModuleLoader__.load({
                 out.colorMode = settings.colorMode;
                 any = true;
               }
+              if (has('motionStyle')) {
+                if (settings.motionStyle !== 'classic' && settings.motionStyle !== 'comet') return null;
+                out.motionStyle = settings.motionStyle;
+                any = true;
+              }
               if (has('glowOpacity')) {
                 if (typeof settings.glowOpacity !== 'number' || !Number.isFinite(settings.glowOpacity)) return null;
                 out.glowOpacity = normalizeGlowStrength(settings.glowOpacity);
@@ -4025,6 +4103,7 @@ window.__ModuleLoader__.load({
               pendingComposerBeam = null;
               pendingMessageMarquee = null;
               pendingModelAccent = null;
+              pendingMotionStyle = null;
               pendingCustomPresets = null;
               for (const listener of colorModeListeners) listener();
             };
@@ -4086,6 +4165,11 @@ window.__ModuleLoader__.load({
                 setPendingColorMode(mode);
                 ops.push({ op: 'set', path: ['colorMode'], value: mode });
               }
+              if (next.motionStyle !== undefined) {
+                const value = next.motionStyle === 'comet' ? 'comet' : 'classic';
+                setPendingMotionStyle(value);
+                ops.push({ op: 'set', path: ['motionStyle'], value });
+              }
               if (next.lowMotion !== undefined) {
                 const value = next.lowMotion === true;
                 setPendingLowMotion(value);
@@ -4137,7 +4221,7 @@ window.__ModuleLoader__.load({
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                 ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
-                messageMarquee, composerBeam,
+                messageMarquee, composerBeam, motionStyle,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
@@ -4146,7 +4230,7 @@ window.__ModuleLoader__.load({
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
-                messageMarquee: true, composerBeam: false,
+                messageMarquee: true, composerBeam: false, motionStyle: 'classic',
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
                 if (!ok) return;
@@ -4171,7 +4255,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee, composerBeam,
+                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee, composerBeam, motionStyle,
                 },
               };
               try {
@@ -4475,6 +4559,37 @@ window.__ModuleLoader__.load({
                 ),
                 customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: false }) : null,
                 customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }) : null,
+                // The motion style only matters when at least one ring is visible.
+                (composerBeam || messageMarquee) ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-motion-label' }, tr('motionStyleLabel')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-motion-hint' }, tr('motionStyleHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('motionStyleLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(['classic', 'comet'], motionStyle, setMotionStyle),
+                    },
+                      h('button', {
+                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-classic',
+                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'classic' ? ' is-active' : ''),
+                        'aria-checked': motionStyle === 'classic' ? 'true' : 'false',
+                        tabIndex: motionStyle === 'classic' ? 0 : -1,
+                        disabled,
+                        onClick: () => setMotionStyle('classic'),
+                      }, tr('motionStyleClassic')),
+                      h('button', {
+                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-comet',
+                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'comet' ? ' is-active' : ''),
+                        'aria-checked': motionStyle === 'comet' ? 'true' : 'false',
+                        tabIndex: motionStyle === 'comet' ? 0 : -1,
+                        disabled,
+                        onClick: () => setMotionStyle('comet'),
+                      }, tr('motionStyleComet')),
+                    ),
+                  ),
+                ) : null,
                 // Glow is composer-beam-only; hide its controls while the master switch is off.
                 composerBeam ? h(React.Fragment, null,
                 h('div', { className: 'dsh-beam-settings-row' },

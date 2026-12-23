@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕与毛玻璃，复制主题码即可分享。">
+  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕、毛玻璃和动效，复制主题码或分享链接即可分享。">
   <title>在线试色台 · dsh-composer-beam</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -23,9 +23,9 @@
   <section class="intro">
     <p class="eyebrow">DSH COMPOSER BEAM · 在线试色台</p>
     <h1>先调一圈，<em>再装也不迟。</em></h1>
-    <p class="lede">给 DeepSeek Harness 的输入框换一种流光。选预设、改颜色、拉一拉光晕和毛玻璃——调好以后复制主题码，发给朋友或贴回插件设置。</p>
+    <p class="lede">给 DeepSeek Harness 的输入框换一种流光。选预设、改颜色、拉一拉光晕和毛玻璃——调好以后复制主题码或分享链接，发给朋友或贴回插件设置。</p>
     <div class="chips" aria-label="特性">
-      <span>纯前端</span><span>不联网</span><span>不需要安装</span><span>默认关闭</span>
+      <span>纯前端</span><span>不联网</span><span>不需要安装</span><span>主题链接</span><span>默认关闭</span>
     </div>
   </section>
 
@@ -78,6 +78,14 @@
         <div id="presetButtons" class="preset-grid"></div>
       </section>
       <section class="control-group">
+        <div class="group-head"><h2>动效</h2><span>光怎么走</span></div>
+        <div class="segmented motion-segment" role="group" aria-label="动效风格">
+          <button type="button" id="motionClassic" class="is-active" aria-pressed="true">经典</button>
+          <button type="button" id="motionComet" aria-pressed="false">彗星</button>
+        </div>
+        <p class="motion-note">经典：整圈渐变。彗星：一段带拖尾的亮弧沿边框扫过。</p>
+      </section>
+      <section class="control-group">
         <div class="group-head"><h2>配色</h2><span>点色块改色</span></div>
         <div class="color-row"><span>空闲环</span><div id="idleSwatches" class="swatches"></div></div>
         <div class="color-row"><span>忙碌环</span><div id="busySwatches" class="swatches"></div></div>
@@ -93,6 +101,7 @@
         <label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
         <div class="button-row">
           <button type="button" class="primary" id="copyTheme">复制主题码</button>
+          <button type="button" id="copyThemeLink">复制分享链接</button>
           <button type="button" id="copyInstall">复制安装命令</button>
         </div>
         <label class="code-label" for="themeCode">当前主题码</label>
@@ -106,8 +115,19 @@
     </aside>
   </section>
 
+  <section class="gallery" aria-labelledby="galleryTitle">
+    <div class="gallery-head">
+      <div>
+        <p class="eyebrow">CURATED THEMES</p>
+        <h2 id="galleryTitle">挑一套现成的，再慢慢改。</h2>
+      </div>
+      <p>点「用这套」加载到试色台，或者直接复制分享链接给朋友。</p>
+    </div>
+    <div id="themeGallery" class="theme-gallery"></div>
+  </section>
+
   <section class="howto">
-    <div class="step"><span>01</span><h2>复制主题码</h2><p>调好颜色和质感，点击「复制主题码」。</p></div>
+    <div class="step"><span>01</span><h2>复制或分享</h2><p>调好颜色和质感，复制主题码或生成分享链接。</p></div>
     <div class="step"><span>02</span><h2>贴进 DSH</h2><p>在插件设置里打开「导入主题码」，粘贴并应用。</p></div>
     <div class="step"><span>03</span><h2>打开流光</h2><p>如果还没开，记得在设置顶部打开「输入框流光」。</p></div>
   </section>

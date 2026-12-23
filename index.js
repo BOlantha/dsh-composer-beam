@@ -37,6 +37,8 @@ export const Config = z.object({
   messageMarquee: z.boolean().default(true).volatile(),
   /** Master switch for the moving composer border. Off by default; other effects stay independent. */
   composerBeam: z.boolean().default(false).volatile(),
+  /** Motion personality for the border: 'classic' full ring or 'comet' single trailing arc. */
+  motionStyle: z.string().default('classic').volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */

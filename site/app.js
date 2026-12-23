@@ -11,8 +11,20 @@
     { id: 'midnight', label: '暗夜', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'], appearance: { glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } }
   ];
   PRESETS.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
+
+  var GALLERY = [
+    { id: 'aurora-comet', label: '极光 · 彗星', note: '青绿到蓝紫的带尾亮弧', idle: ['#3ed6c4', '#6f8cff'], busy: ['#5be0c4', '#59cfe8', '#5daeff', '#7c8aff', '#b07dff', '#e68ccf'], appearance: { glowOpacity: 0.36, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 22, glassSaturation: 155 }, motionStyle: 'comet' },
+    { id: 'dusk-comet', label: '暮紫 · 彗星', note: '紫到蜜桃，一颗扫过', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'], appearance: { glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 }, motionStyle: 'comet' },
+    { id: 'mist', label: '雾蓝', note: '低饱和蓝白，安静一点', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'], appearance: { glowOpacity: 0.26, glowSideSize: 58, glowSideLength: 18, glowVerticalSize: 72, glowVerticalLength: 22, glassOpacity: 52, glassBlur: 26, glassSaturation: 120 }, motionStyle: 'classic' },
+    { id: 'midnight-comet', label: '暗夜 · 彗星', note: '蓝紫到玫红的夜行彗星', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'], appearance: { glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 }, motionStyle: 'comet' },
+    { id: 'salt', label: '海盐', note: '薄荷青到海水蓝', idle: ['#5eead4', '#38bdf8'], busy: ['#67e8f9', '#5eead4', '#60a5fa', '#818cf8', '#a78bfa', '#f0abfc'], appearance: { glowOpacity: 0.32, glowSideSize: 66, glowSideLength: 16, glowVerticalSize: 82, glowVerticalLength: 18, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 }, motionStyle: 'comet' },
+    { id: 'ember', label: '余烬', note: '橙红余温，慢慢烧完', idle: ['#fb923c', '#fb7185'], busy: ['#f97316', '#fb923c', '#f472b6', '#e879f9', '#a78bfa', '#60a5fa'], appearance: { glowOpacity: 0.36, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 82, glowVerticalLength: 20, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 }, motionStyle: 'classic' },
+    { id: 'mint', label: '薄荷奶糖', note: '青绿到粉紫的甜一点', idle: ['#86efac', '#5eead4'], busy: ['#86efac', '#5eead4', '#67e8f9', '#60a5fa', '#a78bfa', '#f9a8d4'], appearance: { glowOpacity: 0.3, glowSideSize: 64, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 18, glassOpacity: 54, glassBlur: 24, glassSaturation: 150 }, motionStyle: 'comet' },
+    { id: 'starry', label: '星夜', note: '蓝紫到金橙的星河', idle: ['#818cf8', '#38bdf8'], busy: ['#93c5fd', '#818cf8', '#c084fc', '#e879f9', '#fb7185', '#fbbf24'], appearance: { glowOpacity: 0.4, glowSideSize: 72, glowSideLength: 16, glowVerticalSize: 86, glowVerticalLength: 20, glassOpacity: 62, glassBlur: 22, glassSaturation: 145 }, motionStyle: 'classic' }
+  ];
+  GALLERY.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
   var PREFIX = 'dsh-beam:v1:';
-  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default' };
+  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var composer = document.querySelector('.composer');
@@ -39,6 +51,17 @@
     return colors.map(function (color, i) { return color + ' ' + (i * 360 / colors.length).toFixed(1) + 'deg'; }).concat([colors[0] + ' 360deg']).join(',');
   }
 
+
+  function cometStops(colors) {
+    if (!colors.length) return 'transparent 0deg, transparent 360deg';
+    var out = ['transparent 0deg', 'transparent 238deg'];
+    for (var i = 0; i < colors.length; i++) {
+      var t = (i + 1) / colors.length;
+      var alpha = Math.round((0.12 + 0.88 * t * t) * 100);
+      out.push('color-mix(in srgb, ' + colors[i] + ' ' + alpha + '%, transparent) ' + (238 + 122 * t).toFixed(2) + 'deg');
+    }
+    return out.join(',');
+  }
   function normalizeHex(input) {
     if (typeof input !== 'string') return '';
     var value = input.trim().toLowerCase();
@@ -60,13 +83,18 @@
   function clampNumber(value, min, max, round) {
     return Math.max(min, Math.min(max, Math.round(value * round) / round));
   }
-  function encodeThemeCode() {
-    var name = themeName.value.trim().slice(0, 16) || '我的流光';
-    var payload = { v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance };
+  function encodePayload(payload) {
     var bytes = new TextEncoder().encode(JSON.stringify(payload));
     var binary = '';
     for (var i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return PREFIX + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function encodeThemeCode() {
+    var name = themeName.value.trim().slice(0, 16) || '我的流光';
+    return encodePayload({ v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance, s: state.motionStyle === 'comet' ? 'comet' : 'classic' });
+  }
+  function encodeGalleryTheme(theme) {
+    return encodePayload({ v: 1, n: theme.label || theme.name, i: theme.idle, b: theme.busy, a: theme.appearance, s: theme.motionStyle === 'comet' ? 'comet' : 'classic' });
   }
   function decodeThemeCode(input) {
     if (typeof input !== 'string' || input.length > 8192) return null;
@@ -86,6 +114,7 @@
       var idle = normalizeColors(data.i);
       var busy = normalizeColors(data.b);
       if (!name || idle === null || busy === null) return null;
+      if (data.s !== undefined && data.s !== 'classic' && data.s !== 'comet') return null;
       var appearance = Object.assign({}, DEFAULTS);
       if (data.a !== undefined) {
         if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -101,16 +130,26 @@
         };
       }
       if (idle.length === 0 && busy.length === 0 && data.a === undefined && data.m !== 'thinking') return null;
-      return { name: name, idle: idle, busy: busy, appearance: appearance };
+      return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: data.s === 'comet' ? 'comet' : 'classic' };
     } catch { return null; }
   }
 
   function paletteOr(colors, fallback) { return colors && colors.length ? colors.slice(0, 7) : fallback.slice(); }
+  function themeFromHash() {
+    var hash = location.hash || '';
+    if (hash.indexOf('#theme=') !== 0) return null;
+    var raw = hash.slice('#theme='.length);
+    try { raw = decodeURIComponent(raw); } catch (e) { return null; }
+    return decodeThemeCode(raw);
+  }
   function paint() {
     var a = state.appearance;
     // Drive the exact CSS variables read by the real plugin rules in beam.css.
-    beam.style.setProperty('--dsh-beam-cool-stops', stops(paletteOr(state.idle, DEFAULT_IDLE)));
-    beam.style.setProperty('--dsh-beam-busy-stops', stops(paletteOr(state.busy, DEFAULT_BUSY)));
+    var idlePalette = paletteOr(state.idle, DEFAULT_IDLE);
+    var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
+    var comet = state.motionStyle === 'comet';
+    beam.style.setProperty('--dsh-beam-cool-stops', comet ? cometStops(idlePalette) : stops(idlePalette));
+    beam.style.setProperty('--dsh-beam-busy-stops', comet ? cometStops(busyPalette) : stops(busyPalette));
     beam.style.setProperty('--dsh-composer-beam-glow-strength', String(a.glowOpacity));
     beam.style.setProperty('--dsh-composer-beam-glow-alpha-x', String(a.glowSideSize / 100));
     beam.style.setProperty('--dsh-composer-beam-glow-fade-x', a.glowSideLength + 'px');
@@ -128,12 +167,17 @@
       composer.style.setProperty('--dsh-beam-glass-sheen', '0');
     }
     themeCode.value = encodeThemeCode();
+    try { window.history.replaceState(null, '', '#theme=' + encodeURIComponent(themeCode.value)); } catch (e) { /* file:// or sandboxed frame */ }
     var buttons = presetButtons.querySelectorAll('button');
     for (var i = 0; i < buttons.length; i++) {
       var active = buttons[i].getAttribute('data-preset') === state.preset;
       buttons[i].classList.toggle('is-active', active);
       buttons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
+    $('motionClassic').classList.toggle('is-active', !comet);
+    $('motionClassic').setAttribute('aria-pressed', !comet ? 'true' : 'false');
+    $('motionComet').classList.toggle('is-active', comet);
+    $('motionComet').setAttribute('aria-pressed', comet ? 'true' : 'false');
   }
   function renderColors() {
     idleSwatches.replaceChildren(); busySwatches.replaceChildren();
@@ -155,6 +199,16 @@
     $('blurInput').value = a.glassBlur; $('blurOut').textContent = a.glassBlur + 'px';
     $('satInput').value = a.glassSaturation; $('satOut').textContent = a.glassSaturation + '%';
   }
+  function applyThemeData(theme) {
+    state.preset = null;
+    state.name = theme.label || theme.name || '我的流光';
+    themeName.value = state.name;
+    state.idle = paletteOr(theme.idle, DEFAULT_IDLE);
+    state.busy = paletteOr(theme.busy, DEFAULT_BUSY);
+    state.appearance = Object.assign({}, DEFAULTS, theme.appearance || {});
+    state.motionStyle = theme.motionStyle === 'comet' ? 'comet' : 'classic';
+    renderColors(); syncSliders(); paint();
+  }
   function applyPreset(id) {
     var preset = PRESETS.filter(function (p) { return p.id === id; })[0];
     if (!preset) return;
@@ -170,6 +224,30 @@
       var label = document.createElement('span'); label.textContent = preset.label;
       button.appendChild(dot); button.appendChild(label); button.addEventListener('click', function () { applyPreset(preset.id); });
       presetButtons.appendChild(button);
+    });
+  }
+  function renderGallery() {
+    var grid = $('themeGallery');
+    GALLERY.forEach(function (theme) {
+      var card = document.createElement('article'); card.className = 'theme-card';
+      var top = document.createElement('div'); top.className = 'theme-card-top';
+      var swatch = document.createElement('span'); swatch.className = 'theme-card-swatch'; swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.backgroundImage = 'conic-gradient(from 210deg,' + stops(theme.idle.concat(theme.busy).slice(0, 8)) + ')';
+      var copy = document.createElement('div');
+      var title = document.createElement('h3'); title.textContent = theme.label;
+      var note = document.createElement('p'); note.textContent = theme.note || '';
+      copy.appendChild(title); copy.appendChild(note);
+      top.appendChild(swatch); top.appendChild(copy);
+      var actions = document.createElement('div'); actions.className = 'theme-card-actions';
+      var use = document.createElement('button'); use.type = 'button'; use.className = 'primary'; use.textContent = '用这套';
+      use.addEventListener('click', function () { applyThemeData(theme); toast('已载入「' + theme.label + '」'); });
+      var share = document.createElement('button'); share.type = 'button'; share.textContent = '复制分享链接';
+      share.addEventListener('click', function () {
+        var link = location.href.split('#')[0] + '#theme=' + encodeURIComponent(encodeGalleryTheme(theme));
+        copyText(link, '分享链接已复制');
+      });
+      actions.appendChild(use); actions.appendChild(share);
+      card.appendChild(top); card.appendChild(actions); grid.appendChild(card);
     });
   }
   function setMode(mode) {
@@ -210,20 +288,31 @@
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
+  $('motionClassic').addEventListener('click', function () { state.motionStyle = 'classic'; paint(); });
+  $('motionComet').addEventListener('click', function () { state.motionStyle = 'comet'; paint(); });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {
       state.appearance[item[1]] = Number(e.target.value); if (item[1] !== 'glowOpacity') state.appearance.glass = true; state.preset = null; syncSliders(); paint();
     });
   });
   $('copyTheme').addEventListener('click', function () { themeCode.value = encodeThemeCode(); copyText(themeCode.value, '主题码已复制，去分享吧'); });
+  $('copyThemeLink').addEventListener('click', function () {
+    var link = location.href.split('#')[0] + '#theme=' + encodeURIComponent(encodeThemeCode());
+    try { window.history.replaceState(null, '', link); } catch (e) { /* ignore restricted history */ }
+    copyText(link, '分享链接已复制');
+  });
   $('copyInstall').addEventListener('click', function () { copyText('dsh plugin add dsh-composer-beam', '安装命令已复制'); });
   $('applyImport').addEventListener('click', function () {
     var decoded = decodeThemeCode($('importCode').value);
     if (!decoded) { toast('主题码无效或已损坏'); return; }
-    state.preset = null; state.name = decoded.name; themeName.value = decoded.name;
-    state.idle = paletteOr(decoded.idle, DEFAULT_IDLE); state.busy = paletteOr(decoded.busy, DEFAULT_BUSY);
-    state.appearance = Object.assign({}, decoded.appearance);
-    renderColors(); syncSliders(); paint(); $('importCode').value = ''; toast('已应用主题码');
+    applyThemeData(decoded); $('importCode').value = ''; toast('已应用主题码');
   });
-  renderPresetButtons(); applyPreset('default'); setMode('idle');
+  renderPresetButtons(); renderGallery(); setMode('idle');
+  var initialTheme = themeFromHash();
+  if (initialTheme) { applyThemeData(initialTheme); toast('已载入分享的主题'); }
+  else { applyPreset('default'); }
+  window.addEventListener('hashchange', function () {
+    var shared = themeFromHash();
+    if (shared) { applyThemeData(shared); toast('已载入分享的主题'); }
+  });
 })();

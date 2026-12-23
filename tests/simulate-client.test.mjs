@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { makeLocaleStub, modelStoreSnapshot } from './helpers/client-fixture.mjs';
 const reducedMotion = process.argv.includes('--reduced-motion');
+const cometStyle = process.argv.includes('--comet');
 const code = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 let loaded = null;
 let fakeNow = 0;
@@ -88,7 +89,7 @@ let sectionRegistered = null;
 let activityRegistered = null;
 let activityHintRegistered = null;
 const fakeForm = {
-  getSnapshot() { return { status: 'ready', value: { idleColor: '#ff3366', busyColor: '#33cc88' }, base: {}, user: {}, revision: 1, writable: true }; },
+  getSnapshot() { return { status: 'ready', value: { idleColor: '#ff3366', busyColor: '#33cc88', ...(cometStyle ? { motionStyle: 'comet' } : {}) }, base: {}, user: {}, revision: 1, writable: true }; },
   subscribe() { return () => {}; },
   set() { return Promise.resolve(true); },
   unset() { return Promise.resolve(true); },
@@ -150,6 +151,15 @@ globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; } observe(
 plugin.apply(ctx);
 const colorStyle = made.styles.find(st => st.attrs['data-dsh-composer-beam-colors'] !== undefined);
 if (!colorStyle) throw new Error('color style not injected');
+if (cometStyle) {
+  const cometText = colorStyle.textContent;
+  if (!cometText.includes('transparent 238deg')) throw new Error('comet transparent tail missing');
+  if (!cometText.includes('color-mix(in srgb, #ff3366 34%, transparent) 299.00deg')) throw new Error('comet idle gradient missing');
+  if (!cometText.includes('color-mix(in srgb, #33cc88 100%, transparent) 360.00deg')) throw new Error('comet busy gradient missing');
+  if (!cometText.includes('[data-dsh-beam-msg-marquee] { --dsh-beam-cool-stops:')) throw new Error('comet message marquee mirror missing');
+  console.log('SIM_COMET_OK', JSON.stringify({ idle: true, busy: true, marquee: true }));
+  process.exit(0);
+}
 if (!colorStyle.textContent.includes('--dsh-beam-cool-a: #ff3366')) throw new Error('idle custom color missing');
 if (!/--dsh-beam-busy-stops: #33cc88 0\.00deg/.test(colorStyle.textContent)) throw new Error('busy custom color missing');
 if (!sectionRegistered || sectionRegistered.opts.id !== 'dsh-composer-beam') throw new Error('settings section not registered');
