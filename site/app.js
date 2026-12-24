@@ -10,7 +10,7 @@
     { id: 'mist', label: '雾蓝', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'], appearance: { glowOpacity: 0.26, glowSideSize: 58, glowSideLength: 18, glowVerticalSize: 72, glowVerticalLength: 22, glassOpacity: 52, glassBlur: 26, glassSaturation: 120 } },
     { id: 'dusk', label: '暮紫', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'], appearance: { glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 } },
     { id: 'midnight', label: '暗夜', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'], appearance: { glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } },
-    { id: 'rainbow', label: '七彩', idle: [], busy: ['#ff4d6d', '#ff9f43', '#ffe066', '#4ade80', '#22d3ee', '#5b8cff', '#c084fc'], appearance: { glowOpacity: 0.38, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 } },
+    { id: 'rainbow', label: '七彩', colorMode: 'thinking', idle: [], busy: ['#ff4d6d', '#ff9f43', '#ffe066', '#4ade80', '#22d3ee', '#5b8cff', '#c084fc'], appearance: { glowOpacity: 0.38, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 } },
   ];
   PRESETS.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
 
@@ -26,7 +26,7 @@
   ];
   GALLERY.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
   var PREFIX = 'dsh-beam:v1:';
-  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic' };
+  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', colorMode: 'custom' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var composer = document.querySelector('.composer');
@@ -102,6 +102,11 @@
     return cometStops(colors);
   }
   function normalizeMotionStyle(value) { return MOTION_STYLES.indexOf(value) >= 0 ? value : 'classic'; }
+  function legacyMotionFields(style) {
+    if (style === 'twin') return { s: 'comet', x: 'twin' };
+    if (style === 'rainbow') return { s: 'classic', x: 'rainbow' };
+    return { s: style };
+  }
   function normalizeHex(input) {
     if (typeof input !== 'string') return '';
     var value = input.trim().toLowerCase();
@@ -131,10 +136,14 @@
   }
   function encodeThemeCode() {
     var name = themeName.value.trim().slice(0, 16) || '我的流光';
-    return encodePayload({ v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance, s: normalizeMotionStyle(state.motionStyle) });
+    var payload = Object.assign({ v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance }, legacyMotionFields(normalizeMotionStyle(state.motionStyle)));
+    if (state.colorMode === 'thinking') payload.m = 'thinking';
+    return encodePayload(payload);
   }
   function encodeGalleryTheme(theme) {
-    return encodePayload({ v: 1, n: theme.label || theme.name, i: theme.idle, b: theme.busy, a: theme.appearance, s: normalizeMotionStyle(theme.motionStyle) });
+    var payload = Object.assign({ v: 1, n: theme.label || theme.name, i: theme.idle, b: theme.busy, a: theme.appearance }, legacyMotionFields(normalizeMotionStyle(theme.motionStyle)));
+    if (theme.colorMode === 'thinking') payload.m = 'thinking';
+    return encodePayload(payload);
   }
   function decodeThemeCode(input) {
     if (typeof input !== 'string' || input.length > 8192) return null;
@@ -155,6 +164,8 @@
       var busy = normalizeColors(data.b);
       if (!name || idle === null || busy === null) return null;
       if (data.s !== undefined && MOTION_STYLES.indexOf(data.s) < 0) return null;
+      if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow') return null;
+      if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
       var appearance = Object.assign({}, DEFAULTS);
       if (data.a !== undefined) {
         if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -170,7 +181,8 @@
         };
       }
       if (idle.length === 0 && busy.length === 0 && data.a === undefined && data.m !== 'thinking') return null;
-      return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: normalizeMotionStyle(data.s) };
+      var motionStyle = data.x === 'twin' || data.x === 'rainbow' ? data.x : normalizeMotionStyle(data.s);
+      return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: motionStyle, colorMode: data.m === 'thinking' ? 'thinking' : 'custom' };
     } catch { return null; }
   }
 
@@ -184,6 +196,8 @@
   }
   function paint() {
     var a = state.appearance;
+    var idleRow = $('idleColorRow');
+    if (idleRow) idleRow.hidden = state.colorMode === 'thinking';
     // Drive the exact CSS variables read by the real plugin rules in beam.css.
     var idlePalette = paletteOr(state.idle, DEFAULT_IDLE);
     var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
@@ -260,6 +274,7 @@
     state.busy = paletteOr(theme.busy, DEFAULT_BUSY);
     state.appearance = Object.assign({}, DEFAULTS, theme.appearance || {});
     state.motionStyle = normalizeMotionStyle(theme.motionStyle);
+    state.colorMode = theme.colorMode === 'thinking' ? 'thinking' : 'custom';
     renderColors(); syncSliders(); paint();
   }
   function applyPreset(id) {
@@ -268,6 +283,7 @@
     state.preset = id; state.name = preset.label; themeName.value = preset.label;
     state.idle = paletteOr(preset.idle, DEFAULT_IDLE); state.busy = paletteOr(preset.busy, DEFAULT_BUSY);
     state.appearance = Object.assign({}, preset.appearance);
+    state.colorMode = preset.colorMode === 'thinking' ? 'thinking' : 'custom';
     renderColors(); syncSliders(); paint();
   }
   function renderPresetButtons() {

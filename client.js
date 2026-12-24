@@ -2759,6 +2759,9 @@ window.__ModuleLoader__.load({
     // A code carries one shareable look, never toggles or any other settings.
     const THEME_CODE_PREFIX = 'dsh-beam:v1:';
     const THEME_MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+    // Older clients only understand classic/comet. Keep `s` legacy-readable
+    // and carry the newer style in an optional extension field `x`.
+    const THEME_MOTION_FALLBACK = { twin: 'comet', rainbow: 'classic' };
     /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
     function normalizeHexColor(input) {
       if (typeof input !== 'string') return '';
@@ -2770,7 +2773,9 @@ window.__ModuleLoader__.load({
     function encodeThemeCode(preset) {
       const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
       if (preset.colorMode === 'thinking') payload.m = 'thinking';
-      payload.s = THEME_MOTION_STYLES.indexOf(preset.motionStyle) >= 0 ? preset.motionStyle : 'classic';
+      const motion = THEME_MOTION_STYLES.indexOf(preset.motionStyle) >= 0 ? preset.motionStyle : 'classic';
+      payload.s = THEME_MOTION_FALLBACK[motion] || motion;
+      if (THEME_MOTION_FALLBACK[motion]) payload.x = motion;
       if (preset.appearance) payload.a = preset.appearance;
       const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let binary = '';
@@ -2811,6 +2816,7 @@ window.__ModuleLoader__.load({
         if (!name || idle === null || busy === null) return null;
         if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
         if (data.s !== undefined && THEME_MOTION_STYLES.indexOf(data.s) < 0) return null;
+        if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow') return null;
         let appearance;
         if (data.a !== undefined) {
           if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -2832,7 +2838,9 @@ window.__ModuleLoader__.load({
           };
         }
         if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
-        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: THEME_MOTION_STYLES.indexOf(data.s) >= 0 ? data.s : 'classic', ...(appearance ? { appearance } : {}) };
+        const motionStyle = data.x === 'twin' || data.x === 'rainbow' ? data.x
+          : THEME_MOTION_STYLES.indexOf(data.s) >= 0 ? data.s : 'classic';
+        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle, ...(appearance ? { appearance } : {}) };
       } catch {
         return null;
       }
