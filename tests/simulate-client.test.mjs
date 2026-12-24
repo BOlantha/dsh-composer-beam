@@ -86,7 +86,7 @@ function render() {
 }
 const plugin = loaded.factory((name) => { if (name === 'react') return React; throw new Error('unexpected require ' + name); });
 let sectionRegistered = null;
-let activityRegistered = null;
+let effortRegistered = null;
 let activityHintRegistered = null;
 const fakeForm = {
   getSnapshot() { return { status: 'ready', value: { idleColor: '#ff3366', busyColor: '#33cc88', ...(cometStyle ? { motionStyle: 'comet' } : {}) }, base: {}, user: {}, revision: 1, writable: true }; },
@@ -101,8 +101,8 @@ const slots = {
   },
   register(opts, comp) {
     if (opts.name === 'settings.section') sectionRegistered = { opts, comp };
-    else if (opts.name === 'conversation.input.activity') activityRegistered = { opts, comp };
-    else if (opts.name === 'conversation.input.right') activityHintRegistered = { opts, comp };
+    else if (opts.name === 'conversation.input.right' && opts.id === 'dsh-composer-beam-effort') effortRegistered = { opts, comp };
+    else if (opts.name === 'conversation.input.right' && opts.id === 'dsh-composer-beam-activity-hint') activityHintRegistered = { opts, comp };
     else registered = { opts, comp };
     return () => {};
   },
@@ -164,7 +164,7 @@ if (!colorStyle.textContent.includes('--dsh-beam-cool-a: #ff3366')) throw new Er
 if (!/--dsh-beam-busy-stops: #33cc88 0\.00deg/.test(colorStyle.textContent)) throw new Error('busy custom color missing');
 if (!sectionRegistered || sectionRegistered.opts.id !== 'dsh-composer-beam') throw new Error('settings section not registered');
 if (typeof sectionRegistered.opts.label !== 'function' || sectionRegistered.opts.label() !== 'title') throw new Error('settings section label not localized');
-if (!activityRegistered || activityRegistered.opts.name !== 'conversation.input.activity') throw new Error('effort panel not registered');
+if (!effortRegistered || effortRegistered.opts.name !== 'conversation.input.right' || effortRegistered.opts.id !== 'dsh-composer-beam-effort') throw new Error('effort panel not registered');
 if (!activityHintRegistered || activityHintRegistered.opts.id !== 'dsh-composer-beam-activity-hint') throw new Error('session activity hint not registered');
 if (modelNode.attrs['data-dsh-model-logo'] !== 'deepseek') throw new Error('expected deepseek logo, got ' + modelNode.attrs['data-dsh-model-logo']);
 const styleText = made.styles[0].textContent;

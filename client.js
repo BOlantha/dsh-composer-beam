@@ -165,6 +165,26 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-oy: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45); --dsh-beam-glow-ox: calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45); }",
       "[data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops)) border-box; }",
       "[data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box; animation-duration: var(--dsh-composer-beam-busy-duration); }",
+      // Rainbow fall: horizontal rainbow bands scrolling left to right on a
+      // 200%-wide periodic background. The same static backgrounds are kept in
+      // reduced-motion / low-motion states; only the scroll animation is dropped.
+      "@keyframes dsh-beam-rainbow-flow { from { background-position: 100% 0; } to { background-position: 0% 0; } }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-cool::before { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-rgb::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::before { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      "@media (prefers-reduced-motion: no-preference) {",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::after { animation-name: dsh-beam-rainbow-flow; }",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-rainbow-flow; }",
+      "}",
 
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
@@ -225,10 +245,21 @@ window.__ModuleLoader__.load({
       "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
       "  [data-dsh-composer-beam] > .dsh-beam-feedback { animation: none !important; opacity: 0 !important; }",
+      "}",
       // Master switch (default off): hide only the live composer beam/glow.
       // Settings preview cards keep theirs so the switch still has a preview.
-      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }",
-      "}",
+      // Kept outside the reduced-motion media query above: the master switch
+      // must hide the beam regardless of the OS motion preference.
+      //
+      // Do not use display:none / visibility:hidden here. Removing them on the
+      // first enable forces the browser to rasterise the conic gradients,
+      // masks and blurred glow layers on the click frame, which measured as a
+      // ~150ms hitch and made the switch feel delayed. Keep the beam painted
+      // at 0.002 opacity (the same invisible prewarm trick as the idle busy
+      // layer) and pause every animation/transition while off, so enabling it
+      // is an instant resume instead of a cold rasterise.
+      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { opacity: 0.002 !important; pointer-events: none !important; }",
+      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span, :root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::before, :root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::after { animation-play-state: paused !important; transition: none !important; }",
       ".dsh-beam-settings {",
       "  display: flex;",
       "  flex-direction: column;",
@@ -597,6 +628,7 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-segment-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); outline-offset: 2px; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
+      "  flex-wrap: wrap;",
       "  padding: 2px;",
       "  gap: 2px;",
       "  border-radius: 10px;",
@@ -644,6 +676,13 @@ window.__ModuleLoader__.load({
 ].join('\n');
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
+      // DSH rc.5 renders conversation.input.right inside standardControls,
+      // before the model seat. Pull the effort trigger after the model selector
+      // with flex order and match the compact pill size of the inline caption
+      // it replaces, so the toolbar stays on one row and 自动审查 is not pushed up.
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] { order: 50; height: 22px; padding: 0 3px; gap: 1px; font-size: 11px; line-height: 17px; }",
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-dot { width: 5px; height: 5px; }",
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-chevron { width: 8px; height: 8px; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 6px 6px !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 6px !important; }",
@@ -1176,13 +1215,13 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten both groups; the row can still wrap onto a second line when space runs out. */",
-      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 2px !important; }",
       // At narrow widths tighten the whole footer a little more so the controls stay together when possible.
       "@media (max-width: 1100px) {",
       "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) { gap: 8px !important; }",
       "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { column-gap: 6px !important; row-gap: 3px !important; padding: 2px 6px 5px !important; }",
       "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { gap: 6px !important; }",
-      "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
+      "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 2px !important; }",
       "}",
       ".dsh-beam-settings-motion-notice { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 28%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 8%, transparent); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }",
     ].join('\n');
@@ -1532,7 +1571,7 @@ window.__ModuleLoader__.load({
         return null;
       }
       for (const animation of animations) {
-        if (animation.animationName !== 'dsh-composer-beam-spin') continue;
+        if (animation.animationName !== 'dsh-composer-beam-spin' && animation.animationName !== 'dsh-beam-rainbow-flow') continue;
         const effect = animation.effect;
         if (effect !== null && effect !== undefined && effect.pseudoElement === pseudo) return animation;
       }
@@ -1732,7 +1771,13 @@ window.__ModuleLoader__.load({
         if (label === null || value === null) continue;
         const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
-        if (isEffort) {
+        // DSH 0.3.0-rc.5's ModelSelect uses a two-level menu: the root menu has
+        // navigation cells (role="menuitem", with a chevron) for 模型 / 推理等级
+        // that open their own panes. Those are the host's live effort control,
+        // not the old inline native effort row this decorator used to disable.
+        const isNavigationCell = cell.getAttribute('role') === 'menuitem'
+          && cell.querySelector('[class*="cellChevron"]') !== null;
+        if (isEffort && !isNavigationCell) {
           if (!cell.hasAttribute('data-dsh-native-effort-row')) {
             cell.setAttribute('data-dsh-native-effort-row', '');
             cell.setAttribute('data-dsh-native-effort-was-disabled', cell.disabled ? '1' : '0');
@@ -1869,37 +1914,89 @@ window.__ModuleLoader__.load({
     const SETTINGS_NS = 'dsh-composer-beam';
     let activeActivityHintCount = 0;
     const colorModeListeners = new Set();
-    // Optimistic settings share one small pending store: a click flips the
-    // value (and repaints listeners) immediately; the pending value clears
-    // once the stored snapshot catches up, and a failed save rolls it back.
+    // Optimistic settings share one small pending store. A click flips the
+    // value (and repaints listeners) immediately; a pending entry stays visible
+    // until its own write is acknowledged AND the stored snapshot settles on
+    // that value. A stale snapshot (the value before the click, or an earlier
+    // queued write landing) must never clear a newer pending entry, otherwise
+    // rapid toggling of a two-state switch bounces the UI back and forth until
+    // the write queue drains.
+    const pendingStore = new Map();
     const pendingFlags = [];
+    const notifyPendingListeners = () => { for (const listener of colorModeListeners) listener(); };
+    function setPendingValue(key, value) {
+      const entry = { key, value, acknowledged: false, ackRevision: undefined };
+      pendingStore.set(key, entry);
+      notifyPendingListeners();
+      return entry;
+    }
+    function acknowledgePendingTokens(tokens) {
+      let changed = false;
+      for (const token of tokens) {
+        if (!token || pendingStore.get(token.key) !== token) continue;
+        token.acknowledged = true;
+        token.ackRevision = undefined;
+        changed = true;
+      }
+      if (changed) notifyPendingListeners();
+    }
+    function clearPendingToken(token) {
+      if (!token || pendingStore.get(token.key) !== token) return false;
+      pendingStore.delete(token.key);
+      notifyPendingListeners();
+      return true;
+    }
+    // Visible value of a field: the pending value while its newest write is
+    // in flight or the snapshot has not caught up yet, otherwise the stored
+    // one. Records the snapshot revision first seen after the write was
+    // acknowledged, so a host-normalised or externally changed value wins once
+    // the snapshot actually moves on.
+    function readPendingValue(key, snapshot, readStored, settled) {
+      const entry = pendingStore.get(key);
+      if (entry === undefined) return undefined;
+      if (entry.acknowledged && snapshot.status === 'ready') {
+        if (settled(readStored(snapshot), entry.value)) {
+          pendingStore.delete(key);
+          return undefined;
+        }
+        if (typeof snapshot.revision === 'number') {
+          if (entry.ackRevision === undefined) entry.ackRevision = snapshot.revision;
+          else if (snapshot.revision !== entry.ackRevision) {
+            pendingStore.delete(key);
+            return undefined;
+          }
+        }
+      }
+      return entry.value;
+    }
     function makePendingFlag(key, fallback, readStored) {
-      let pending = null;
-      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const storedValue = (snapshot) => {
+        if (snapshot.status !== 'ready' || !snapshot.value) return fallback;
+        const stored = snapshot.value[key];
+        return readStored ? readStored(stored) : fallback ? stored !== false : stored === true;
+      };
       const flag = {
         read(snapshot) {
-          const stored = snapshot.status === 'ready' && snapshot.value ? snapshot.value[key] : undefined;
-          if (pending !== null && stored === pending) pending = null;
-          if (pending !== null) return pending;
-          if (snapshot.status !== 'ready' || !snapshot.value) return fallback;
-          return readStored ? readStored(stored) : fallback ? stored !== false : stored === true;
+          const pendingValue = readPendingValue(key, snapshot, storedValue, (stored, value) => stored === value);
+          return pendingValue !== undefined ? pendingValue : storedValue(snapshot);
         },
-        set(value) { pending = value; notify(); },
-        clear(value) { if (pending === value) pending = null; notify(); },
-        reset() { pending = null; },
+        set(value) { return setPendingValue(key, value); },
+        clear(token) { return clearPendingToken(token); },
+        reset() { pendingStore.delete(key); },
       };
       pendingFlags.push(flag);
       return flag;
     }
-    const { read: readColorMode, set: setPendingColorMode, clear: clearPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
-    const { read: readMotionStyle, set: setPendingMotionStyle, clear: clearPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
-    const { read: readLowMotion, set: setPendingLowMotion, clear: clearPendingLowMotion } = makePendingFlag('lowMotion', false);
-    const { read: readLowPerformance, set: setPendingLowPerformance, clear: clearPendingLowPerformance } = makePendingFlag('lowPerformance', false);
+    const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
+    const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => normalizeMotionStyle(value));
+    const { read: readLowMotion, set: setPendingLowMotion } = makePendingFlag('lowMotion', false);
+    const { read: readLowPerformance, set: setPendingLowPerformance } = makePendingFlag('lowPerformance', false);
     // messageMarquee is stored only as an explicit false; missing means on.
-    const { read: readMessageMarquee, set: setPendingMessageMarquee, clear: clearPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
-    const { read: readComposerBeam, set: setPendingComposerBeam, clear: clearPendingComposerBeam } = makePendingFlag('composerBeam', false);
-    const { read: readModelAccent, set: setPendingModelAccent, clear: clearPendingModelAccent } = makePendingFlag('modelAccent', false);
+    const { read: readMessageMarquee, set: setPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
+    const { read: readComposerBeam, set: setPendingComposerBeam } = makePendingFlag('composerBeam', false);
+    const { read: readModelAccent, set: setPendingModelAccent } = makePendingFlag('modelAccent', false);
     let composerBeamEnabled = false;
+    let activeMotionStyle = 'classic';
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -1908,7 +2005,6 @@ window.__ModuleLoader__.load({
     }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
-    let pendingGlowStrength = null;
     function normalizeGlowStrength(value) {
       if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
@@ -1919,49 +2015,43 @@ window.__ModuleLoader__.load({
     }
     // Per-key optimistic values for glow geometry and glass controls.
     function makePendingMap(defaults, normalize) {
-      const pending = new Map();
-      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const readStored = (key, snapshot) => {
+        const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+        return normalize(key, stored ? stored[key] : undefined);
+      };
       const controller = {
         read(snapshot) {
-          const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
           const out = {};
           for (const key of Object.keys(defaults)) {
-            const raw = stored ? stored[key] : undefined;
-            let value = pending.get(key);
-            if (value !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === value) {
-              pending.delete(key);
-              value = undefined;
-            }
-            out[key] = value !== undefined ? value : normalize(key, raw);
+            const pendingValue = readPendingValue(key, snapshot, s => readStored(key, s), (stored, value) => stored === value);
+            out[key] = pendingValue !== undefined ? pendingValue : readStored(key, snapshot);
           }
           return out;
         },
-        set(key, value) { pending.set(key, value); notify(); },
-        clear(key, value) { if (pending.get(key) === value) pending.delete(key); notify(); },
-        reset() { pending.clear(); },
+        set(key, value) { return setPendingValue(key, value); },
+        clear(token) { return clearPendingToken(token); },
+        reset() { for (const key of Object.keys(defaults)) pendingStore.delete(key); },
       };
       pendingFlags.push(controller);
       return controller;
     }
-    function readGlowStrength(snapshot) {
+    function storedGlowStrength(snapshot) {
       const ready = snapshot.status === 'ready';
       const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const stored = value ? value.glowOpacity : undefined;
       const explicit = userHasGlowField(snapshot, 'glowOpacity');
-      if (ready && pendingGlowStrength !== null && explicit
-        && snapshot.user.glowOpacity === pendingGlowStrength) {
-        pendingGlowStrength = null;
-      }
-      if (pendingGlowStrength !== null) return pendingGlowStrength;
       if (explicit && typeof stored === 'number') return normalizeGlowStrength(stored);
       // Compatibility: profiles written while PR #2 had a boolean glow switch.
       // The resolved 0.3 here is only the schema default, not an explicit value.
       if (value && value.glow === false) return 0;
       return normalizeGlowStrength(stored);
     }
+    function readGlowStrength(snapshot) {
+      const pendingValue = readPendingValue('glowOpacity', snapshot, storedGlowStrength, (stored, value) => stored === value);
+      return pendingValue !== undefined ? pendingValue : storedGlowStrength(snapshot);
+    }
     function setPendingGlowStrength(value) {
-      pendingGlowStrength = value;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('glowOpacity', value);
     }
     // Per-axis glow geometry: deliberate defaults are the values the user liked.
     const GLOW_GEOMETRY_DEFAULTS = { glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18 };
@@ -1973,12 +2063,11 @@ window.__ModuleLoader__.load({
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
     const {
-      read: readGlowGeometry, set: setPendingGlowGeometry, clear: clearPendingGlowGeometry,
+      read: readGlowGeometry, set: setPendingGlowGeometry,
     } = makePendingMap(GLOW_GEOMETRY_DEFAULTS, normalizeGlowGeometry);
     // Glow geometry may be tuned per axis ('separate', the default and the
     // legacy behaviour) or with one shared size and length ('linked'). Only an
     // explicit stored 'linked' switches to the combined sliders.
-    let pendingGlowGeometryMode = null;
     const GLOW_SIZE_KEYS = ['glowSideSize', 'glowVerticalSize'];
     const GLOW_LENGTH_KEYS = ['glowSideLength', 'glowVerticalLength'];
     function storedGlowGeometryMode(snapshot) {
@@ -1986,17 +2075,11 @@ window.__ModuleLoader__.load({
         && snapshot.value.glowGeometryMode === 'linked' ? 'linked' : 'separate';
     }
     function readGlowGeometryMode(snapshot) {
-      if (pendingGlowGeometryMode !== null && snapshot.status === 'ready'
-        && userHasGlowField(snapshot, 'glowGeometryMode')
-        && snapshot.user.glowGeometryMode === pendingGlowGeometryMode) {
-        pendingGlowGeometryMode = null;
-      }
-      if (pendingGlowGeometryMode !== null) return pendingGlowGeometryMode;
-      return storedGlowGeometryMode(snapshot);
+      const pendingValue = readPendingValue('glowGeometryMode', snapshot, storedGlowGeometryMode, (stored, value) => stored === value);
+      return pendingValue !== undefined ? pendingValue : storedGlowGeometryMode(snapshot);
     }
     function setPendingGlowGeometryMode(mode) {
-      pendingGlowGeometryMode = mode;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('glowGeometryMode', mode);
     }
     // Frosted-glass controls share the same optimistic pattern as glow: keep a
     // pending value until the stored snapshot catches up, so sliders feel live.
@@ -2010,7 +2093,7 @@ window.__ModuleLoader__.load({
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
     const {
-      read: readGlassSettings, set: setPendingGlass, clear: clearPendingGlass,
+      read: readGlassSettings, set: setPendingGlass,
     } = makePendingMap(GLASS_DEFAULTS, normalizeGlassSetting);
     const SETTINGS_LOCALES = {
       zh: {
@@ -2059,18 +2142,22 @@ window.__ModuleLoader__.load({
         glowGeometryModeSeparate: '分别调节',
         glowSize: '光晕大小',
         glowLength: '光晕长度',
-        colorModeLabel: '边框配色',
+        colorModeLabel: '空闲边框颜色',
         colorModeThinking: '推理等级颜色',
+        colorModeThinkingHint: '仅空闲跟随档位色相，忙碌沿用自身配色。',
         motionStyleLabel: '动效风格',
-        motionStyleHint: '经典：整圈渐变；彗星：一段带拖尾的亮弧沿边框扫过。',
+        motionStyleHint: '经典：整圈渐变；彗星：单弧拖尾；双星：两段对称拖尾；瀑布彩虹：彩虹色带从左向右流动。',
         motionStyleClassic: '经典',
         motionStyleComet: '彗星',
+        motionStyleTwin: '双星',
+        motionStyleRainbow: '瀑布彩虹',
         presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
         presetMist: '雾蓝',
         presetDusk: '暮紫',
         presetMidnight: '暗夜',
+        presetRainbow: '七彩',
         effortWheelHint: '滚动滚轮切换推理强度',
         glassLabel: '毛玻璃',
         glassOpacity: '毛玻璃不透明度',
@@ -2187,18 +2274,22 @@ window.__ModuleLoader__.load({
         glowGeometryModeSeparate: 'Separate',
         glowSize: 'Glow size',
         glowLength: 'Glow length',
-        colorModeLabel: 'Border colors',
+        colorModeLabel: 'Idle border color',
         colorModeThinking: 'Reasoning level color',
+        colorModeThinkingHint: 'Idle follows the level hue; busy keeps its own colors.',
         motionStyleLabel: 'Motion style',
-        motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc sweeps around the border.',
+        motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc. Twin: two opposite trailing arcs. Rainbow fall: rainbow bands flowing left to right.',
         motionStyleClassic: 'Classic',
         motionStyleComet: 'Comet',
+        motionStyleTwin: 'Twin',
+        motionStyleRainbow: 'Rainbow fall',
         presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
         presetMist: 'Mist Blue',
         presetDusk: 'Dusk Violet',
         presetMidnight: 'Midnight',
+        presetRainbow: 'Rainbow',
         effortWheelHint: 'Scroll to change reasoning strength',
         glassLabel: 'Frosted glass',
         glassOpacity: 'Glass opacity',
@@ -2317,6 +2408,16 @@ window.__ModuleLoader__.load({
       return stops.join(', ');
     }
 
+    const MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+    const MOTION_STYLE_OPTIONS = [
+      { id: 'classic', labelKey: 'motionStyleClassic' },
+      { id: 'comet', labelKey: 'motionStyleComet' },
+      { id: 'twin', labelKey: 'motionStyleTwin' },
+      { id: 'rainbow', labelKey: 'motionStyleRainbow' },
+    ];
+    function normalizeMotionStyle(value) {
+      return MOTION_STYLES.indexOf(value) >= 0 ? value : 'classic';
+    }
     // The optional comet style keeps one bright arc with a fading tail. The
     // rest of the circle stays transparent; the existing --angle animation
     // carries the whole arc around the border.
@@ -2330,6 +2431,57 @@ window.__ModuleLoader__.load({
         stops.push('color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + (238 + 122 * t).toFixed(2) + 'deg');
       }
       return stops.join(', ');
+    }
+    // Twin comets: two symmetrical trailing arcs 98° each, 180° apart. Heads
+    // sit at 180° and 360° (the wrap point), tails fade back from each head.
+    function twinStops(colors) {
+      const count = colors.length;
+      if (count === 0) return 'transparent 0deg, transparent 360deg';
+      const span = 98;
+      const stops = ['transparent 0deg', 'transparent ' + (180 - span) + 'deg'];
+      const pushArc = (end) => {
+        const start = end - span;
+        for (let index = 0; index < count; index += 1) {
+          const t = (index + 1) / count;
+          const alpha = Math.round((0.12 + 0.88 * t * t) * 100);
+          stops.push('color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + (start + span * t).toFixed(2) + 'deg');
+        }
+      };
+      pushArc(180);
+      stops.push('transparent 180.01deg', 'transparent ' + (360 - span) + 'deg');
+      pushArc(360);
+      return stops.join(', ');
+    }
+    // Rainbow fall: a linear gradient repeated twice across a 200%-wide
+    // background image. The image scrolls right by one full cycle per
+    // animation period, so the bands flow from left to right seamlessly. A
+    // single-colour palette (e.g. reasoning hue on idle) becomes four tones of
+    // that colour so the flow still has visible waterfall bands.
+    function flowGradient(colors) {
+      let palette = colors.slice();
+      if (palette.length === 0) palette = ['#6688ff'];
+      if (palette.length === 1) {
+        const base = palette[0];
+        palette = [
+          base,
+          'color-mix(in srgb, ' + base + ' 62%, #fff)',
+          base,
+          'color-mix(in srgb, ' + base + ' 45%, transparent)',
+        ];
+      }
+      const count = palette.length;
+      const stops = [];
+      for (let half = 0; half < 2; half += 1) {
+        for (let index = 0; index < count; index += 1) {
+          stops.push(palette[index] + ' ' + ((half * count + index) * (50 / count)).toFixed(2) + '%');
+        }
+      }
+      stops.push(palette[0] + ' 100%');
+      return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+    }
+    function motionStops(style, colors) {
+      if (style === 'twin') return twinStops(colors);
+      return cometStops(colors);
     }
 
     function hexToRgb(hex) {
@@ -2374,6 +2526,12 @@ window.__ModuleLoader__.load({
       return hslToHex(h + hueDelta, s * saturationScale, l + lightnessDelta / 100);
     }
 
+    // Default busy palette used by the built-in ring (and its comet form).
+    // Kept as CSS vars so the light-theme overrides still apply.
+    const DEFAULT_BUSY_PALETTE = [
+      'var(--dsh-beam-busy-1)', 'var(--dsh-beam-busy-2)', 'var(--dsh-beam-busy-3)',
+      'var(--dsh-beam-busy-4)', 'var(--dsh-beam-busy-5)', 'var(--dsh-beam-busy-6)',
+    ];
     function beamColorCss(value) {
       const idle = parseColorList(value && value.idleColor);
       const busy = parseColorList(value && value.busyColor);
@@ -2389,43 +2547,51 @@ window.__ModuleLoader__.load({
       const glassSaturation = normalizeGlassSetting('glassSaturation', value && value.glassSaturation);
       const glassDefault = glassEnabled && glassOpacity === 60 && glassBlur === 18 && glassSaturation === 145;
       const thinking = !!(value && value.colorMode === 'thinking');
-      const motionStyle = value && value.motionStyle === 'comet' ? 'comet' : 'classic';
+      const motionStyle = normalizeMotionStyle(value && value.motionStyle);
       if (idle.length === 0 && busy.length === 0 && !thinking && motionStyle === 'classic' && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
       const parts = [];
       if (thinking) {
-        // Follow the reasoning-effort hue published on <html> by EffortPanel.
-        // The fallback is the slider's own default blue for models without
-        // reasoning levels.
+        // Reasoning-effort hue published on the beams by EffortPanel tints
+        // only the idle ring. The busy ring keeps its own palette: the stored
+        // custom / preset busy colours when present, otherwise the built-in
+        // blue-violet palette (in the active motion style). The fallback hue
+        // is the slider's own default blue for models without reasoning levels.
         const hue = 'var(--dsh-beam-thinking-hue, #6ea8fe)';
-        const busyStops = [
-          hue + ' 0deg',
-          'color-mix(in srgb, ' + hue + ' 80%, #fff) 55deg',
-          'color-mix(in srgb, ' + hue + ' 62%, transparent) 115deg',
-          'color-mix(in srgb, ' + hue + ' 46%, transparent) 175deg',
-          'color-mix(in srgb, ' + hue + ' 36%, transparent) 235deg',
-          'color-mix(in srgb, ' + hue + ' 62%, transparent) 300deg',
-          hue + ' 360deg',
-        ].join(', ');
-        const thinkingComet = motionStyle === 'comet' ? cometStops([hue]) : null;
-        const declarations = '--dsh-beam-cool-a: ' + hue + '; '
-          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
-          + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
-          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + ';';
-        // Sent-message marquees mirror both composer palettes.
+        const idleDeclarations = [
+          '--dsh-beam-cool-a: ' + hue + ';',
+          '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff);',
+        ];
+        if (motionStyle === 'rainbow') {
+          idleDeclarations.push('--dsh-beam-rainbow-cool: ' + flowGradient([hue]) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          idleDeclarations.push('--dsh-beam-rainbow-busy: ' + flowGradient(busyPalette) + ';');
+        } else if (motionStyle !== 'classic') {
+          idleDeclarations.push('--dsh-beam-cool-stops: ' + motionStops(motionStyle, [hue]) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          idleDeclarations.push('--dsh-beam-busy-stops: ' + motionStops(motionStyle, busyPalette) + ';');
+        } else if (busy.length > 0) {
+          idleDeclarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
+        }
+        const declarations = idleDeclarations.join(' ');
+        // Sent-message marquees mirror the idle hue plus the same busy palette.
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations + ' }');
         parts.push('[data-dsh-beam-msg-marquee] { ' + declarations + ' }');
-      } else if (idle.length > 0 || busy.length > 0 || motionStyle === 'comet') {
+      } else if (idle.length > 0 || busy.length > 0 || motionStyle !== 'classic') {
         const declarations = [];
-        if (motionStyle === 'comet') {
-          const idleComet = idle.length === 0
+        if (motionStyle === 'rainbow') {
+          const idlePalette = idle.length === 0
             ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
             : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
-          const busyComet = busy.length === 0
-            ? ['var(--dsh-beam-busy-1)', 'var(--dsh-beam-busy-2)', 'var(--dsh-beam-busy-3)',
-               'var(--dsh-beam-busy-4)', 'var(--dsh-beam-busy-5)', 'var(--dsh-beam-busy-6)']
-            : busy;
-          declarations.push('--dsh-beam-cool-stops: ' + cometStops(idleComet) + ';');
-          declarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          declarations.push('--dsh-beam-rainbow-cool: ' + flowGradient(idlePalette) + ';');
+          declarations.push('--dsh-beam-rainbow-busy: ' + flowGradient(busyPalette) + ';');
+        } else if (motionStyle !== 'classic') {
+          const idlePalette = idle.length === 0
+            ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
+            : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          declarations.push('--dsh-beam-cool-stops: ' + motionStops(motionStyle, idlePalette) + ';');
+          declarations.push('--dsh-beam-busy-stops: ' + motionStops(motionStyle, busyPalette) + ';');
         } else {
           if (idle.length === 1) {
             // A single idle colour keeps the two-tone ring it has always produced.
@@ -2523,6 +2689,8 @@ window.__ModuleLoader__.load({
         appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 } },
       { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'],
         appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } },
+      { id: 'rainbow', labelKey: 'presetRainbow', colorMode: 'thinking', idle: [], busy: ['#ff4d6d', '#ff9f43', '#ffe066', '#4ade80', '#22d3ee', '#5b8cff', '#c084fc'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.38, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 } },
     ];
     function normalizePresetAppearance(raw) {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
@@ -2590,6 +2758,7 @@ window.__ModuleLoader__.load({
     // Self-contained codec shared with the static playground and unit tests.
     // A code carries one shareable look, never toggles or any other settings.
     const THEME_CODE_PREFIX = 'dsh-beam:v1:';
+    const THEME_MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
     /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
     function normalizeHexColor(input) {
       if (typeof input !== 'string') return '';
@@ -2601,7 +2770,7 @@ window.__ModuleLoader__.load({
     function encodeThemeCode(preset) {
       const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
       if (preset.colorMode === 'thinking') payload.m = 'thinking';
-      payload.s = preset.motionStyle === 'comet' ? 'comet' : 'classic';
+      payload.s = THEME_MOTION_STYLES.indexOf(preset.motionStyle) >= 0 ? preset.motionStyle : 'classic';
       if (preset.appearance) payload.a = preset.appearance;
       const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let binary = '';
@@ -2641,7 +2810,7 @@ window.__ModuleLoader__.load({
         const busy = normalizeThemeColors(data.b);
         if (!name || idle === null || busy === null) return null;
         if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
-        if (data.s !== undefined && data.s !== 'classic' && data.s !== 'comet') return null;
+        if (data.s !== undefined && THEME_MOTION_STYLES.indexOf(data.s) < 0) return null;
         let appearance;
         if (data.a !== undefined) {
           if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -2663,30 +2832,22 @@ window.__ModuleLoader__.load({
           };
         }
         if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
-        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: data.s === 'comet' ? 'comet' : 'classic', ...(appearance ? { appearance } : {}) };
+        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: THEME_MOTION_STYLES.indexOf(data.s) >= 0 ? data.s : 'classic', ...(appearance ? { appearance } : {}) };
       } catch {
         return null;
       }
     }
     // theme-code:end
 
-    let pendingCustomPresets = null;
     function readCustomPresets(snapshot) {
-      if (pendingCustomPresets !== null && snapshot.status === 'ready'
-        && snapshot.value && snapshot.value.customPresets === pendingCustomPresets) {
-        pendingCustomPresets = null;
-      }
-      return normalizeCustomPresets(pendingCustomPresets !== null
-        ? pendingCustomPresets
-        : (snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined));
+      const pendingValue = readPendingValue('customPresets', snapshot,
+        s => (s.status === 'ready' && s.value ? s.value.customPresets : undefined),
+        (stored, value) => (stored === undefined ? '' : stored) === value);
+      if (pendingValue !== undefined) return normalizeCustomPresets(pendingValue);
+      return normalizeCustomPresets(snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined);
     }
     function setPendingCustomPresets(serialized) {
-      pendingCustomPresets = serialized;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingCustomPresets(serialized) {
-      if (pendingCustomPresets === serialized) pendingCustomPresets = null;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('customPresets', serialized);
     }
     /** Every attribute this plugin writes onto host markup, with its selector. */
     const DECORATIONS = [
@@ -3197,7 +3358,9 @@ window.__ModuleLoader__.load({
               if (snapshot.status !== 'ready') {
                 style.textContent = '';
                 modelAccentEnabled = false;
+                activeMotionStyle = 'classic';
                 if (root !== null) {
+                  root.removeAttribute('data-dsh-beam-motion-style');
                   root.removeAttribute('data-dsh-beam-reduced-motion');
                   root.removeAttribute('data-dsh-beam-low-performance');
                   root.removeAttribute('data-dsh-beam-model');
@@ -3205,23 +3368,30 @@ window.__ModuleLoader__.load({
                 return;
               }
               const mode = readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom';
+              const nextMotionStyle = readMotionStyle(snapshot);
               if (root !== null) {
                 if (readLowMotion(snapshot)) root.setAttribute('data-dsh-beam-reduced-motion', '');
                 else root.removeAttribute('data-dsh-beam-reduced-motion');
                 if (readLowPerformance(snapshot)) root.setAttribute('data-dsh-beam-low-performance', '');
                 else root.removeAttribute('data-dsh-beam-low-performance');
+                root.setAttribute('data-dsh-beam-motion-style', nextMotionStyle);
               }
               modelAccentEnabled = readModelAccent(snapshot) && mode === 'custom'
                 && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
               syncModelAccent();
               const effective = Object.assign({}, snapshot.value, {
                 colorMode: mode,
-                motionStyle: readMotionStyle(snapshot),
+                motionStyle: nextMotionStyle,
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
                 ...readGlassSettings(snapshot),
               });
               style.textContent = beamColorCss(effective);
+              if (nextMotionStyle !== activeMotionStyle) {
+                activeMotionStyle = nextMotionStyle;
+                marqueePhaseLocks = new WeakMap();
+                decorateMessageMarquees();
+              }
             };
             const unsubscribe = form.subscribe(applyColors);
             colorModeListeners.add(applyColors);
@@ -3230,9 +3400,11 @@ window.__ModuleLoader__.load({
               unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
               modelAccentEnabled = false;
               composerBeamEnabled = false;
+              activeMotionStyle = 'classic';
               const root = document.documentElement || null;
               if (root !== null) {
                 root.removeAttribute('data-dsh-beam-composer-off');
+                root.removeAttribute('data-dsh-beam-motion-style');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-model');
@@ -3444,17 +3616,24 @@ window.__ModuleLoader__.load({
               if (joined !== current) writeColor(field, joined);
             };
             const disabled = !ready || !snapshot.writable;
-            // Optimistic writes share one failure path: roll pending state back,
-            // then surface the translated save error.
-            const persistFormSetting = (key, value, onFailure) => {
+            // Optimistic writes share one path: acknowledge the pending token on
+            // success; on failure roll back only that token (a newer click is
+            // never cleared by an older rejected write) and surface the error.
+            const persistFormSetting = (key, value, token) => {
+              const failed = () => {
+                // Only a failure that still owns the pending value rolls the
+                // control back; a superseded older write must not clear the
+                // newer click's pending value or blame that click with an error.
+                if (clearPendingToken(token)) setFailure(tr('saveFailed'));
+              };
               try {
                 const result = form.set(key, value);
                 Promise.resolve(result).then(ok => {
-                  if (!ok) { onFailure(); setFailure(tr('saveFailed')); }
-                }).catch(() => { onFailure(); setFailure(tr('saveFailed')); });
-              } catch {
-                onFailure();
-                setFailure(tr('saveFailed'));
+                  if (ok) acknowledgePendingTokens([token]);
+                  else failed();
+                }).catch(failed);
+              } catch (error) {
+                failed();
               }
             };
             // Numeric glow strength; absent means the original soft-halo value.
@@ -3464,10 +3643,8 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const clamped = normalizeGlowStrength(next);
-              setPendingGlowStrength(clamped);
-              persistFormSetting('glowOpacity', clamped, () => {
-                if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-              });
+              const token = setPendingGlowStrength(clamped);
+              persistFormSetting('glowOpacity', clamped, token);
             };
             const setGlowGeometry = (key, next) => {
               cancelUndo();
@@ -3476,8 +3653,8 @@ window.__ModuleLoader__.load({
               persistGlowGeometrySetting(key, clamped);
             };
             function persistGlowGeometrySetting(key, clamped) {
-              setPendingGlowGeometry(key, clamped);
-              persistFormSetting(key, clamped, () => clearPendingGlowGeometry(key, clamped));
+              const token = setPendingGlowGeometry(key, clamped);
+              persistFormSetting(key, clamped, token);
             }
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
@@ -3516,7 +3693,7 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const mode = next === 'linked' ? 'linked' : 'separate';
-              setPendingGlowGeometryMode(mode);
+              const token = setPendingGlowGeometryMode(mode);
               if (mode === 'linked') {
                 // Flatten both axes to the average of the values on screen, so
                 // the two shared sliders match the glow immediately. Do it
@@ -3529,9 +3706,7 @@ window.__ModuleLoader__.load({
                 setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
                 setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
               }
-              persistFormSetting('glowGeometryMode', mode, () => {
-                if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-              });
+              persistFormSetting('glowGeometryMode', mode, token);
             };
             const glassSettings = readGlassSettings(snapshot);
             const setGlassSetting = (key, next) => {
@@ -3539,8 +3714,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
-              setPendingGlass(key, normalized);
-              persistFormSetting(key, normalized, () => clearPendingGlass(key, normalized));
+              const token = setPendingGlass(key, normalized);
+              persistFormSetting(key, normalized, token);
             };
             const lowMotion = readLowMotion(snapshot);
             const setLowMotion = (next) => {
@@ -3548,8 +3723,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingLowMotion(value);
-              persistFormSetting('lowMotion', value, () => clearPendingLowMotion(value));
+              const token = setPendingLowMotion(value);
+              persistFormSetting('lowMotion', value, token);
             };
             const lowPerformance = readLowPerformance(snapshot);
             const setLowPerformance = (next) => {
@@ -3557,8 +3732,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingLowPerformance(value);
-              persistFormSetting('lowPerformance', value, () => clearPendingLowPerformance(value));
+              const token = setPendingLowPerformance(value);
+              persistFormSetting('lowPerformance', value, token);
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
@@ -3566,8 +3741,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingModelAccent(value);
-              persistFormSetting('modelAccent', value, () => clearPendingModelAccent(value));
+              const token = setPendingModelAccent(value);
+              persistFormSetting('modelAccent', value, token);
             };
             const messageMarquee = readMessageMarquee(snapshot);
             const setMessageMarquee = (next) => {
@@ -3575,8 +3750,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingMessageMarquee(value);
-              persistFormSetting('messageMarquee', value, () => clearPendingMessageMarquee(value));
+              const token = setPendingMessageMarquee(value);
+              persistFormSetting('messageMarquee', value, token);
             };
             const composerBeam = readComposerBeam(snapshot);
             const setComposerBeam = (next) => {
@@ -3584,17 +3759,17 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingComposerBeam(value);
-              persistFormSetting('composerBeam', value, () => clearPendingComposerBeam(value));
+              const token = setPendingComposerBeam(value);
+              persistFormSetting('composerBeam', value, token);
             };
             const motionStyle = readMotionStyle(snapshot);
             const setMotionStyle = (next) => {
               cancelUndo();
               setFailure('');
               setNotice('');
-              const value = next === 'comet' ? 'comet' : 'classic';
-              setPendingMotionStyle(value);
-              persistFormSetting('motionStyle', value, () => clearPendingMotionStyle(value));
+              const value = normalizeMotionStyle(next);
+              const token = setPendingMotionStyle(value);
+              persistFormSetting('motionStyle', value, token);
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -3612,8 +3787,8 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
-              setPendingColorMode(mode);
-              persistFormSetting('colorMode', mode, () => clearPendingColorMode(mode));
+              const token = setPendingColorMode(mode);
+              persistFormSetting('colorMode', mode, token);
             };
 
             const applyAppearance = (appearance) => {
@@ -3644,10 +3819,16 @@ window.__ModuleLoader__.load({
               if (buttons[next]) buttons[next].focus();
             };
             const customPresets = readCustomPresets(snapshot);
+            const presetTargetColorMode = (preset) => preset.colorMode === 'thinking' ? 'thinking' : 'custom';
             const presetActive = (preset) => {
-              if (!customMode) return false;
-              if (joinColorList(idleColors) !== joinColorList(preset.idle)
-                || joinColorList(busyColors) !== joinColorList(preset.busy)) return false;
+              const targetMode = presetTargetColorMode(preset);
+              if (targetMode === 'thinking') {
+                if (colorMode !== 'thinking') return false;
+              } else {
+                if (!customMode) return false;
+                if (joinColorList(idleColors) !== joinColorList(preset.idle)) return false;
+              }
+              if (joinColorList(busyColors) !== joinColorList(preset.busy)) return false;
               if (!preset.appearance) return true;
               const a = preset.appearance;
               return a.glowOpacity === glowStrength && a.glowGeometryMode === glowGeometryMode
@@ -3657,6 +3838,10 @@ window.__ModuleLoader__.load({
                 && a.glassBlur === glassSettings.glassBlur && a.glassSaturation === glassSettings.glassSaturation;
             };
             const presetSwatch = (preset) => {
+              if (presetTargetColorMode(preset) === 'thinking') {
+                const busy = preset.busy.length ? preset.busy : ['#6ea8fe'];
+                return 'conic-gradient(from 210deg, ' + ringStops(busy) + ')';
+              }
               const idle = preset.idle.length ? preset.idle : ['#4176e6', '#3b82f6'];
               const busy = preset.busy.length ? preset.busy.slice(0, 4) : ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea'];
               return 'conic-gradient(from 210deg, ' + ringStops(idle.concat(busy)) + ')';
@@ -3691,14 +3876,15 @@ window.__ModuleLoader__.load({
               setBusyText(busyJoined);
               writeColor('idleColor', idleJoined);
               writeColor('busyColor', busyJoined);
-              if (colorMode !== 'custom') setColorMode('custom');
+              const targetColorMode = presetTargetColorMode(preset);
+              if (colorMode !== targetColorMode) setColorMode(targetColorMode);
               if (preset.appearance) applyAppearance(preset.appearance);
             };
             const saveCustomPresets = (list) => {
               cancelUndo();
               const serialized = serializeCustomPresets(list);
-              setPendingCustomPresets(serialized);
-              persistFormSetting('customPresets', serialized, () => clearPendingCustomPresets(serialized));
+              const token = setPendingCustomPresets(serialized);
+              persistFormSetting('customPresets', serialized, token);
             };
             const addCustomPreset = () => {
               if (disabled) return;
@@ -3949,7 +4135,7 @@ window.__ModuleLoader__.load({
                 any = true;
               }
               if (has('motionStyle')) {
-                if (settings.motionStyle !== 'classic' && settings.motionStyle !== 'comet') return null;
+                if (MOTION_STYLES.indexOf(settings.motionStyle) < 0) return null;
                 out.motionStyle = settings.motionStyle;
                 any = true;
               }
@@ -3995,10 +4181,8 @@ window.__ModuleLoader__.load({
               return any ? out : null;
             };
             const clearOtherPendingSettings = () => {
-              pendingGlowStrength = null;
-              pendingGlowGeometryMode = null;
               for (const flag of pendingFlags) flag.reset();
-              pendingCustomPresets = null;
+              pendingStore.clear();
               for (const listener of colorModeListeners) listener();
             };
             const applyImportedSettings = (next, doneLabel = 'importDone') => {
@@ -4013,6 +4197,7 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const ops = [];
+              const pendingTokens = [];
               for (const field of ['idleColor', 'busyColor']) {
                 if (next[field] === undefined) continue;
                 const list = next[field];
@@ -4024,69 +4209,69 @@ window.__ModuleLoader__.load({
               }
               if (next.glowOpacity !== undefined) {
                 const value = normalizeGlowStrength(next.glowOpacity);
-                setPendingGlowStrength(value);
+                pendingTokens.push(setPendingGlowStrength(value));
                 ops.push({ op: 'set', path: ['glowOpacity'], value });
               }
               for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
                 if (next[key] === undefined) continue;
                 const value = normalizeGlowGeometry(key, next[key]);
-                setPendingGlowGeometry(key, value);
+                pendingTokens.push(setPendingGlowGeometry(key, value));
                 ops.push({ op: 'set', path: [key], value });
               }
               if (next.glowGeometryMode !== undefined) {
                 const mode = next.glowGeometryMode === 'linked' ? 'linked' : 'separate';
-                setPendingGlowGeometryMode(mode);
+                pendingTokens.push(setPendingGlowGeometryMode(mode));
                 ops.push({ op: 'set', path: ['glowGeometryMode'], value: mode });
               }
               if (next.glass !== undefined) {
                 const value = normalizeGlassSetting('glass', next.glass);
-                setPendingGlass('glass', value);
+                pendingTokens.push(setPendingGlass('glass', value));
                 ops.push({ op: 'set', path: ['glass'], value });
               }
               for (const key of Object.keys(GLASS_RANGES)) {
                 if (next[key] === undefined) continue;
                 const value = normalizeGlassSetting(key, next[key]);
-                setPendingGlass(key, value);
+                pendingTokens.push(setPendingGlass(key, value));
                 ops.push({ op: 'set', path: [key], value });
               }
               if (Array.isArray(next.customPresets)) {
                 const serialized = serializeCustomPresets(next.customPresets);
-                setPendingCustomPresets(serialized);
+                pendingTokens.push(setPendingCustomPresets(serialized));
                 ops.push({ op: 'set', path: ['customPresets'], value: serialized });
               }
               if (next.colorMode !== undefined) {
                 const mode = next.colorMode === 'thinking' ? 'thinking' : 'custom';
-                setPendingColorMode(mode);
+                pendingTokens.push(setPendingColorMode(mode));
                 ops.push({ op: 'set', path: ['colorMode'], value: mode });
               }
               if (next.motionStyle !== undefined) {
-                const value = next.motionStyle === 'comet' ? 'comet' : 'classic';
-                setPendingMotionStyle(value);
+                const value = normalizeMotionStyle(next.motionStyle);
+                pendingTokens.push(setPendingMotionStyle(value));
                 ops.push({ op: 'set', path: ['motionStyle'], value });
               }
               if (next.lowMotion !== undefined) {
                 const value = next.lowMotion === true;
-                setPendingLowMotion(value);
+                pendingTokens.push(setPendingLowMotion(value));
                 ops.push({ op: 'set', path: ['lowMotion'], value });
               }
               if (next.lowPerformance !== undefined) {
                 const value = next.lowPerformance === true;
-                setPendingLowPerformance(value);
+                pendingTokens.push(setPendingLowPerformance(value));
                 ops.push({ op: 'set', path: ['lowPerformance'], value });
               }
               if (next.composerBeam !== undefined) {
                 const value = next.composerBeam === true;
-                setPendingComposerBeam(value);
+                pendingTokens.push(setPendingComposerBeam(value));
                 ops.push({ op: 'set', path: ['composerBeam'], value });
               }
               if (next.modelAccent !== undefined) {
                 const value = next.modelAccent === true;
-                setPendingModelAccent(value);
+                pendingTokens.push(setPendingModelAccent(value));
                 ops.push({ op: 'set', path: ['modelAccent'], value });
               }
               if (next.messageMarquee !== undefined) {
                 const value = next.messageMarquee === true;
-                setPendingMessageMarquee(value);
+                pendingTokens.push(setPendingMessageMarquee(value));
                 ops.push({ op: 'set', path: ['messageMarquee'], value });
               }
               const failed = () => {
@@ -4100,7 +4285,11 @@ window.__ModuleLoader__.load({
                 // One namespace mutation: all-or-nothing, with one revision fence.
                 const result = form.mutate(ops);
                 return Promise.resolve(result).then(ok => {
-                  if (ok) { setNotice(tr(doneLabel)); return true; }
+                  if (ok) {
+                    acknowledgePendingTokens(pendingTokens);
+                    setNotice(tr(doneLabel));
+                    return true;
+                  }
                   failed();
                   return false;
                 }).catch(() => { failed(); return false; });
@@ -4454,6 +4643,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
+                    colorMode === 'thinking' ? h('span', { className: 'dsh-beam-settings-muted' }, tr('colorModeThinkingHint')) : null,
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('div', {
@@ -4481,7 +4671,9 @@ window.__ModuleLoader__.load({
                   ),
                 ),
                 customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: false }) : null,
-                customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }) : null,
+                // Reasoning-level mode only overrides idle; the busy palette
+                // stays editable so custom / preset busy colours still apply.
+                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }),
                 // The motion style only matters when at least one ring is visible.
                 (composerBeam || messageMarquee) ? h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
@@ -4490,26 +4682,19 @@ window.__ModuleLoader__.load({
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('div', {
-                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('motionStyleLabel'),
+                      className: 'dsh-beam-settings-segment dsh-beam-settings-motion-segment', role: 'radiogroup', 'aria-label': tr('motionStyleLabel'),
                       'aria-orientation': 'horizontal',
-                      onKeyDown: radioGroupKeyDown(['classic', 'comet'], motionStyle, setMotionStyle),
+                      onKeyDown: radioGroupKeyDown(MOTION_STYLES, motionStyle, setMotionStyle),
                     },
-                      h('button', {
-                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-classic',
-                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'classic' ? ' is-active' : ''),
-                        'aria-checked': motionStyle === 'classic' ? 'true' : 'false',
-                        tabIndex: motionStyle === 'classic' ? 0 : -1,
+                      ...MOTION_STYLE_OPTIONS.map(option => h('button', {
+                        key: option.id,
+                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-' + option.id,
+                        className: 'dsh-beam-settings-segment-button' + (motionStyle === option.id ? ' is-active' : ''),
+                        'aria-checked': motionStyle === option.id ? 'true' : 'false',
+                        tabIndex: motionStyle === option.id ? 0 : -1,
                         disabled,
-                        onClick: () => setMotionStyle('classic'),
-                      }, tr('motionStyleClassic')),
-                      h('button', {
-                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-comet',
-                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'comet' ? ' is-active' : ''),
-                        'aria-checked': motionStyle === 'comet' ? 'true' : 'false',
-                        tabIndex: motionStyle === 'comet' ? 0 : -1,
-                        disabled,
-                        onClick: () => setMotionStyle('comet'),
-                      }, tr('motionStyleComet')),
+                        onClick: () => setMotionStyle(option.id),
+                      }, tr(option.labelKey))),
                     ),
                   ),
                 ) : null,
@@ -5671,8 +5856,17 @@ window.__ModuleLoader__.load({
               );
             }
 
-            modelScope.slots.inject('conversation.input.activity', () => modelScope.slots.register({
-              name: 'conversation.input.activity',
+            // DSH 0.3.0-rc.5 registers its VoiceInput into the single
+            // conversation.input.activity slot (and wins the tie when it loads
+            // before this plugin), so contributing there silently hid the
+            // custom effort trigger and left only the host's native effort UI.
+            // conversation.input.right is a list slot rendered inside the
+            // composer's standard controls; using it keeps the custom trigger
+            // visible beside the model selector on both old and new hosts.
+            modelScope.slots.inject('conversation.input.right', () => modelScope.slots.register({
+              name: 'conversation.input.right',
+              id: 'dsh-composer-beam-effort',
+              order: 30,
               locale: SETTINGS_NS,
               inject: (sessionId) => {
                 let address;

@@ -40,7 +40,7 @@ const flat = [];
 const walk = (node) => { if (!node) return; if (typeof node === 'string') { flat.push(node); return; } flat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walk(c); };
 walk(tree);
 const text = flat.join(' ');
-for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch', 'dsh-beam-settings-theme-share', 'dsh-beam-settings-theme-import-toggle', 'dsh-beam-settings-motion-classic', 'dsh-beam-settings-motion-comet', 'dsh-beam-settings-feedback-success', 'dsh-beam-settings-feedback-error']) {
+for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch', 'dsh-beam-settings-theme-share', 'dsh-beam-settings-theme-import-toggle', 'dsh-beam-settings-feedback-success', 'dsh-beam-settings-feedback-error', 'dsh-beam-settings-motion-classic', 'dsh-beam-settings-motion-comet', 'dsh-beam-settings-motion-twin', 'dsh-beam-settings-motion-rainbow']) {
   if (!text.includes(needle)) throw new Error('missing UI piece: ' + needle);
 }
 if (text.includes('glowLabel')) throw new Error('glow controls must be hidden when composer beam is off');
@@ -91,4 +91,34 @@ if (!colorCustom) throw new Error('colorModeCustom button missing');
 fakeForm.set = () => Promise.resolve(false);
 colorCustom.props.onClick();
 await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+// Regression: the master switch off rule must live outside the
+// prefers-reduced-motion media block; nested inside it, turning composerBeam
+// off only hid the live beam when the OS already requested reduced motion.
+// It also must stay prewarmed (opacity 0.002 + paused animations) instead of
+// display:none, otherwise the first enable cold-rasterises the glow/beam on
+// the click frame and feels like a delayed click (~150ms measured in Edge).
+const masterOffRule = ':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { opacity: 0.002 !important; pointer-events: none !important; }';
+const masterOffIndex = clientSource.indexOf(masterOffRule);
+if (masterOffIndex < 0) throw new Error('composer master switch prewarm hide rule missing');
+const masterOffPauseRule = ':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::before,';
+if (!clientSource.includes(masterOffPauseRule)) throw new Error('composer master switch pause rule missing');
+if (clientSource.includes(':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }')) throw new Error('composer master switch must not cold-hide the beam with display:none');
+const reducedMediaStart = clientSource.lastIndexOf('"@media (prefers-reduced-motion: reduce) {",', masterOffIndex);
+if (reducedMediaStart < 0) throw new Error('reduced-motion media block missing');
+const reducedMediaEnd = clientSource.indexOf('"}",', reducedMediaStart);
+if (reducedMediaEnd < 0) throw new Error('reduced-motion media block end missing');
+if (masterOffIndex < reducedMediaEnd) throw new Error('composer master switch hide rule must be outside the reduced-motion media block');
+// DSH 0.3.0-rc.5 turns the model menu into a two-level navigator: its root
+// 模型 / 推理等级 rows are role="menuitem" cells with a chevron. The legacy
+// decorator must leave those navigation cells clickable while still disabling
+// the old inline native effort row.
+if (!clientSource.includes("const isNavigationCell = cell.getAttribute('role') === 'menuitem'")) throw new Error('DSH rc.5 effort navigation-cell detection missing');
+if (!clientSource.includes('if (isEffort && !isNavigationCell) {')) throw new Error('effort navigation cell must not be disabled');
+// DSH rc.5 keeps VoiceInput in the single conversation.input.activity slot, so
+// the effort trigger must use the right list slot and be ordered after the
+// model selector with a compact footprint that keeps the footer on one row.
+if (clientSource.includes("slots.inject('conversation.input.activity'")) throw new Error('effort trigger must not compete with VoiceInput in the single activity slot');
+if (!clientSource.includes("id: 'dsh-composer-beam-effort'")) throw new Error('effort trigger right-slot registration missing');
+if (!clientSource.includes('order: 50; height: 22px; padding: 0 3px; gap: 1px; font-size: 11px;')) throw new Error('compact effort trigger layout after the model selector missing');
+if (!clientSource.includes("id: 'rainbow', labelKey: 'presetRainbow'")) throw new Error('rainbow seven-colour appearance preset missing');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });

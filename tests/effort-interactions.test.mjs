@@ -32,12 +32,12 @@ const fakeForm = {
 let activity = null;
 const slots = {
   inject(key, fn) { return fn(); },
-  register(opts, comp) { if (opts.name === 'conversation.input.activity') activity = { opts, comp }; return () => {}; },
+  register(opts, comp) { if (opts.name === 'conversation.input.right' && opts.id === 'dsh-composer-beam-effort') activity = { opts, comp }; return () => {}; },
 };
 const ctx = createClientHost({ slots, form: fakeForm, onSelect(selection) { selectCalls.push(selection); return Promise.resolve({ ok: true }); } });
 const plugin = loaded.factory((name) => { if (name === 'react') return React; throw new Error('unexpected ' + name); });
 plugin.apply(ctx);
-if (!activity || activity.opts.name !== 'conversation.input.activity') throw new Error('effort panel activity slot missing');
+if (!activity || activity.opts.name !== 'conversation.input.right' || activity.opts.id !== 'dsh-composer-beam-effort') throw new Error('effort panel right-slot registration missing');
 const injected = activity.opts.inject('session-1');
 if (!injected || injected.available !== true || !injected.directory) throw new Error('effort panel inject face invalid');
 hooks = [];
