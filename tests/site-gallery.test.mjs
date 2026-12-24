@@ -148,12 +148,12 @@ const rainbowPreset = buttons(rainbowPresetEnv.byId.get('presetButtons')).find(b
 assert.ok(rainbowPreset, 'rainbow preset button missing');
 rainbowPreset.dispatch('click');
 await tick();
-assert.equal(rainbowPresetEnv.byId.get('idleColorRow').hidden, true, 'rainbow preset should hide the idle color row');
+assert.equal(rainbowPresetEnv.byId.get('idleColorRow').style.display, 'none', 'rainbow preset should hide the idle color row');
 const rainbowPresetPayload = decodePayload(rainbowPresetEnv.byId.get('themeCode').value);
 assert.equal(rainbowPresetPayload.m, 'thinking', 'rainbow preset must carry colorMode=thinking');
 assert.equal(rainbowPresetPayload.s, 'classic', 'rainbow preset must use legacy-readable s');
 const linkedRainbowPreset = createEnv('#theme=' + encodeURIComponent(rainbowPresetEnv.byId.get('themeCode').value));
 await tick();
-assert.equal(linkedRainbowPreset.byId.get('idleColorRow').hidden, true, 'shared thinking theme must restore its color mode');
+assert.equal(linkedRainbowPreset.byId.get('idleColorRow').style.display, 'none', 'shared thinking theme must restore its color mode');
 console.log('SITE_GALLERY_OK', { cards: 8, shareLink: true, comet: true, motionExtensions: true, thinkingMode: true });
 process.exit(0);

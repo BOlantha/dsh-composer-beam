@@ -197,7 +197,7 @@
   function paint() {
     var a = state.appearance;
     var idleRow = $('idleColorRow');
-    if (idleRow) idleRow.hidden = state.colorMode === 'thinking';
+    if (idleRow) idleRow.style.display = state.colorMode === 'thinking' ? 'none' : '';
     // Drive the exact CSS variables read by the real plugin rules in beam.css.
     var idlePalette = paletteOr(state.idle, DEFAULT_IDLE);
     var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
