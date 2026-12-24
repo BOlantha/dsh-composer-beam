@@ -225,10 +225,21 @@ window.__ModuleLoader__.load({
       "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
       "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
       "  [data-dsh-composer-beam] > .dsh-beam-feedback { animation: none !important; opacity: 0 !important; }",
+      "}",
       // Master switch (default off): hide only the live composer beam/glow.
       // Settings preview cards keep theirs so the switch still has a preview.
-      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }",
-      "}",
+      // Kept outside the reduced-motion media query above: the master switch
+      // must hide the beam regardless of the OS motion preference.
+      //
+      // Do not use display:none / visibility:hidden here. Removing them on the
+      // first enable forces the browser to rasterise the conic gradients,
+      // masks and blurred glow layers on the click frame, which measured as a
+      // ~150ms hitch and made the switch feel delayed. Keep the beam painted
+      // at 0.002 opacity (the same invisible prewarm trick as the idle busy
+      // layer) and pause every animation/transition while off, so enabling it
+      // is an instant resume instead of a cold rasterise.
+      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { opacity: 0.002 !important; pointer-events: none !important; }",
+      ":root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span, :root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::before, :root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::after { animation-play-state: paused !important; transition: none !important; }",
       ".dsh-beam-settings {",
       "  display: flex;",
       "  flex-direction: column;",
@@ -1858,36 +1869,87 @@ window.__ModuleLoader__.load({
     const SETTINGS_NS = 'dsh-composer-beam';
     let activeActivityHintCount = 0;
     const colorModeListeners = new Set();
-    // Optimistic settings share one small pending store: a click flips the
-    // value (and repaints listeners) immediately; the pending value clears
-    // once the stored snapshot catches up, and a failed save rolls it back.
+    // Optimistic settings share one small pending store. A click flips the
+    // value (and repaints listeners) immediately; a pending entry stays visible
+    // until its own write is acknowledged AND the stored snapshot settles on
+    // that value. A stale snapshot (the value before the click, or an earlier
+    // queued write landing) must never clear a newer pending entry, otherwise
+    // rapid toggling of a two-state switch bounces the UI back and forth until
+    // the write queue drains.
+    const pendingStore = new Map();
     const pendingFlags = [];
+    const notifyPendingListeners = () => { for (const listener of colorModeListeners) listener(); };
+    function setPendingValue(key, value) {
+      const entry = { key, value, acknowledged: false, ackRevision: undefined };
+      pendingStore.set(key, entry);
+      notifyPendingListeners();
+      return entry;
+    }
+    function acknowledgePendingTokens(tokens) {
+      let changed = false;
+      for (const token of tokens) {
+        if (!token || pendingStore.get(token.key) !== token) continue;
+        token.acknowledged = true;
+        token.ackRevision = undefined;
+        changed = true;
+      }
+      if (changed) notifyPendingListeners();
+    }
+    function clearPendingToken(token) {
+      if (!token || pendingStore.get(token.key) !== token) return false;
+      pendingStore.delete(token.key);
+      notifyPendingListeners();
+      return true;
+    }
+    // Visible value of a field: the pending value while its newest write is
+    // in flight or the snapshot has not caught up yet, otherwise the stored
+    // one. Records the snapshot revision first seen after the write was
+    // acknowledged, so a host-normalised or externally changed value wins once
+    // the snapshot actually moves on.
+    function readPendingValue(key, snapshot, readStored, settled) {
+      const entry = pendingStore.get(key);
+      if (entry === undefined) return undefined;
+      if (entry.acknowledged && snapshot.status === 'ready') {
+        if (settled(readStored(snapshot), entry.value)) {
+          pendingStore.delete(key);
+          return undefined;
+        }
+        if (typeof snapshot.revision === 'number') {
+          if (entry.ackRevision === undefined) entry.ackRevision = snapshot.revision;
+          else if (snapshot.revision !== entry.ackRevision) {
+            pendingStore.delete(key);
+            return undefined;
+          }
+        }
+      }
+      return entry.value;
+    }
     function makePendingFlag(key, fallback, readStored) {
-      let pending = null;
-      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const storedValue = (snapshot) => {
+        if (snapshot.status !== 'ready' || !snapshot.value) return fallback;
+        const stored = snapshot.value[key];
+        return readStored ? readStored(stored) : fallback ? stored !== false : stored === true;
+      };
       const flag = {
         read(snapshot) {
-          const stored = snapshot.status === 'ready' && snapshot.value ? snapshot.value[key] : undefined;
-          if (pending !== null && stored === pending) pending = null;
-          if (pending !== null) return pending;
-          if (snapshot.status !== 'ready' || !snapshot.value) return fallback;
-          return readStored ? readStored(stored) : fallback ? stored !== false : stored === true;
+          const pendingValue = readPendingValue(key, snapshot, storedValue, (stored, value) => stored === value);
+          return pendingValue !== undefined ? pendingValue : storedValue(snapshot);
         },
-        set(value) { pending = value; notify(); },
-        clear(value) { if (pending === value) pending = null; notify(); },
-        reset() { pending = null; },
+        set(value) { return setPendingValue(key, value); },
+        clear(token) { return clearPendingToken(token); },
+        reset() { pendingStore.delete(key); },
       };
       pendingFlags.push(flag);
       return flag;
     }
-    const { read: readColorMode, set: setPendingColorMode, clear: clearPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
-    const { read: readMotionStyle, set: setPendingMotionStyle, clear: clearPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
-    const { read: readLowMotion, set: setPendingLowMotion, clear: clearPendingLowMotion } = makePendingFlag('lowMotion', false);
-    const { read: readLowPerformance, set: setPendingLowPerformance, clear: clearPendingLowPerformance } = makePendingFlag('lowPerformance', false);
+    const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
+    const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
+    const { read: readLowMotion, set: setPendingLowMotion } = makePendingFlag('lowMotion', false);
+    const { read: readLowPerformance, set: setPendingLowPerformance } = makePendingFlag('lowPerformance', false);
     // messageMarquee is stored only as an explicit false; missing means on.
-    const { read: readMessageMarquee, set: setPendingMessageMarquee, clear: clearPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
-    const { read: readComposerBeam, set: setPendingComposerBeam, clear: clearPendingComposerBeam } = makePendingFlag('composerBeam', false);
-    const { read: readModelAccent, set: setPendingModelAccent, clear: clearPendingModelAccent } = makePendingFlag('modelAccent', false);
+    const { read: readMessageMarquee, set: setPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
+    const { read: readComposerBeam, set: setPendingComposerBeam } = makePendingFlag('composerBeam', false);
+    const { read: readModelAccent, set: setPendingModelAccent } = makePendingFlag('modelAccent', false);
     let composerBeamEnabled = false;
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -1897,7 +1959,6 @@ window.__ModuleLoader__.load({
     }
     // Numeric glow opacity (0–1). Absent stored value keeps the original soft-halo
     // strength (0.3); the legacy boolean `glow` switch is no longer read.
-    let pendingGlowStrength = null;
     function normalizeGlowStrength(value) {
       if (typeof value !== 'number' || !Number.isFinite(value)) return 0.3;
       return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
@@ -1908,49 +1969,43 @@ window.__ModuleLoader__.load({
     }
     // Per-key optimistic values for glow geometry and glass controls.
     function makePendingMap(defaults, normalize) {
-      const pending = new Map();
-      const notify = () => { for (const listener of colorModeListeners) listener(); };
+      const readStored = (key, snapshot) => {
+        const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
+        return normalize(key, stored ? stored[key] : undefined);
+      };
       const controller = {
         read(snapshot) {
-          const stored = snapshot.status === 'ready' && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
           const out = {};
           for (const key of Object.keys(defaults)) {
-            const raw = stored ? stored[key] : undefined;
-            let value = pending.get(key);
-            if (value !== undefined && userHasGlowField(snapshot, key) && snapshot.user[key] === value) {
-              pending.delete(key);
-              value = undefined;
-            }
-            out[key] = value !== undefined ? value : normalize(key, raw);
+            const pendingValue = readPendingValue(key, snapshot, s => readStored(key, s), (stored, value) => stored === value);
+            out[key] = pendingValue !== undefined ? pendingValue : readStored(key, snapshot);
           }
           return out;
         },
-        set(key, value) { pending.set(key, value); notify(); },
-        clear(key, value) { if (pending.get(key) === value) pending.delete(key); notify(); },
-        reset() { pending.clear(); },
+        set(key, value) { return setPendingValue(key, value); },
+        clear(token) { return clearPendingToken(token); },
+        reset() { for (const key of Object.keys(defaults)) pendingStore.delete(key); },
       };
       pendingFlags.push(controller);
       return controller;
     }
-    function readGlowStrength(snapshot) {
+    function storedGlowStrength(snapshot) {
       const ready = snapshot.status === 'ready';
       const value = ready && snapshot.value && typeof snapshot.value === 'object' ? snapshot.value : null;
       const stored = value ? value.glowOpacity : undefined;
       const explicit = userHasGlowField(snapshot, 'glowOpacity');
-      if (ready && pendingGlowStrength !== null && explicit
-        && snapshot.user.glowOpacity === pendingGlowStrength) {
-        pendingGlowStrength = null;
-      }
-      if (pendingGlowStrength !== null) return pendingGlowStrength;
       if (explicit && typeof stored === 'number') return normalizeGlowStrength(stored);
       // Compatibility: profiles written while PR #2 had a boolean glow switch.
       // The resolved 0.3 here is only the schema default, not an explicit value.
       if (value && value.glow === false) return 0;
       return normalizeGlowStrength(stored);
     }
+    function readGlowStrength(snapshot) {
+      const pendingValue = readPendingValue('glowOpacity', snapshot, storedGlowStrength, (stored, value) => stored === value);
+      return pendingValue !== undefined ? pendingValue : storedGlowStrength(snapshot);
+    }
     function setPendingGlowStrength(value) {
-      pendingGlowStrength = value;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('glowOpacity', value);
     }
     // Per-axis glow geometry: deliberate defaults are the values the user liked.
     const GLOW_GEOMETRY_DEFAULTS = { glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18 };
@@ -1962,12 +2017,11 @@ window.__ModuleLoader__.load({
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
     const {
-      read: readGlowGeometry, set: setPendingGlowGeometry, clear: clearPendingGlowGeometry,
+      read: readGlowGeometry, set: setPendingGlowGeometry,
     } = makePendingMap(GLOW_GEOMETRY_DEFAULTS, normalizeGlowGeometry);
     // Glow geometry may be tuned per axis ('separate', the default and the
     // legacy behaviour) or with one shared size and length ('linked'). Only an
     // explicit stored 'linked' switches to the combined sliders.
-    let pendingGlowGeometryMode = null;
     const GLOW_SIZE_KEYS = ['glowSideSize', 'glowVerticalSize'];
     const GLOW_LENGTH_KEYS = ['glowSideLength', 'glowVerticalLength'];
     function storedGlowGeometryMode(snapshot) {
@@ -1975,17 +2029,11 @@ window.__ModuleLoader__.load({
         && snapshot.value.glowGeometryMode === 'linked' ? 'linked' : 'separate';
     }
     function readGlowGeometryMode(snapshot) {
-      if (pendingGlowGeometryMode !== null && snapshot.status === 'ready'
-        && userHasGlowField(snapshot, 'glowGeometryMode')
-        && snapshot.user.glowGeometryMode === pendingGlowGeometryMode) {
-        pendingGlowGeometryMode = null;
-      }
-      if (pendingGlowGeometryMode !== null) return pendingGlowGeometryMode;
-      return storedGlowGeometryMode(snapshot);
+      const pendingValue = readPendingValue('glowGeometryMode', snapshot, storedGlowGeometryMode, (stored, value) => stored === value);
+      return pendingValue !== undefined ? pendingValue : storedGlowGeometryMode(snapshot);
     }
     function setPendingGlowGeometryMode(mode) {
-      pendingGlowGeometryMode = mode;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('glowGeometryMode', mode);
     }
     // Frosted-glass controls share the same optimistic pattern as glow: keep a
     // pending value until the stored snapshot catches up, so sliders feel live.
@@ -1999,7 +2047,7 @@ window.__ModuleLoader__.load({
       return Math.max(range[0], Math.min(range[1], Math.round(value)));
     }
     const {
-      read: readGlassSettings, set: setPendingGlass, clear: clearPendingGlass,
+      read: readGlassSettings, set: setPendingGlass,
     } = makePendingMap(GLASS_DEFAULTS, normalizeGlassSetting);
     const SETTINGS_LOCALES = {
       zh: {
@@ -2653,23 +2701,15 @@ window.__ModuleLoader__.load({
     }
     // theme-code:end
 
-    let pendingCustomPresets = null;
     function readCustomPresets(snapshot) {
-      if (pendingCustomPresets !== null && snapshot.status === 'ready'
-        && snapshot.value && snapshot.value.customPresets === pendingCustomPresets) {
-        pendingCustomPresets = null;
-      }
-      return normalizeCustomPresets(pendingCustomPresets !== null
-        ? pendingCustomPresets
-        : (snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined));
+      const pendingValue = readPendingValue('customPresets', snapshot,
+        s => (s.status === 'ready' && s.value ? s.value.customPresets : undefined),
+        (stored, value) => (stored === undefined ? '' : stored) === value);
+      if (pendingValue !== undefined) return normalizeCustomPresets(pendingValue);
+      return normalizeCustomPresets(snapshot.status === 'ready' && snapshot.value ? snapshot.value.customPresets : undefined);
     }
     function setPendingCustomPresets(serialized) {
-      pendingCustomPresets = serialized;
-      for (const listener of colorModeListeners) listener();
-    }
-    function clearPendingCustomPresets(serialized) {
-      if (pendingCustomPresets === serialized) pendingCustomPresets = null;
-      for (const listener of colorModeListeners) listener();
+      return setPendingValue('customPresets', serialized);
     }
     /** Every attribute this plugin writes onto host markup, with its selector. */
     const DECORATIONS = [
@@ -3423,17 +3463,24 @@ window.__ModuleLoader__.load({
               if (joined !== current) writeColor(field, joined);
             };
             const disabled = !ready || !snapshot.writable;
-            // Optimistic writes share one failure path: roll pending state back,
-            // then surface the translated save error.
-            const persistFormSetting = (key, value, onFailure) => {
+            // Optimistic writes share one path: acknowledge the pending token on
+            // success; on failure roll back only that token (a newer click is
+            // never cleared by an older rejected write) and surface the error.
+            const persistFormSetting = (key, value, token) => {
+              const failed = () => {
+                // Only a failure that still owns the pending value rolls the
+                // control back; a superseded older write must not clear the
+                // newer click's pending value or blame that click with an error.
+                if (clearPendingToken(token)) setFailure(tr('saveFailed'));
+              };
               try {
                 const result = form.set(key, value);
                 Promise.resolve(result).then(ok => {
-                  if (!ok) { onFailure(); setFailure(tr('saveFailed')); }
-                }).catch(() => { onFailure(); setFailure(tr('saveFailed')); });
-              } catch {
-                onFailure();
-                setFailure(tr('saveFailed'));
+                  if (ok) acknowledgePendingTokens([token]);
+                  else failed();
+                }).catch(failed);
+              } catch (error) {
+                failed();
               }
             };
             // Numeric glow strength; absent means the original soft-halo value.
@@ -3443,10 +3490,8 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const clamped = normalizeGlowStrength(next);
-              setPendingGlowStrength(clamped);
-              persistFormSetting('glowOpacity', clamped, () => {
-                if (pendingGlowStrength === clamped) setPendingGlowStrength(null);
-              });
+              const token = setPendingGlowStrength(clamped);
+              persistFormSetting('glowOpacity', clamped, token);
             };
             const setGlowGeometry = (key, next) => {
               cancelUndo();
@@ -3455,8 +3500,8 @@ window.__ModuleLoader__.load({
               persistGlowGeometrySetting(key, clamped);
             };
             function persistGlowGeometrySetting(key, clamped) {
-              setPendingGlowGeometry(key, clamped);
-              persistFormSetting(key, clamped, () => clearPendingGlowGeometry(key, clamped));
+              const token = setPendingGlowGeometry(key, clamped);
+              persistFormSetting(key, clamped, token);
             }
             // Linked mode: one size and one length drive both axes. Write both
             // keys so the four stored values stay the single source of truth
@@ -3495,7 +3540,7 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const mode = next === 'linked' ? 'linked' : 'separate';
-              setPendingGlowGeometryMode(mode);
+              const token = setPendingGlowGeometryMode(mode);
               if (mode === 'linked') {
                 // Flatten both axes to the average of the values on screen, so
                 // the two shared sliders match the glow immediately. Do it
@@ -3508,9 +3553,7 @@ window.__ModuleLoader__.load({
                 setGlowGeometryLinked(GLOW_SIZE_KEYS, size);
                 setGlowGeometryLinked(GLOW_LENGTH_KEYS, length);
               }
-              persistFormSetting('glowGeometryMode', mode, () => {
-                if (pendingGlowGeometryMode === mode) setPendingGlowGeometryMode(null);
-              });
+              persistFormSetting('glowGeometryMode', mode, token);
             };
             const glassSettings = readGlassSettings(snapshot);
             const setGlassSetting = (key, next) => {
@@ -3518,8 +3561,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const normalized = normalizeGlassSetting(key, next);
-              setPendingGlass(key, normalized);
-              persistFormSetting(key, normalized, () => clearPendingGlass(key, normalized));
+              const token = setPendingGlass(key, normalized);
+              persistFormSetting(key, normalized, token);
             };
             const lowMotion = readLowMotion(snapshot);
             const setLowMotion = (next) => {
@@ -3527,8 +3570,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingLowMotion(value);
-              persistFormSetting('lowMotion', value, () => clearPendingLowMotion(value));
+              const token = setPendingLowMotion(value);
+              persistFormSetting('lowMotion', value, token);
             };
             const lowPerformance = readLowPerformance(snapshot);
             const setLowPerformance = (next) => {
@@ -3536,8 +3579,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingLowPerformance(value);
-              persistFormSetting('lowPerformance', value, () => clearPendingLowPerformance(value));
+              const token = setPendingLowPerformance(value);
+              persistFormSetting('lowPerformance', value, token);
             };
             const modelAccent = readModelAccent(snapshot);
             const setModelAccent = (next) => {
@@ -3545,8 +3588,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingModelAccent(value);
-              persistFormSetting('modelAccent', value, () => clearPendingModelAccent(value));
+              const token = setPendingModelAccent(value);
+              persistFormSetting('modelAccent', value, token);
             };
             const messageMarquee = readMessageMarquee(snapshot);
             const setMessageMarquee = (next) => {
@@ -3554,8 +3597,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingMessageMarquee(value);
-              persistFormSetting('messageMarquee', value, () => clearPendingMessageMarquee(value));
+              const token = setPendingMessageMarquee(value);
+              persistFormSetting('messageMarquee', value, token);
             };
             const composerBeam = readComposerBeam(snapshot);
             const setComposerBeam = (next) => {
@@ -3563,8 +3606,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === true;
-              setPendingComposerBeam(value);
-              persistFormSetting('composerBeam', value, () => clearPendingComposerBeam(value));
+              const token = setPendingComposerBeam(value);
+              persistFormSetting('composerBeam', value, token);
             };
             const motionStyle = readMotionStyle(snapshot);
             const setMotionStyle = (next) => {
@@ -3572,8 +3615,8 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const value = next === 'comet' ? 'comet' : 'classic';
-              setPendingMotionStyle(value);
-              persistFormSetting('motionStyle', value, () => clearPendingMotionStyle(value));
+              const token = setPendingMotionStyle(value);
+              persistFormSetting('motionStyle', value, token);
             };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
@@ -3591,8 +3634,8 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               const mode = next === 'thinking' ? 'thinking' : 'custom';
-              setPendingColorMode(mode);
-              persistFormSetting('colorMode', mode, () => clearPendingColorMode(mode));
+              const token = setPendingColorMode(mode);
+              persistFormSetting('colorMode', mode, token);
             };
 
             const applyAppearance = (appearance) => {
@@ -3676,8 +3719,8 @@ window.__ModuleLoader__.load({
             const saveCustomPresets = (list) => {
               cancelUndo();
               const serialized = serializeCustomPresets(list);
-              setPendingCustomPresets(serialized);
-              persistFormSetting('customPresets', serialized, () => clearPendingCustomPresets(serialized));
+              const token = setPendingCustomPresets(serialized);
+              persistFormSetting('customPresets', serialized, token);
             };
             const addCustomPreset = () => {
               if (disabled) return;
@@ -3974,10 +4017,8 @@ window.__ModuleLoader__.load({
               return any ? out : null;
             };
             const clearOtherPendingSettings = () => {
-              pendingGlowStrength = null;
-              pendingGlowGeometryMode = null;
               for (const flag of pendingFlags) flag.reset();
-              pendingCustomPresets = null;
+              pendingStore.clear();
               for (const listener of colorModeListeners) listener();
             };
             const applyImportedSettings = (next, doneLabel = 'importDone') => {
@@ -3992,6 +4033,7 @@ window.__ModuleLoader__.load({
               setFailure('');
               setNotice('');
               const ops = [];
+              const pendingTokens = [];
               for (const field of ['idleColor', 'busyColor']) {
                 if (next[field] === undefined) continue;
                 const list = next[field];
@@ -4003,69 +4045,69 @@ window.__ModuleLoader__.load({
               }
               if (next.glowOpacity !== undefined) {
                 const value = normalizeGlowStrength(next.glowOpacity);
-                setPendingGlowStrength(value);
+                pendingTokens.push(setPendingGlowStrength(value));
                 ops.push({ op: 'set', path: ['glowOpacity'], value });
               }
               for (const key of Object.keys(GLOW_GEOMETRY_DEFAULTS)) {
                 if (next[key] === undefined) continue;
                 const value = normalizeGlowGeometry(key, next[key]);
-                setPendingGlowGeometry(key, value);
+                pendingTokens.push(setPendingGlowGeometry(key, value));
                 ops.push({ op: 'set', path: [key], value });
               }
               if (next.glowGeometryMode !== undefined) {
                 const mode = next.glowGeometryMode === 'linked' ? 'linked' : 'separate';
-                setPendingGlowGeometryMode(mode);
+                pendingTokens.push(setPendingGlowGeometryMode(mode));
                 ops.push({ op: 'set', path: ['glowGeometryMode'], value: mode });
               }
               if (next.glass !== undefined) {
                 const value = normalizeGlassSetting('glass', next.glass);
-                setPendingGlass('glass', value);
+                pendingTokens.push(setPendingGlass('glass', value));
                 ops.push({ op: 'set', path: ['glass'], value });
               }
               for (const key of Object.keys(GLASS_RANGES)) {
                 if (next[key] === undefined) continue;
                 const value = normalizeGlassSetting(key, next[key]);
-                setPendingGlass(key, value);
+                pendingTokens.push(setPendingGlass(key, value));
                 ops.push({ op: 'set', path: [key], value });
               }
               if (Array.isArray(next.customPresets)) {
                 const serialized = serializeCustomPresets(next.customPresets);
-                setPendingCustomPresets(serialized);
+                pendingTokens.push(setPendingCustomPresets(serialized));
                 ops.push({ op: 'set', path: ['customPresets'], value: serialized });
               }
               if (next.colorMode !== undefined) {
                 const mode = next.colorMode === 'thinking' ? 'thinking' : 'custom';
-                setPendingColorMode(mode);
+                pendingTokens.push(setPendingColorMode(mode));
                 ops.push({ op: 'set', path: ['colorMode'], value: mode });
               }
               if (next.motionStyle !== undefined) {
                 const value = next.motionStyle === 'comet' ? 'comet' : 'classic';
-                setPendingMotionStyle(value);
+                pendingTokens.push(setPendingMotionStyle(value));
                 ops.push({ op: 'set', path: ['motionStyle'], value });
               }
               if (next.lowMotion !== undefined) {
                 const value = next.lowMotion === true;
-                setPendingLowMotion(value);
+                pendingTokens.push(setPendingLowMotion(value));
                 ops.push({ op: 'set', path: ['lowMotion'], value });
               }
               if (next.lowPerformance !== undefined) {
                 const value = next.lowPerformance === true;
-                setPendingLowPerformance(value);
+                pendingTokens.push(setPendingLowPerformance(value));
                 ops.push({ op: 'set', path: ['lowPerformance'], value });
               }
               if (next.composerBeam !== undefined) {
                 const value = next.composerBeam === true;
-                setPendingComposerBeam(value);
+                pendingTokens.push(setPendingComposerBeam(value));
                 ops.push({ op: 'set', path: ['composerBeam'], value });
               }
               if (next.modelAccent !== undefined) {
                 const value = next.modelAccent === true;
-                setPendingModelAccent(value);
+                pendingTokens.push(setPendingModelAccent(value));
                 ops.push({ op: 'set', path: ['modelAccent'], value });
               }
               if (next.messageMarquee !== undefined) {
                 const value = next.messageMarquee === true;
-                setPendingMessageMarquee(value);
+                pendingTokens.push(setPendingMessageMarquee(value));
                 ops.push({ op: 'set', path: ['messageMarquee'], value });
               }
               const failed = () => {
@@ -4079,7 +4121,11 @@ window.__ModuleLoader__.load({
                 // One namespace mutation: all-or-nothing, with one revision fence.
                 const result = form.mutate(ops);
                 return Promise.resolve(result).then(ok => {
-                  if (ok) { setNotice(tr(doneLabel)); return true; }
+                  if (ok) {
+                    acknowledgePendingTokens(pendingTokens);
+                    setNotice(tr(doneLabel));
+                    return true;
+                  }
                   failed();
                   return false;
                 }).catch(() => { failed(); return false; });

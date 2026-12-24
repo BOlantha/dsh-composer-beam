@@ -91,4 +91,21 @@ if (!colorCustom) throw new Error('colorModeCustom button missing');
 fakeForm.set = () => Promise.resolve(false);
 colorCustom.props.onClick();
 await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+// Regression: the master switch off rule must live outside the
+// prefers-reduced-motion media block; nested inside it, turning composerBeam
+// off only hid the live beam when the OS already requested reduced motion.
+// It also must stay prewarmed (opacity 0.002 + paused animations) instead of
+// display:none, otherwise the first enable cold-rasterises the glow/beam on
+// the click frame and feels like a delayed click (~150ms measured in Edge).
+const masterOffRule = ':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { opacity: 0.002 !important; pointer-events: none !important; }';
+const masterOffIndex = clientSource.indexOf(masterOffRule);
+if (masterOffIndex < 0) throw new Error('composer master switch prewarm hide rule missing');
+const masterOffPauseRule = ':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] > span::before,';
+if (!clientSource.includes(masterOffPauseRule)) throw new Error('composer master switch pause rule missing');
+if (clientSource.includes(':root[data-dsh-beam-composer-off] [data-composer-card]:not(.dsh-beam-settings-preview-card) > [data-dsh-composer-beam] { display: none !important; }')) throw new Error('composer master switch must not cold-hide the beam with display:none');
+const reducedMediaStart = clientSource.lastIndexOf('"@media (prefers-reduced-motion: reduce) {",', masterOffIndex);
+if (reducedMediaStart < 0) throw new Error('reduced-motion media block missing');
+const reducedMediaEnd = clientSource.indexOf('"}",', reducedMediaStart);
+if (reducedMediaEnd < 0) throw new Error('reduced-motion media block end missing');
+if (masterOffIndex < reducedMediaEnd) throw new Error('composer master switch hide rule must be outside the reduced-motion media block');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
