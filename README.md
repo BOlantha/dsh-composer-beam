@@ -18,7 +18,7 @@
 
 <sub>真实界面截图 + 插件实际流光 CSS 的 9 秒循环动效 · 空闲 → 忙碌 → 推理强度面板</sub>
 
-**当前版本：v1.5.4 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.5.5 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
 
 ```sh
 dsh plugin add dsh-composer-beam
@@ -49,14 +49,14 @@ dsh plugin add dsh-composer-beam
 
 ## 安装
 
-**v1.5.4** 已发布到 GitHub Release 和 npm。
+**v1.5.5** 已发布到 GitHub Release 和 npm。
 
 ```sh
 dsh plugin add dsh-composer-beam
 ```
 
-- 指定版本：`dsh plugin add dsh-composer-beam@1.5.4`
-- GitHub Release 安装：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.5.4/dsh-composer-beam-1.5.4.tgz`
+- 指定版本：`dsh plugin add dsh-composer-beam@1.5.5`
+- GitHub Release 安装：`dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.5.5/dsh-composer-beam-1.5.5.tgz`
 - 最新开发版：`dsh plugin add github:BOlantha/dsh-composer-beam`
 
 ## 设置
@@ -82,7 +82,7 @@ dsh plugin add dsh-composer-beam
 - 使用宿主主题变量与圆角；卸载时清理注入的样式与属性。
 - 纯 Web UI：不注册工具或服务、不发起网络请求、不上传数据。
 - 旧版布尔 `glow` 开关仍兼容。
-- 双星 / 瀑布彩虹主题码使用兼容字段：1.5.4 会分别降级为彗星 / 经典显示；更早版本不识别动效字段，只载入配色与光效。新版客户端恢复完整动效。
+- 双星 / 瀑布彩虹主题码使用兼容字段：上一版客户端会分别降级为彗星 / 经典显示；更早版本不识别动效字段，只载入配色与光效。新版客户端恢复完整动效。
 
 ## 开发
 
