@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Composer border beam",
-    "description": "Wrap the DSH composer in a living glow (off by default; enable it in settings): calm blue at idle, a blue-violet sweep while working, and matching marquee rings on sent user messages. Includes a draggable reasoning-effort panel with a Canvas starfield rail, frosted-glass and glow tuning, five managed appearance presets plus custom presets, optional model-linked accents, and low-motion / low-performance modes. Pure Web UI: no tools, network requests, or telemetry."
+    "description": "Wrap the DSH composer in a living glow (off by default; enable it in settings): calm blue at idle, a blue-violet sweep while working, and matching marquee rings on sent user messages. Includes a draggable reasoning-effort panel with a Canvas starfield rail, frosted-glass and glow tuning, six managed appearance presets (including Rainbow), four motion styles (Classic / Comet / Twin / Rainbow fall), custom presets, optional model-linked accents, and low-motion / low-performance modes. Pure Web UI: no tools, network requests, or telemetry."
   }
 }
