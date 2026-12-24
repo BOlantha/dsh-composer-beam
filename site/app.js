@@ -9,7 +9,8 @@
     { id: 'aurora', label: '极光', idle: ['#3ed6c4', '#6f8cff'], busy: ['#5be0c4', '#59cfe8', '#5daeff', '#7c8aff', '#b07dff', '#e68ccf'], appearance: { glowOpacity: 0.36, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 22, glassSaturation: 155 } },
     { id: 'mist', label: '雾蓝', idle: ['#86b8ff', '#a6c8ff'], busy: ['#86bcff', '#91c7ff', '#9fb6ff', '#aec1ff', '#c2d0ff', '#dbe4ff'], appearance: { glowOpacity: 0.26, glowSideSize: 58, glowSideLength: 18, glowVerticalSize: 72, glowVerticalLength: 22, glassOpacity: 52, glassBlur: 26, glassSaturation: 120 } },
     { id: 'dusk', label: '暮紫', idle: ['#b88cff', '#e392d0'], busy: ['#b48cff', '#c38cff', '#d58ff2', '#eb95df', '#ff9bc3', '#ffb08f'], appearance: { glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 } },
-    { id: 'midnight', label: '暗夜', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'], appearance: { glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } }
+    { id: 'midnight', label: '暗夜', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'], appearance: { glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } },
+    { id: 'rainbow', label: '七彩', idle: [], busy: ['#ff4d6d', '#ff9f43', '#ffe066', '#4ade80', '#22d3ee', '#5b8cff', '#c084fc'], appearance: { glowOpacity: 0.38, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 } },
   ];
   PRESETS.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
 
@@ -272,7 +273,8 @@
   function renderPresetButtons() {
     PRESETS.forEach(function (preset) {
       var button = document.createElement('button'); button.type = 'button'; button.className = 'preset-btn'; button.setAttribute('data-preset', preset.id);
-      var dot = document.createElement('span'); dot.className = 'preset-dot'; dot.style.background = 'conic-gradient(from 200deg,' + stops(paletteOr(preset.idle, DEFAULT_IDLE)) + ')';
+      var dotPalette = preset.idle.length ? preset.idle : (preset.busy.length ? preset.busy : DEFAULT_IDLE);
+      var dot = document.createElement('span'); dot.className = 'preset-dot'; dot.style.background = 'conic-gradient(from 200deg,' + stops(dotPalette) + ')';
       var label = document.createElement('span'); label.textContent = preset.label;
       button.appendChild(dot); button.appendChild(label); button.addEventListener('click', function () { applyPreset(preset.id); });
       presetButtons.appendChild(button);

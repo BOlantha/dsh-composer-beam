@@ -2157,6 +2157,7 @@ window.__ModuleLoader__.load({
         presetMist: '雾蓝',
         presetDusk: '暮紫',
         presetMidnight: '暗夜',
+        presetRainbow: '七彩',
         effortWheelHint: '滚动滚轮切换推理强度',
         glassLabel: '毛玻璃',
         glassOpacity: '毛玻璃不透明度',
@@ -2288,6 +2289,7 @@ window.__ModuleLoader__.load({
         presetMist: 'Mist Blue',
         presetDusk: 'Dusk Violet',
         presetMidnight: 'Midnight',
+        presetRainbow: 'Rainbow',
         effortWheelHint: 'Scroll to change reasoning strength',
         glassLabel: 'Frosted glass',
         glassOpacity: 'Glass opacity',
@@ -2687,6 +2689,8 @@ window.__ModuleLoader__.load({
         appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.34, glowSideSize: 68, glowSideLength: 16, glowVerticalSize: 80, glowVerticalLength: 20, glassOpacity: 56, glassBlur: 22, glassSaturation: 150 } },
       { id: 'midnight', labelKey: 'presetMidnight', idle: ['#4f5cff', '#8a45ff'], busy: ['#4e6cff', '#5b53ff', '#7976ff', '#a343ef', '#d347c8', '#ff648d'],
         appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.42, glowSideSize: 74, glowSideLength: 16, glowVerticalSize: 88, glowVerticalLength: 20, glassOpacity: 66, glassBlur: 20, glassSaturation: 140 } },
+      { id: 'rainbow', labelKey: 'presetRainbow', colorMode: 'thinking', idle: [], busy: ['#ff4d6d', '#ff9f43', '#ffe066', '#4ade80', '#22d3ee', '#5b8cff', '#c084fc'],
+        appearance: { ...APPEARANCE_DEFAULTS, glowOpacity: 0.38, glowSideSize: 70, glowSideLength: 16, glowVerticalSize: 84, glowVerticalLength: 18, glassOpacity: 58, glassBlur: 20, glassSaturation: 150 } },
     ];
     function normalizePresetAppearance(raw) {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
@@ -3815,10 +3819,16 @@ window.__ModuleLoader__.load({
               if (buttons[next]) buttons[next].focus();
             };
             const customPresets = readCustomPresets(snapshot);
+            const presetTargetColorMode = (preset) => preset.colorMode === 'thinking' ? 'thinking' : 'custom';
             const presetActive = (preset) => {
-              if (!customMode) return false;
-              if (joinColorList(idleColors) !== joinColorList(preset.idle)
-                || joinColorList(busyColors) !== joinColorList(preset.busy)) return false;
+              const targetMode = presetTargetColorMode(preset);
+              if (targetMode === 'thinking') {
+                if (colorMode !== 'thinking') return false;
+              } else {
+                if (!customMode) return false;
+                if (joinColorList(idleColors) !== joinColorList(preset.idle)) return false;
+              }
+              if (joinColorList(busyColors) !== joinColorList(preset.busy)) return false;
               if (!preset.appearance) return true;
               const a = preset.appearance;
               return a.glowOpacity === glowStrength && a.glowGeometryMode === glowGeometryMode
@@ -3828,6 +3838,10 @@ window.__ModuleLoader__.load({
                 && a.glassBlur === glassSettings.glassBlur && a.glassSaturation === glassSettings.glassSaturation;
             };
             const presetSwatch = (preset) => {
+              if (presetTargetColorMode(preset) === 'thinking') {
+                const busy = preset.busy.length ? preset.busy : ['#6ea8fe'];
+                return 'conic-gradient(from 210deg, ' + ringStops(busy) + ')';
+              }
               const idle = preset.idle.length ? preset.idle : ['#4176e6', '#3b82f6'];
               const busy = preset.busy.length ? preset.busy.slice(0, 4) : ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea'];
               return 'conic-gradient(from 210deg, ' + ringStops(idle.concat(busy)) + ')';
@@ -3862,7 +3876,8 @@ window.__ModuleLoader__.load({
               setBusyText(busyJoined);
               writeColor('idleColor', idleJoined);
               writeColor('busyColor', busyJoined);
-              if (colorMode !== 'custom') setColorMode('custom');
+              const targetColorMode = presetTargetColorMode(preset);
+              if (colorMode !== targetColorMode) setColorMode(targetColorMode);
               if (preset.appearance) applyAppearance(preset.appearance);
             };
             const saveCustomPresets = (list) => {
