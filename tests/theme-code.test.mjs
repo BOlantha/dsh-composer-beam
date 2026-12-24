@@ -18,6 +18,9 @@ assert.equal(codec.parseThemeCode(codec.encodeThemeCode(thinking)).colorMode, 't
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode(thinking)).motionStyle, 'classic');
 const comet = { ...theme, name: '彗星', motionStyle: 'comet' };
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode(comet)).motionStyle, 'comet');
+for (const style of ['twin', 'rainbow']) {
+  assert.equal(codec.parseThemeCode(codec.encodeThemeCode({ ...theme, name: style, motionStyle: style })).motionStyle, style);
+}
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode({ ...theme, motionStyle: 'classic' })).motionStyle, 'classic');
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode({ ...theme, name: 'x'.repeat(40) })).name.length, 16);
 const base = { v: 1, n: 'bad', i: ['#112233'], b: [] };

@@ -37,7 +37,7 @@ export const Config = z.object({
   messageMarquee: z.boolean().default(true).volatile(),
   /** Master switch for the moving composer border. Off by default; other effects stay independent. */
   composerBeam: z.boolean().default(false).volatile(),
-  /** Motion personality for the border: 'classic' full ring or 'comet' single trailing arc. */
+  /** Motion personality for the border: 'classic' full ring, 'comet' trailing arc, 'twin' opposite arcs, or 'rainbow' left-to-right waterfall bands. */
   motionStyle: z.string().default('classic').volatile(),
 })
 

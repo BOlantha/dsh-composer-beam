@@ -40,7 +40,7 @@ const flat = [];
 const walk = (node) => { if (!node) return; if (typeof node === 'string') { flat.push(node); return; } flat.push(node.type, JSON.stringify(node.props || {})); for (const c of node.children || []) walk(c); };
 walk(tree);
 const text = flat.join(' ');
-for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch', 'dsh-beam-settings-theme-share', 'dsh-beam-settings-theme-import-toggle', 'dsh-beam-settings-motion-classic', 'dsh-beam-settings-motion-comet', 'dsh-beam-settings-feedback-success', 'dsh-beam-settings-feedback-error']) {
+for (const needle of ['dsh-beam-settings', 'previewIdle', 'previewBusy', 'idleLabel', 'busyLabel', 'data-composer-card', 'dsh-beam-settings-message-marquee-switch', 'dsh-beam-settings-composer-beam-switch', 'dsh-beam-settings-theme-share', 'dsh-beam-settings-theme-import-toggle', 'dsh-beam-settings-motion-classic', 'dsh-beam-settings-motion-comet', 'dsh-beam-settings-motion-twin', 'dsh-beam-settings-motion-rainbow', 'dsh-beam-settings-feedback-success', 'dsh-beam-settings-feedback-error']) {
   if (!text.includes(needle)) throw new Error('missing UI piece: ' + needle);
 }
 if (text.includes('glowLabel')) throw new Error('glow controls must be hidden when composer beam is off');
@@ -108,4 +108,16 @@ if (reducedMediaStart < 0) throw new Error('reduced-motion media block missing')
 const reducedMediaEnd = clientSource.indexOf('"}",', reducedMediaStart);
 if (reducedMediaEnd < 0) throw new Error('reduced-motion media block end missing');
 if (masterOffIndex < reducedMediaEnd) throw new Error('composer master switch hide rule must be outside the reduced-motion media block');
+// DSH 0.3.0-rc.5 turns the model menu into a two-level navigator: its root
+// 模型 / 推理等级 rows are role="menuitem" cells with a chevron. The legacy
+// decorator must leave those navigation cells clickable while still disabling
+// the old inline native effort row.
+if (!clientSource.includes("const isNavigationCell = cell.getAttribute('role') === 'menuitem'")) throw new Error('DSH rc.5 effort navigation-cell detection missing');
+if (!clientSource.includes('if (isEffort && !isNavigationCell) {')) throw new Error('effort navigation cell must not be disabled');
+// DSH rc.5 keeps VoiceInput in the single conversation.input.activity slot, so
+// the effort trigger must use the right list slot and be ordered after the
+// model selector with a compact footprint that keeps the footer on one row.
+if (clientSource.includes("slots.inject('conversation.input.activity'")) throw new Error('effort trigger must not compete with VoiceInput in the single activity slot');
+if (!clientSource.includes("id: 'dsh-composer-beam-effort'")) throw new Error('effort trigger right-slot registration missing');
+if (!clientSource.includes('order: 50; height: 22px; padding: 0 3px; gap: 1px; font-size: 11px;')) throw new Error('compact effort trigger layout after the model selector missing');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });

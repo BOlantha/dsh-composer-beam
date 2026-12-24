@@ -165,6 +165,26 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-oy: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45); --dsh-beam-glow-ox: calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45); }",
       "[data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops)) border-box; }",
       "[data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box; animation-duration: var(--dsh-composer-beam-busy-duration); }",
+      // Rainbow fall: horizontal rainbow bands scrolling left to right on a
+      // 200%-wide periodic background. The same static backgrounds are kept in
+      // reduced-motion / low-motion states; only the scroll animation is dropped.
+      "@keyframes dsh-beam-rainbow-flow { from { background-position: 100% 0; } to { background-position: 0% 0; } }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-cool::before { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-rgb::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::before { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
+      "@media (prefers-reduced-motion: no-preference) {",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::before,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::after { animation-name: dsh-beam-rainbow-flow; }",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after,",
+      "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-rainbow-flow; }",
+      "}",
 
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
@@ -608,6 +628,7 @@ window.__ModuleLoader__.load({
       ".dsh-beam-settings-segment-button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176e6)); outline-offset: 2px; }",
       ".dsh-beam-settings-segment {",
       "  display: inline-flex;",
+      "  flex-wrap: wrap;",
       "  padding: 2px;",
       "  gap: 2px;",
       "  border-radius: 10px;",
@@ -655,6 +676,13 @@ window.__ModuleLoader__.load({
 ].join('\n');
     const EFFORT_PANEL_CSS = [
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"triggerEffort\"] { display: none !important; }",
+      // DSH rc.5 renders conversation.input.right inside standardControls,
+      // before the model seat. Pull the effort trigger after the model selector
+      // with flex order and match the compact pill size of the inline caption
+      // it replaces, so the toolbar stays on one row and 自动审查 is not pushed up.
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] { order: 50; height: 22px; padding: 0 3px; gap: 1px; font-size: 11px; line-height: 17px; }",
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-dot { width: 5px; height: 5px; }",
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-chevron { width: 8px; height: 8px; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 6px 6px !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 6px !important; }",
@@ -1187,13 +1215,13 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten both groups; the row can still wrap onto a second line when space runs out. */",
-      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
+      "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 2px !important; }",
       // At narrow widths tighten the whole footer a little more so the controls stay together when possible.
       "@media (max-width: 1100px) {",
       "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) { gap: 8px !important; }",
       "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { column-gap: 6px !important; row-gap: 3px !important; padding: 2px 6px 5px !important; }",
       "  [data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { gap: 6px !important; }",
-      "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 3px !important; }",
+      "  [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 2px !important; }",
       "}",
       ".dsh-beam-settings-motion-notice { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 28%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--dsw-alias-label-caption, #8b93a1) 8%, transparent); color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }",
     ].join('\n');
@@ -1543,7 +1571,7 @@ window.__ModuleLoader__.load({
         return null;
       }
       for (const animation of animations) {
-        if (animation.animationName !== 'dsh-composer-beam-spin') continue;
+        if (animation.animationName !== 'dsh-composer-beam-spin' && animation.animationName !== 'dsh-beam-rainbow-flow') continue;
         const effect = animation.effect;
         if (effect !== null && effect !== undefined && effect.pseudoElement === pseudo) return animation;
       }
@@ -1743,7 +1771,13 @@ window.__ModuleLoader__.load({
         if (label === null || value === null) continue;
         const isEffort = /effort|reasoning|推理等级|推論強度|推理|強度|esfuerzo|argumentationsaufwand|усилие|esforço|effort de/i.test(label.textContent || '');
         setEffortLevel(value, isEffort ? effortLevelOf(value.textContent) : null);
-        if (isEffort) {
+        // DSH 0.3.0-rc.5's ModelSelect uses a two-level menu: the root menu has
+        // navigation cells (role="menuitem", with a chevron) for 模型 / 推理等级
+        // that open their own panes. Those are the host's live effort control,
+        // not the old inline native effort row this decorator used to disable.
+        const isNavigationCell = cell.getAttribute('role') === 'menuitem'
+          && cell.querySelector('[class*="cellChevron"]') !== null;
+        if (isEffort && !isNavigationCell) {
           if (!cell.hasAttribute('data-dsh-native-effort-row')) {
             cell.setAttribute('data-dsh-native-effort-row', '');
             cell.setAttribute('data-dsh-native-effort-was-disabled', cell.disabled ? '1' : '0');
@@ -1954,7 +1988,7 @@ window.__ModuleLoader__.load({
       return flag;
     }
     const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
-    const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => value === 'comet' ? 'comet' : 'classic');
+    const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => normalizeMotionStyle(value));
     const { read: readLowMotion, set: setPendingLowMotion } = makePendingFlag('lowMotion', false);
     const { read: readLowPerformance, set: setPendingLowPerformance } = makePendingFlag('lowPerformance', false);
     // messageMarquee is stored only as an explicit false; missing means on.
@@ -1962,6 +1996,7 @@ window.__ModuleLoader__.load({
     const { read: readComposerBeam, set: setPendingComposerBeam } = makePendingFlag('composerBeam', false);
     const { read: readModelAccent, set: setPendingModelAccent } = makePendingFlag('modelAccent', false);
     let composerBeamEnabled = false;
+    let activeMotionStyle = 'classic';
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -2111,9 +2146,11 @@ window.__ModuleLoader__.load({
         colorModeThinking: '推理等级颜色',
         colorModeThinkingHint: '仅空闲跟随档位色相，忙碌沿用自身配色。',
         motionStyleLabel: '动效风格',
-        motionStyleHint: '经典：整圈渐变；彗星：一段带拖尾的亮弧沿边框扫过。',
+        motionStyleHint: '经典：整圈渐变；彗星：单弧拖尾；双星：两段对称拖尾；瀑布彩虹：彩虹色带从左向右流动。',
         motionStyleClassic: '经典',
         motionStyleComet: '彗星',
+        motionStyleTwin: '双星',
+        motionStyleRainbow: '瀑布彩虹',
         presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
@@ -2240,9 +2277,11 @@ window.__ModuleLoader__.load({
         colorModeThinking: 'Reasoning level color',
         colorModeThinkingHint: 'Idle follows the level hue; busy keeps its own colors.',
         motionStyleLabel: 'Motion style',
-        motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc sweeps around the border.',
+        motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc. Twin: two opposite trailing arcs. Rainbow fall: rainbow bands flowing left to right.',
         motionStyleClassic: 'Classic',
         motionStyleComet: 'Comet',
+        motionStyleTwin: 'Twin',
+        motionStyleRainbow: 'Rainbow fall',
         presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
@@ -2367,6 +2406,16 @@ window.__ModuleLoader__.load({
       return stops.join(', ');
     }
 
+    const MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+    const MOTION_STYLE_OPTIONS = [
+      { id: 'classic', labelKey: 'motionStyleClassic' },
+      { id: 'comet', labelKey: 'motionStyleComet' },
+      { id: 'twin', labelKey: 'motionStyleTwin' },
+      { id: 'rainbow', labelKey: 'motionStyleRainbow' },
+    ];
+    function normalizeMotionStyle(value) {
+      return MOTION_STYLES.indexOf(value) >= 0 ? value : 'classic';
+    }
     // The optional comet style keeps one bright arc with a fading tail. The
     // rest of the circle stays transparent; the existing --angle animation
     // carries the whole arc around the border.
@@ -2380,6 +2429,57 @@ window.__ModuleLoader__.load({
         stops.push('color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + (238 + 122 * t).toFixed(2) + 'deg');
       }
       return stops.join(', ');
+    }
+    // Twin comets: two symmetrical trailing arcs 98° each, 180° apart. Heads
+    // sit at 180° and 360° (the wrap point), tails fade back from each head.
+    function twinStops(colors) {
+      const count = colors.length;
+      if (count === 0) return 'transparent 0deg, transparent 360deg';
+      const span = 98;
+      const stops = ['transparent 0deg', 'transparent ' + (180 - span) + 'deg'];
+      const pushArc = (end) => {
+        const start = end - span;
+        for (let index = 0; index < count; index += 1) {
+          const t = (index + 1) / count;
+          const alpha = Math.round((0.12 + 0.88 * t * t) * 100);
+          stops.push('color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + (start + span * t).toFixed(2) + 'deg');
+        }
+      };
+      pushArc(180);
+      stops.push('transparent 180.01deg', 'transparent ' + (360 - span) + 'deg');
+      pushArc(360);
+      return stops.join(', ');
+    }
+    // Rainbow fall: a linear gradient repeated twice across a 200%-wide
+    // background image. The image scrolls right by one full cycle per
+    // animation period, so the bands flow from left to right seamlessly. A
+    // single-colour palette (e.g. reasoning hue on idle) becomes four tones of
+    // that colour so the flow still has visible waterfall bands.
+    function flowGradient(colors) {
+      let palette = colors.slice();
+      if (palette.length === 0) palette = ['#6688ff'];
+      if (palette.length === 1) {
+        const base = palette[0];
+        palette = [
+          base,
+          'color-mix(in srgb, ' + base + ' 62%, #fff)',
+          base,
+          'color-mix(in srgb, ' + base + ' 45%, transparent)',
+        ];
+      }
+      const count = palette.length;
+      const stops = [];
+      for (let half = 0; half < 2; half += 1) {
+        for (let index = 0; index < count; index += 1) {
+          stops.push(palette[index] + ' ' + ((half * count + index) * (50 / count)).toFixed(2) + '%');
+        }
+      }
+      stops.push(palette[0] + ' 100%');
+      return 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+    }
+    function motionStops(style, colors) {
+      if (style === 'twin') return twinStops(colors);
+      return cometStops(colors);
     }
 
     function hexToRgb(hex) {
@@ -2445,25 +2545,28 @@ window.__ModuleLoader__.load({
       const glassSaturation = normalizeGlassSetting('glassSaturation', value && value.glassSaturation);
       const glassDefault = glassEnabled && glassOpacity === 60 && glassBlur === 18 && glassSaturation === 145;
       const thinking = !!(value && value.colorMode === 'thinking');
-      const motionStyle = value && value.motionStyle === 'comet' ? 'comet' : 'classic';
+      const motionStyle = normalizeMotionStyle(value && value.motionStyle);
       if (idle.length === 0 && busy.length === 0 && !thinking && motionStyle === 'classic' && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
       const parts = [];
       if (thinking) {
         // Reasoning-effort hue published on the beams by EffortPanel tints
         // only the idle ring. The busy ring keeps its own palette: the stored
         // custom / preset busy colours when present, otherwise the built-in
-        // blue-violet palette (classic gradient or its comet form). The
-        // fallback hue is the slider's own default blue for models without
-        // reasoning levels.
+        // blue-violet palette (in the active motion style). The fallback hue
+        // is the slider's own default blue for models without reasoning levels.
         const hue = 'var(--dsh-beam-thinking-hue, #6ea8fe)';
         const idleDeclarations = [
           '--dsh-beam-cool-a: ' + hue + ';',
           '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff);',
         ];
-        if (motionStyle === 'comet') {
-          idleDeclarations.push('--dsh-beam-cool-stops: ' + cometStops([hue]) + ';');
-          const busyComet = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
-          idleDeclarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
+        if (motionStyle === 'rainbow') {
+          idleDeclarations.push('--dsh-beam-rainbow-cool: ' + flowGradient([hue]) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          idleDeclarations.push('--dsh-beam-rainbow-busy: ' + flowGradient(busyPalette) + ';');
+        } else if (motionStyle !== 'classic') {
+          idleDeclarations.push('--dsh-beam-cool-stops: ' + motionStops(motionStyle, [hue]) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          idleDeclarations.push('--dsh-beam-busy-stops: ' + motionStops(motionStyle, busyPalette) + ';');
         } else if (busy.length > 0) {
           idleDeclarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
         }
@@ -2471,15 +2574,22 @@ window.__ModuleLoader__.load({
         // Sent-message marquees mirror the idle hue plus the same busy palette.
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations + ' }');
         parts.push('[data-dsh-beam-msg-marquee] { ' + declarations + ' }');
-      } else if (idle.length > 0 || busy.length > 0 || motionStyle === 'comet') {
+      } else if (idle.length > 0 || busy.length > 0 || motionStyle !== 'classic') {
         const declarations = [];
-        if (motionStyle === 'comet') {
-          const idleComet = idle.length === 0
+        if (motionStyle === 'rainbow') {
+          const idlePalette = idle.length === 0
             ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
             : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
-          const busyComet = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
-          declarations.push('--dsh-beam-cool-stops: ' + cometStops(idleComet) + ';');
-          declarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          declarations.push('--dsh-beam-rainbow-cool: ' + flowGradient(idlePalette) + ';');
+          declarations.push('--dsh-beam-rainbow-busy: ' + flowGradient(busyPalette) + ';');
+        } else if (motionStyle !== 'classic') {
+          const idlePalette = idle.length === 0
+            ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
+            : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
+          const busyPalette = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          declarations.push('--dsh-beam-cool-stops: ' + motionStops(motionStyle, idlePalette) + ';');
+          declarations.push('--dsh-beam-busy-stops: ' + motionStops(motionStyle, busyPalette) + ';');
         } else {
           if (idle.length === 1) {
             // A single idle colour keeps the two-tone ring it has always produced.
@@ -2644,6 +2754,7 @@ window.__ModuleLoader__.load({
     // Self-contained codec shared with the static playground and unit tests.
     // A code carries one shareable look, never toggles or any other settings.
     const THEME_CODE_PREFIX = 'dsh-beam:v1:';
+    const THEME_MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
     /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
     function normalizeHexColor(input) {
       if (typeof input !== 'string') return '';
@@ -2655,7 +2766,7 @@ window.__ModuleLoader__.load({
     function encodeThemeCode(preset) {
       const payload = { v: 1, n: preset.name, i: preset.idle, b: preset.busy };
       if (preset.colorMode === 'thinking') payload.m = 'thinking';
-      payload.s = preset.motionStyle === 'comet' ? 'comet' : 'classic';
+      payload.s = THEME_MOTION_STYLES.indexOf(preset.motionStyle) >= 0 ? preset.motionStyle : 'classic';
       if (preset.appearance) payload.a = preset.appearance;
       const bytes = new TextEncoder().encode(JSON.stringify(payload));
       let binary = '';
@@ -2695,7 +2806,7 @@ window.__ModuleLoader__.load({
         const busy = normalizeThemeColors(data.b);
         if (!name || idle === null || busy === null) return null;
         if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
-        if (data.s !== undefined && data.s !== 'classic' && data.s !== 'comet') return null;
+        if (data.s !== undefined && THEME_MOTION_STYLES.indexOf(data.s) < 0) return null;
         let appearance;
         if (data.a !== undefined) {
           if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -2717,7 +2828,7 @@ window.__ModuleLoader__.load({
           };
         }
         if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
-        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: data.s === 'comet' ? 'comet' : 'classic', ...(appearance ? { appearance } : {}) };
+        return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle: THEME_MOTION_STYLES.indexOf(data.s) >= 0 ? data.s : 'classic', ...(appearance ? { appearance } : {}) };
       } catch {
         return null;
       }
@@ -3243,7 +3354,9 @@ window.__ModuleLoader__.load({
               if (snapshot.status !== 'ready') {
                 style.textContent = '';
                 modelAccentEnabled = false;
+                activeMotionStyle = 'classic';
                 if (root !== null) {
+                  root.removeAttribute('data-dsh-beam-motion-style');
                   root.removeAttribute('data-dsh-beam-reduced-motion');
                   root.removeAttribute('data-dsh-beam-low-performance');
                   root.removeAttribute('data-dsh-beam-model');
@@ -3251,23 +3364,30 @@ window.__ModuleLoader__.load({
                 return;
               }
               const mode = readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom';
+              const nextMotionStyle = readMotionStyle(snapshot);
               if (root !== null) {
                 if (readLowMotion(snapshot)) root.setAttribute('data-dsh-beam-reduced-motion', '');
                 else root.removeAttribute('data-dsh-beam-reduced-motion');
                 if (readLowPerformance(snapshot)) root.setAttribute('data-dsh-beam-low-performance', '');
                 else root.removeAttribute('data-dsh-beam-low-performance');
+                root.setAttribute('data-dsh-beam-motion-style', nextMotionStyle);
               }
               modelAccentEnabled = readModelAccent(snapshot) && mode === 'custom'
                 && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
               syncModelAccent();
               const effective = Object.assign({}, snapshot.value, {
                 colorMode: mode,
-                motionStyle: readMotionStyle(snapshot),
+                motionStyle: nextMotionStyle,
                 glowOpacity: readGlowStrength(snapshot),
                 ...readGlowGeometry(snapshot),
                 ...readGlassSettings(snapshot),
               });
               style.textContent = beamColorCss(effective);
+              if (nextMotionStyle !== activeMotionStyle) {
+                activeMotionStyle = nextMotionStyle;
+                marqueePhaseLocks = new WeakMap();
+                decorateMessageMarquees();
+              }
             };
             const unsubscribe = form.subscribe(applyColors);
             colorModeListeners.add(applyColors);
@@ -3276,9 +3396,11 @@ window.__ModuleLoader__.load({
               unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
               modelAccentEnabled = false;
               composerBeamEnabled = false;
+              activeMotionStyle = 'classic';
               const root = document.documentElement || null;
               if (root !== null) {
                 root.removeAttribute('data-dsh-beam-composer-off');
+                root.removeAttribute('data-dsh-beam-motion-style');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-model');
@@ -3641,7 +3763,7 @@ window.__ModuleLoader__.load({
               cancelUndo();
               setFailure('');
               setNotice('');
-              const value = next === 'comet' ? 'comet' : 'classic';
+              const value = normalizeMotionStyle(next);
               const token = setPendingMotionStyle(value);
               persistFormSetting('motionStyle', value, token);
             };
@@ -3998,7 +4120,7 @@ window.__ModuleLoader__.load({
                 any = true;
               }
               if (has('motionStyle')) {
-                if (settings.motionStyle !== 'classic' && settings.motionStyle !== 'comet') return null;
+                if (MOTION_STYLES.indexOf(settings.motionStyle) < 0) return null;
                 out.motionStyle = settings.motionStyle;
                 any = true;
               }
@@ -4108,7 +4230,7 @@ window.__ModuleLoader__.load({
                 ops.push({ op: 'set', path: ['colorMode'], value: mode });
               }
               if (next.motionStyle !== undefined) {
-                const value = next.motionStyle === 'comet' ? 'comet' : 'classic';
+                const value = normalizeMotionStyle(next.motionStyle);
                 pendingTokens.push(setPendingMotionStyle(value));
                 ops.push({ op: 'set', path: ['motionStyle'], value });
               }
@@ -4545,26 +4667,19 @@ window.__ModuleLoader__.load({
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('div', {
-                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('motionStyleLabel'),
+                      className: 'dsh-beam-settings-segment dsh-beam-settings-motion-segment', role: 'radiogroup', 'aria-label': tr('motionStyleLabel'),
                       'aria-orientation': 'horizontal',
-                      onKeyDown: radioGroupKeyDown(['classic', 'comet'], motionStyle, setMotionStyle),
+                      onKeyDown: radioGroupKeyDown(MOTION_STYLES, motionStyle, setMotionStyle),
                     },
-                      h('button', {
-                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-classic',
-                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'classic' ? ' is-active' : ''),
-                        'aria-checked': motionStyle === 'classic' ? 'true' : 'false',
-                        tabIndex: motionStyle === 'classic' ? 0 : -1,
+                      ...MOTION_STYLE_OPTIONS.map(option => h('button', {
+                        key: option.id,
+                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-' + option.id,
+                        className: 'dsh-beam-settings-segment-button' + (motionStyle === option.id ? ' is-active' : ''),
+                        'aria-checked': motionStyle === option.id ? 'true' : 'false',
+                        tabIndex: motionStyle === option.id ? 0 : -1,
                         disabled,
-                        onClick: () => setMotionStyle('classic'),
-                      }, tr('motionStyleClassic')),
-                      h('button', {
-                        type: 'button', role: 'radio', id: 'dsh-beam-settings-motion-comet',
-                        className: 'dsh-beam-settings-segment-button' + (motionStyle === 'comet' ? ' is-active' : ''),
-                        'aria-checked': motionStyle === 'comet' ? 'true' : 'false',
-                        tabIndex: motionStyle === 'comet' ? 0 : -1,
-                        disabled,
-                        onClick: () => setMotionStyle('comet'),
-                      }, tr('motionStyleComet')),
+                        onClick: () => setMotionStyle(option.id),
+                      }, tr(option.labelKey))),
                     ),
                   ),
                 ) : null,
@@ -5726,8 +5841,17 @@ window.__ModuleLoader__.load({
               );
             }
 
-            modelScope.slots.inject('conversation.input.activity', () => modelScope.slots.register({
-              name: 'conversation.input.activity',
+            // DSH 0.3.0-rc.5 registers its VoiceInput into the single
+            // conversation.input.activity slot (and wins the tie when it loads
+            // before this plugin), so contributing there silently hid the
+            // custom effort trigger and left only the host's native effort UI.
+            // conversation.input.right is a list slot rendered inside the
+            // composer's standard controls; using it keeps the custom trigger
+            // visible beside the model selector on both old and new hosts.
+            modelScope.slots.inject('conversation.input.right', () => modelScope.slots.register({
+              name: 'conversation.input.right',
+              id: 'dsh-composer-beam-effort',
+              order: 30,
               locale: SETTINGS_NS,
               inject: (sessionId) => {
                 let address;

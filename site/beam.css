@@ -586,3 +586,18 @@
   .dsh-beam-settings-controls { flex-wrap: wrap; }
   .dsh-beam-settings-hex { flex: 1 1 90px; min-width: 0; }
 }
+/* Rainbow fall: horizontal rainbow bands scrolling from left to right on a
+   200%-wide periodic background. Reduced motion keeps the static bands. */
+@keyframes dsh-beam-rainbow-flow { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-cool::before { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-rgb::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-idle::before,
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-busy::before,
+[data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-cool::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-rgb::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow::after { animation-name: dsh-beam-rainbow-flow; }
+}

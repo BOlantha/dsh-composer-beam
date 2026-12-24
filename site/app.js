@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   var DEFAULTS = { glowOpacity: 0.3, glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18, glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
+  var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
   var DEFAULT_IDLE = ['#4176e6', '#3b82f6'];
   var DEFAULT_BUSY = ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea', '#eea9c4', '#9fd2f5'];
   var PRESETS = [
@@ -62,6 +63,44 @@
     }
     return out.join(',');
   }
+  function twinStops(colors) {
+    if (!colors.length) return 'transparent 0deg, transparent 360deg';
+    var span = 98;
+    var out = ['transparent 0deg', 'transparent ' + (180 - span) + 'deg'];
+    var pushArc = function (end) {
+      var start = end - span;
+      for (var i = 0; i < colors.length; i++) {
+        var t = (i + 1) / colors.length;
+        var alpha = Math.round((0.12 + 0.88 * t * t) * 100);
+        out.push('color-mix(in srgb, ' + colors[i] + ' ' + alpha + '%, transparent) ' + (start + span * t).toFixed(2) + 'deg');
+      }
+    };
+    pushArc(180);
+    out.push('transparent 180.01deg', 'transparent ' + (360 - span) + 'deg');
+    pushArc(360);
+    return out.join(',');
+  }
+  function flowGradient(colors) {
+    var palette = colors.slice();
+    if (!palette.length) palette = ['#6688ff'];
+    if (palette.length === 1) {
+      var base = palette[0];
+      palette = [base, 'color-mix(in srgb, ' + base + ' 62%, #fff)', base, 'color-mix(in srgb, ' + base + ' 45%, transparent)'];
+    }
+    var out = [];
+    for (var half = 0; half < 2; half++) {
+      for (var i = 0; i < palette.length; i++) {
+        out.push(palette[i] + ' ' + ((half * palette.length + i) * (50 / palette.length)).toFixed(2) + '%');
+      }
+    }
+    out.push(palette[0] + ' 100%');
+    return 'linear-gradient(90deg, ' + out.join(', ') + ')';
+  }
+  function motionStops(style, colors) {
+    if (style === 'twin') return twinStops(colors);
+    return cometStops(colors);
+  }
+  function normalizeMotionStyle(value) { return MOTION_STYLES.indexOf(value) >= 0 ? value : 'classic'; }
   function normalizeHex(input) {
     if (typeof input !== 'string') return '';
     var value = input.trim().toLowerCase();
@@ -91,10 +130,10 @@
   }
   function encodeThemeCode() {
     var name = themeName.value.trim().slice(0, 16) || '我的流光';
-    return encodePayload({ v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance, s: state.motionStyle === 'comet' ? 'comet' : 'classic' });
+    return encodePayload({ v: 1, n: name, i: state.idle, b: state.busy, a: state.appearance, s: normalizeMotionStyle(state.motionStyle) });
   }
   function encodeGalleryTheme(theme) {
-    return encodePayload({ v: 1, n: theme.label || theme.name, i: theme.idle, b: theme.busy, a: theme.appearance, s: theme.motionStyle === 'comet' ? 'comet' : 'classic' });
+    return encodePayload({ v: 1, n: theme.label || theme.name, i: theme.idle, b: theme.busy, a: theme.appearance, s: normalizeMotionStyle(theme.motionStyle) });
   }
   function decodeThemeCode(input) {
     if (typeof input !== 'string' || input.length > 8192) return null;
@@ -114,7 +153,7 @@
       var idle = normalizeColors(data.i);
       var busy = normalizeColors(data.b);
       if (!name || idle === null || busy === null) return null;
-      if (data.s !== undefined && data.s !== 'classic' && data.s !== 'comet') return null;
+      if (data.s !== undefined && MOTION_STYLES.indexOf(data.s) < 0) return null;
       var appearance = Object.assign({}, DEFAULTS);
       if (data.a !== undefined) {
         if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -130,7 +169,7 @@
         };
       }
       if (idle.length === 0 && busy.length === 0 && data.a === undefined && data.m !== 'thinking') return null;
-      return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: data.s === 'comet' ? 'comet' : 'classic' };
+      return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: normalizeMotionStyle(data.s) };
     } catch { return null; }
   }
 
@@ -147,9 +186,19 @@
     // Drive the exact CSS variables read by the real plugin rules in beam.css.
     var idlePalette = paletteOr(state.idle, DEFAULT_IDLE);
     var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
-    var comet = state.motionStyle === 'comet';
-    beam.style.setProperty('--dsh-beam-cool-stops', comet ? cometStops(idlePalette) : stops(idlePalette));
-    beam.style.setProperty('--dsh-beam-busy-stops', comet ? cometStops(busyPalette) : stops(busyPalette));
+    var style = normalizeMotionStyle(state.motionStyle);
+    beam.setAttribute('data-dsh-motion-style', style);
+    if (style === 'rainbow') {
+      beam.style.removeProperty('--dsh-beam-cool-stops');
+      beam.style.removeProperty('--dsh-beam-busy-stops');
+      beam.style.setProperty('--dsh-beam-rainbow-cool', flowGradient(idlePalette));
+      beam.style.setProperty('--dsh-beam-rainbow-busy', flowGradient(busyPalette));
+    } else {
+      beam.style.removeProperty('--dsh-beam-rainbow-cool');
+      beam.style.removeProperty('--dsh-beam-rainbow-busy');
+      beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? stops(idlePalette) : motionStops(style, idlePalette));
+      beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? stops(busyPalette) : motionStops(style, busyPalette));
+    }
     beam.style.setProperty('--dsh-composer-beam-glow-strength', String(a.glowOpacity));
     beam.style.setProperty('--dsh-composer-beam-glow-alpha-x', String(a.glowSideSize / 100));
     beam.style.setProperty('--dsh-composer-beam-glow-fade-x', a.glowSideLength + 'px');
@@ -174,10 +223,13 @@
       buttons[i].classList.toggle('is-active', active);
       buttons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
-    $('motionClassic').classList.toggle('is-active', !comet);
-    $('motionClassic').setAttribute('aria-pressed', !comet ? 'true' : 'false');
-    $('motionComet').classList.toggle('is-active', comet);
-    $('motionComet').setAttribute('aria-pressed', comet ? 'true' : 'false');
+    [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+      var button = $(pair[0]);
+      if (!button) return;
+      var active = style === pair[1];
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
   function renderColors() {
     idleSwatches.replaceChildren(); busySwatches.replaceChildren();
@@ -206,7 +258,7 @@
     state.idle = paletteOr(theme.idle, DEFAULT_IDLE);
     state.busy = paletteOr(theme.busy, DEFAULT_BUSY);
     state.appearance = Object.assign({}, DEFAULTS, theme.appearance || {});
-    state.motionStyle = theme.motionStyle === 'comet' ? 'comet' : 'classic';
+    state.motionStyle = normalizeMotionStyle(theme.motionStyle);
     renderColors(); syncSliders(); paint();
   }
   function applyPreset(id) {
@@ -288,8 +340,11 @@
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
-  $('motionClassic').addEventListener('click', function () { state.motionStyle = 'classic'; paint(); });
-  $('motionComet').addEventListener('click', function () { state.motionStyle = 'comet'; paint(); });
+  [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+    var button = $(pair[0]);
+    if (!button) return;
+    button.addEventListener('click', function () { state.motionStyle = pair[1]; paint(); });
+  });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {
       state.appearance[item[1]] = Number(e.target.value); if (item[1] !== 'glowOpacity') state.appearance.glass = true; state.preset = null; syncSliders(); paint();
