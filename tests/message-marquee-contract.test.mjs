@@ -17,8 +17,12 @@ requires(normalized, '[data-dsh-beam-msg-state="leaving"]::before { opacity: 0.9
 requires(normalized, '@media (prefers-reduced-motion: reduce) {', 'reduced-motion guard missing');
 requires(normalized, ':root[data-dsh-beam-reduced-motion] [data-dsh-beam-msg-marquee]::after,', 'manual low-motion guard missing');
 requires(normalized, '[data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-marquee]::after, [data-dsh-composer-beam] > span,', 'forced-colors hide rule missing marquee layers');
-requires(normalized, "'--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet)", 'busy palette mirror missing');
-requires(normalized, "--dsh-beam-cool-stops: ' + thinkingComet", 'comet idle palette mirror missing');
+requires(normalized, 'const DEFAULT_BUSY_PALETTE = [', 'default busy palette helper missing');
+requires(normalized, 'const busyComet = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;', 'busy comet must fall back to the default busy palette');
+requires(normalized, "idleDeclarations.push('--dsh-beam-cool-stops: ' + cometStops([hue]) + ';');", 'thinking comet idle palette must use the reasoning hue');
+requires(normalized, "idleDeclarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');", 'thinking mode must let the busy ring use its own custom / preset palette');
+requires(normalized, "idleDeclarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');", 'thinking comet busy ring must use its own palette');
+if (normalized.includes("(thinkingComet === null ? busyStops : thinkingComet)")) throw new Error('thinking hue must not recolor the busy ring');
 requires(host, "messageMarquee: z.boolean().default(true).volatile(),", 'host config default missing');
 requires(normalized, "for (const flag of pendingFlags) flag.reset();", 'pending state not reset with other settings');
 requires(normalized, "marqueePhaseLocks.delete(bubble);", 'phase cache not cleared for skipped bubbles');

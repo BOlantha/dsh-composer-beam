@@ -2093,8 +2093,9 @@ window.__ModuleLoader__.load({
         glowGeometryModeSeparate: '分别调节',
         glowSize: '光晕大小',
         glowLength: '光晕长度',
-        colorModeLabel: '边框配色',
+        colorModeLabel: '空闲边框颜色',
         colorModeThinking: '推理等级颜色',
+        colorModeThinkingHint: '仅空闲跟随档位色相，忙碌沿用自身配色。',
         motionStyleLabel: '动效风格',
         motionStyleHint: '经典：整圈渐变；彗星：一段带拖尾的亮弧沿边框扫过。',
         motionStyleClassic: '经典',
@@ -2218,8 +2219,9 @@ window.__ModuleLoader__.load({
         glowGeometryModeSeparate: 'Separate',
         glowSize: 'Glow size',
         glowLength: 'Glow length',
-        colorModeLabel: 'Border colors',
+        colorModeLabel: 'Idle border color',
         colorModeThinking: 'Reasoning level color',
+        colorModeThinkingHint: 'Idle follows the level hue; busy keeps its own colors.',
         motionStyleLabel: 'Motion style',
         motionStyleHint: 'Classic: full-ring gradient. Comet: one trailing arc sweeps around the border.',
         motionStyleClassic: 'Classic',
@@ -2405,6 +2407,12 @@ window.__ModuleLoader__.load({
       return hslToHex(h + hueDelta, s * saturationScale, l + lightnessDelta / 100);
     }
 
+    // Default busy palette used by the built-in ring (and its comet form).
+    // Kept as CSS vars so the light-theme overrides still apply.
+    const DEFAULT_BUSY_PALETTE = [
+      'var(--dsh-beam-busy-1)', 'var(--dsh-beam-busy-2)', 'var(--dsh-beam-busy-3)',
+      'var(--dsh-beam-busy-4)', 'var(--dsh-beam-busy-5)', 'var(--dsh-beam-busy-6)',
+    ];
     function beamColorCss(value) {
       const idle = parseColorList(value && value.idleColor);
       const busy = parseColorList(value && value.busyColor);
@@ -2424,25 +2432,26 @@ window.__ModuleLoader__.load({
       if (idle.length === 0 && busy.length === 0 && !thinking && motionStyle === 'classic' && glowStrength === 0.3 && geometryDefault && glassDefault) return '';
       const parts = [];
       if (thinking) {
-        // Follow the reasoning-effort hue published on <html> by EffortPanel.
-        // The fallback is the slider's own default blue for models without
+        // Reasoning-effort hue published on the beams by EffortPanel tints
+        // only the idle ring. The busy ring keeps its own palette: the stored
+        // custom / preset busy colours when present, otherwise the built-in
+        // blue-violet palette (classic gradient or its comet form). The
+        // fallback hue is the slider's own default blue for models without
         // reasoning levels.
         const hue = 'var(--dsh-beam-thinking-hue, #6ea8fe)';
-        const busyStops = [
-          hue + ' 0deg',
-          'color-mix(in srgb, ' + hue + ' 80%, #fff) 55deg',
-          'color-mix(in srgb, ' + hue + ' 62%, transparent) 115deg',
-          'color-mix(in srgb, ' + hue + ' 46%, transparent) 175deg',
-          'color-mix(in srgb, ' + hue + ' 36%, transparent) 235deg',
-          'color-mix(in srgb, ' + hue + ' 62%, transparent) 300deg',
-          hue + ' 360deg',
-        ].join(', ');
-        const thinkingComet = motionStyle === 'comet' ? cometStops([hue]) : null;
-        const declarations = '--dsh-beam-cool-a: ' + hue + '; '
-          + '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff); '
-          + (thinkingComet === null ? '' : '--dsh-beam-cool-stops: ' + thinkingComet + '; ')
-          + '--dsh-beam-busy-stops: ' + (thinkingComet === null ? busyStops : thinkingComet) + ';';
-        // Sent-message marquees mirror both composer palettes.
+        const idleDeclarations = [
+          '--dsh-beam-cool-a: ' + hue + ';',
+          '--dsh-beam-cool-b: color-mix(in srgb, ' + hue + ' 72%, #fff);',
+        ];
+        if (motionStyle === 'comet') {
+          idleDeclarations.push('--dsh-beam-cool-stops: ' + cometStops([hue]) + ';');
+          const busyComet = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
+          idleDeclarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
+        } else if (busy.length > 0) {
+          idleDeclarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
+        }
+        const declarations = idleDeclarations.join(' ');
+        // Sent-message marquees mirror the idle hue plus the same busy palette.
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations + ' }');
         parts.push('[data-dsh-beam-msg-marquee] { ' + declarations + ' }');
       } else if (idle.length > 0 || busy.length > 0 || motionStyle === 'comet') {
@@ -2451,10 +2460,7 @@ window.__ModuleLoader__.load({
           const idleComet = idle.length === 0
             ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
             : idle.length === 1 ? [idle[0], shiftColor(idle[0], 13.4, 1, 1.7)] : idle;
-          const busyComet = busy.length === 0
-            ? ['var(--dsh-beam-busy-1)', 'var(--dsh-beam-busy-2)', 'var(--dsh-beam-busy-3)',
-               'var(--dsh-beam-busy-4)', 'var(--dsh-beam-busy-5)', 'var(--dsh-beam-busy-6)']
-            : busy;
+          const busyComet = busy.length === 0 ? DEFAULT_BUSY_PALETTE : busy;
           declarations.push('--dsh-beam-cool-stops: ' + cometStops(idleComet) + ';');
           declarations.push('--dsh-beam-busy-stops: ' + cometStops(busyComet) + ';');
         } else {
@@ -4450,6 +4456,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label' }, tr('colorModeLabel')),
+                    colorMode === 'thinking' ? h('span', { className: 'dsh-beam-settings-muted' }, tr('colorModeThinkingHint')) : null,
                   ),
                   h('div', { className: 'dsh-beam-settings-controls' },
                     h('div', {
@@ -4477,7 +4484,9 @@ window.__ModuleLoader__.load({
                   ),
                 ),
                 customMode ? renderRow({ field: 'idleColor', labelKey: 'idleLabel', text: idleText, current: idleColors, fallback: '#4176e6', rowDisabled: false }) : null,
-                customMode ? renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }) : null,
+                // Reasoning-level mode only overrides idle; the busy palette
+                // stays editable so custom / preset busy colours still apply.
+                renderRow({ field: 'busyColor', labelKey: 'busyLabel', text: busyText, current: busyColors, fallback: '#86bcff', rowDisabled: false }),
                 // The motion style only matters when at least one ring is visible.
                 (composerBeam || messageMarquee) ? h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
