@@ -289,6 +289,17 @@ window.__ModuleLoader__.load({
       "  font-size: 12px;",
       "  line-height: 18px;",
       "}",
+      ".dsh-beam-settings-preview-stack {",
+      "  display: flex;",
+      "  flex-direction: column;",
+      "  gap: 8px;",
+      "}",
+      ".dsh-beam-settings-feedback-row {",
+      "  display: flex;",
+      "  flex-wrap: wrap;",
+      "  align-items: center;",
+      "  gap: 8px;",
+      "}",
       ".dsh-beam-settings-card {",
       "  min-width: 0;",
       "  padding: 0 16px;",
@@ -2009,6 +2020,9 @@ window.__ModuleLoader__.load({
         previewText: '输入框预览',
         previewIdle: '空闲',
         previewBusy: '忙碌',
+        feedbackTestLabel: '状态反馈测试',
+        feedbackTestSuccess: '完成 · 绿色',
+        feedbackTestError: '出错 · 玫红',
         idleLabel: '空闲边框颜色',
         busyLabel: '忙碌边框颜色',
         effortLabel: '推理强度',
@@ -2134,6 +2148,9 @@ window.__ModuleLoader__.load({
         previewText: 'Composer preview',
         previewIdle: 'Idle',
         previewBusy: 'Busy',
+        feedbackTestLabel: 'Feedback test',
+        feedbackTestSuccess: 'Success · green',
+        feedbackTestError: 'Error · rose',
         idleLabel: 'Idle border color',
         busyLabel: 'Busy border color',
         effortLabel: 'Reasoning effort',
@@ -3247,6 +3264,7 @@ window.__ModuleLoader__.load({
             const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
             const importInputRef = React.useRef(null);
             const undoTimerRef = React.useRef(0);
+            const previewFeedbackTimerRef = React.useRef(0);
             const colorEscapeRef = React.useRef(false);
             const colorWriteSeq = React.useRef({ idleColor: 0, busyColor: 0 });
             const focusLater = (id) => {
@@ -3258,7 +3276,10 @@ window.__ModuleLoader__.load({
             };
             const timer = React.useRef(0);
             const pending = React.useRef(null);
-            React.useEffect(() => () => { if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current); }, []);
+            React.useEffect(() => () => {
+              if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+              if (previewFeedbackTimerRef.current) window.clearTimeout(previewFeedbackTimerRef.current);
+            }, []);
             React.useEffect(() => { if (failure !== '') setNotice(''); }, [failure]);
             React.useEffect(() => {
               if (typeof window === 'undefined') return undefined;
@@ -4168,6 +4189,20 @@ window.__ModuleLoader__.load({
               reader.readAsText(file);
             };
 
+            const playPreviewFeedback = (kind) => {
+              if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+              const beams = document.querySelectorAll('.dsh-beam-settings-preview-card [data-dsh-composer-beam]');
+              for (const beam of beams) {
+                beam.removeAttribute('data-dsh-beam-feedback');
+                void beam.offsetWidth;
+                beam.setAttribute('data-dsh-beam-feedback', kind);
+              }
+              if (previewFeedbackTimerRef.current) window.clearTimeout(previewFeedbackTimerRef.current);
+              previewFeedbackTimerRef.current = window.setTimeout(() => {
+                previewFeedbackTimerRef.current = 0;
+                for (const beam of beams) beam.removeAttribute('data-dsh-beam-feedback');
+              }, kind === 'error' ? 1600 : 1400);
+            };
             const renderPreview = (state, labelKey, style) => h('div', { className: 'dsh-beam-settings-preview-item', key: state },
               h('div', { className: 'dsh-beam-settings-preview-card', 'data-composer-card': '' },
                 h('span', { className: 'dsh-beam-settings-preview-text' }, tr('previewText')),
@@ -4176,6 +4211,8 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'dsh-beam-glow dsh-beam-glow-busy', 'aria-hidden': 'true' }),
                   h('span', { className: 'dsh-beam-cool', 'aria-hidden': 'true' }),
                   h('span', { className: 'dsh-beam-rgb', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-feedback dsh-beam-feedback-success', 'aria-hidden': 'true' }),
+                  h('span', { className: 'dsh-beam-feedback dsh-beam-feedback-error', 'aria-hidden': 'true' }),
                 ),
               ),
               h('div', { className: 'dsh-beam-settings-preview-label' }, tr(labelKey)),
@@ -4267,9 +4304,22 @@ window.__ModuleLoader__.load({
               h('h2', { className: 'dsh-beam-settings-title' }, tr('title')),
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
               reducedMotionActive ? h('p', { className: 'dsh-beam-settings-motion-notice', role: 'status' }, tr('motionNotice')) : null,
-              h('div', { className: 'dsh-beam-settings-preview-row' },
-                renderPreview('idle', 'previewIdle'),
-                renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
+              h('div', { className: 'dsh-beam-settings-preview-stack' },
+                h('div', { className: 'dsh-beam-settings-preview-row' },
+                  renderPreview('idle', 'previewIdle'),
+                  renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
+                ),
+                h('div', { className: 'dsh-beam-settings-feedback-row', role: 'group', 'aria-label': tr('feedbackTestLabel') },
+                  h('span', { className: 'dsh-beam-settings-muted' }, tr('feedbackTestLabel')),
+                  h('button', {
+                    type: 'button', id: 'dsh-beam-settings-feedback-success', className: 'dsh-beam-settings-reset',
+                    disabled, onClick: () => playPreviewFeedback('success'),
+                  }, tr('feedbackTestSuccess')),
+                  h('button', {
+                    type: 'button', id: 'dsh-beam-settings-feedback-error', className: 'dsh-beam-settings-reset',
+                    disabled, onClick: () => playPreviewFeedback('error'),
+                  }, tr('feedbackTestError')),
+                ),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
                 h('div', { className: 'dsh-beam-settings-row' },
