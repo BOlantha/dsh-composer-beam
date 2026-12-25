@@ -324,7 +324,10 @@
       var dotPalette = preset.idle.length ? preset.idle : (preset.busy.length ? preset.busy : DEFAULT_IDLE);
       var dot = document.createElement('span'); dot.className = 'preset-dot'; dot.style.background = 'conic-gradient(from 200deg,' + stops(dotPalette) + ')';
       var label = document.createElement('span'); label.textContent = preset.label;
-      button.appendChild(dot); button.appendChild(label); button.addEventListener('click', function () { applyPreset(preset.id); });
+      button.appendChild(dot); button.appendChild(label); button.addEventListener('click', function () {
+        applyPreset(preset.id);
+        if (preset.id === 'rainbow' && stage.getAttribute('data-mode') !== 'busy') toast('七彩忙碌配色已载入，点上方「忙碌」预览');
+      });
       presetButtons.appendChild(button);
     });
   }
@@ -410,7 +413,11 @@
   [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
     var button = $(pair[0]);
     if (!button) return;
-    button.addEventListener('click', function () { state.motionStyle = pair[1]; paint(); });
+    button.addEventListener('click', function () {
+      state.motionStyle = pair[1];
+      paint();
+      if (pair[1] === 'rainbow' && stage.getAttribute('data-mode') !== 'busy') toast('瀑布彩虹：点上方「忙碌」可看完整流动');
+    });
   });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {
