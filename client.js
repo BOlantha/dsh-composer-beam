@@ -2183,14 +2183,14 @@ window.__ModuleLoader__.load({
         presetSaveCurrent: '保存当前外观',
         presetNamePlaceholder: '预设名称',
         themeCodeLabel: '主题码',
-        themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码。只分享颜色、光晕、毛玻璃与动效风格，不包含开关。',
+        themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码 / 分享链接。只分享颜色、光晕、毛玻璃与动效风格，不包含开关。',
         themeCodeCopy: '复制当前主题',
         themeCodeImport: '导入主题码',
         themeCodeCopied: '主题码已复制，去分享吧。',
         themeCodeManualCopy: '主题码已生成，请在上方文本框手动复制。',
         themeCodeImported: '主题码已导入并应用。',
         themeCodeInvalid: '主题码无效或已损坏。',
-        themeCodePlaceholder: '粘贴 dsh-beam:v1: 开头的主题码',
+        themeCodePlaceholder: '粘贴 dsh-beam:v1: 开头的主题码或 #theme= 分享链接',
         themeCodeConfirm: '导入并应用',
         themeCodeCopyAgain: '再次复制',
         themeCodeDefaultName: '我的流光',
@@ -2315,14 +2315,14 @@ window.__ModuleLoader__.load({
         presetSaveCurrent: 'Save current look',
         presetNamePlaceholder: 'Preset name',
         themeCodeLabel: 'Theme code',
-        themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code. Shares colors, glow, glass and motion style only, never switches.',
+        themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code / share link. Shares colors, glow, glass and motion style only, never switches.',
         themeCodeCopy: 'Copy current theme',
         themeCodeImport: 'Import theme code',
         themeCodeCopied: 'Theme code copied — share away.',
         themeCodeManualCopy: 'Theme code generated. Copy it from the box above.',
         themeCodeImported: 'Theme code imported and applied.',
         themeCodeInvalid: 'That theme code is invalid or damaged.',
-        themeCodePlaceholder: 'Paste a theme code starting with dsh-beam:v1:',
+        themeCodePlaceholder: 'Paste a dsh-beam:v1: theme code or a #theme= share link',
         themeCodeConfirm: 'Import and apply',
         themeCodeCopyAgain: 'Copy again',
         themeCodeDefaultName: 'My glow',
@@ -2799,9 +2799,19 @@ window.__ModuleLoader__.load({
     }
     function parseThemeCode(input) {
       if (typeof input !== 'string' || input.length > 8192) return null;
-      const start = input.indexOf(THEME_CODE_PREFIX);
-      if (start < 0) return null;
-      const tail = input.slice(start + THEME_CODE_PREFIX.length).replace(/\s+/g, '');
+      let text = input;
+      let start = text.indexOf(THEME_CODE_PREFIX);
+      if (start < 0) {
+        // The playground's "复制分享链接" button percent-encodes the colon in
+        // `#theme=dsh-beam:v1:…`; accept the whole link so it can be pasted
+        // straight into the theme-code field instead of hand-extracting it.
+        const hash = text.indexOf('#theme=');
+        if (hash < 0) return null;
+        try { text = decodeURIComponent(text.slice(hash + '#theme='.length)); } catch { return null; }
+        start = text.indexOf(THEME_CODE_PREFIX);
+        if (start < 0) return null;
+      }
+      const tail = text.slice(start + THEME_CODE_PREFIX.length).replace(/\s+/g, '');
       const raw = (tail.match(/^[A-Za-z0-9_-]+/) || [''])[0];
       if (raw === '') return null;
       try {
