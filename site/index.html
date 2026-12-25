@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕、毛玻璃和动效，还能从本地图片提取配色，复制主题码或分享链接即可分享。">
+  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕、毛玻璃和动效，还能从本地图片提取配色、切换推理档位预览空闲色相，复制主题码或分享链接即可分享。">
   <title>在线试色台 · dsh-composer-beam</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -68,7 +68,7 @@
               <span class="tool-name">工作区内修改 <small>⌄</small></span>
               <span class="tool-spacer"></span>
               <span class="tool-model">DeepSeek-V4.1-Flash <small>⌄</small></span>
-              <span class="effort-switch"><i></i>推理 High <small>⌄</small></span>
+              <span class="effort-switch" id="effortSwitch"><i></i>推理 <span id="effortLabel">High</span> <small>⌄</small></span>
               <span class="send-btn" aria-hidden="true">↑</span>
             </div>
           </div>
@@ -100,6 +100,10 @@
       </section>
       <section class="control-group">
         <div class="group-head"><h2>配色</h2><span>点色块改色</span></div>
+        <div class="color-row effort-row" id="effortRow" style="display:none">
+          <span>推理档位</span>
+          <div id="effortChoices" class="effort-choices" role="group" aria-label="推理档位色相"></div>
+        </div>
         <div class="color-row" id="idleColorRow"><span>空闲环</span><div id="idleSwatches" class="swatches"></div></div>
         <div class="color-row"><span>忙碌环</span><div id="busySwatches" class="swatches"></div></div>
         <div class="image-palette-row">

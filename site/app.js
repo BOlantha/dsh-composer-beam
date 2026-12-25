@@ -2,6 +2,13 @@
   'use strict';
   var DEFAULTS = { glowOpacity: 0.3, glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18, glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
   var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+  var EFFORT_LEVELS = [
+    { id: 'low', label: 'Low', hue: '#34d399' },
+    { id: 'medium', label: 'Medium', hue: '#60a5fa' },
+    { id: 'high', label: 'High', hue: '#a78bfa' },
+    { id: 'xhigh', label: 'XHigh', hue: '#f59e0b' },
+    { id: 'max', label: 'Max', hue: '#fb7185' },
+  ];
   var DEFAULT_IDLE = ['#4176e6', '#3b82f6'];
   var DEFAULT_BUSY = ['#86bcff', '#8fa8ff', '#b08fff', '#cfa0ea', '#eea9c4', '#9fd2f5'];
   var PRESETS = [
@@ -26,7 +33,7 @@
   ];
   GALLERY.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
   var PREFIX = 'dsh-beam:v1:';
-  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', colorMode: 'custom' };
+  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', colorMode: 'custom', effort: 'high' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var composer = document.querySelector('.composer');
@@ -37,6 +44,9 @@
   var presetButtons = $('presetButtons');
   var idleSwatches = $('idleSwatches');
   var busySwatches = $('busySwatches');
+  var effortChoices = $('effortChoices');
+  var effortSwitch = $('effortSwitch');
+  var effortLabel = $('effortLabel');
   var toastTimer = 0;
   var feedbackTimer = 0;
 
@@ -198,10 +208,20 @@
     var a = state.appearance;
     var idleRow = $('idleColorRow');
     if (idleRow) idleRow.style.display = state.colorMode === 'thinking' ? 'none' : '';
-    // Drive the exact CSS variables read by the real plugin rules in beam.css.
-    var idlePalette = paletteOr(state.idle, DEFAULT_IDLE);
-    var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
     var style = normalizeMotionStyle(state.motionStyle);
+    var thinking = state.colorMode === 'thinking';
+    var effort = EFFORT_LEVELS.filter(function (level) { return level.id === state.effort; })[0] || EFFORT_LEVELS[2];
+    var effortRow = $('effortRow');
+    if (effortRow) effortRow.style.display = thinking ? '' : 'none';
+    if (effortLabel) effortLabel.textContent = effort.label;
+    if (effortSwitch) effortSwitch.style.setProperty('--effort-preview-hue', effort.hue);
+    if (thinking) beam.style.setProperty('--dsh-beam-thinking-hue', effort.hue);
+    else beam.style.removeProperty('--dsh-beam-thinking-hue');
+    // Thinking mode ignores custom idle colors and tints only the idle ring with the level hue.
+    var idlePalette = thinking
+      ? (style === 'classic' ? [effort.hue, 'color-mix(in srgb, ' + effort.hue + ' 72%, #fff)'] : [effort.hue])
+      : paletteOr(state.idle, DEFAULT_IDLE);
+    var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
     beam.setAttribute('data-dsh-motion-style', style);
     if (style === 'rainbow') {
       beam.style.removeProperty('--dsh-beam-cool-stops');
@@ -245,6 +265,14 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    if (effortChoices) {
+      for (var ei = 0; ei < effortChoices.children.length; ei++) {
+        var effortButton = effortChoices.children[ei];
+        var effortActive = effortButton.getAttribute('data-effort') === effort.id;
+        effortButton.classList.toggle('is-active', effortActive);
+        effortButton.setAttribute('aria-pressed', effortActive ? 'true' : 'false');
+      }
+    }
   }
   function renderColors() {
     idleSwatches.replaceChildren(); busySwatches.replaceChildren();
@@ -316,6 +344,18 @@
       };
       image.onerror = function () { finish(reject, new Error('image load failed')); };
       image.src = url;
+    });
+  }
+  function renderEffortChoices() {
+    if (!effortChoices) return;
+    EFFORT_LEVELS.forEach(function (level) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'effort-choice';
+      button.setAttribute('data-effort', level.id);
+      button.style.setProperty('--effort-hue', level.hue);
+      button.textContent = level.label;
+      button.addEventListener('click', function () { state.effort = level.id; paint(); });
+      effortChoices.appendChild(button);
     });
   }
   function renderPresetButtons() {
@@ -436,7 +476,7 @@
     if (!decoded) { toast('主题码无效或已损坏'); return; }
     applyThemeData(decoded); $('importCode').value = ''; toast('已应用主题码');
   });
-  renderPresetButtons(); renderGallery(); setMode('idle');
+  renderEffortChoices(); renderPresetButtons(); renderGallery(); setMode('idle');
   var initialTheme = themeFromHash();
   if (initialTheme) { applyThemeData(initialTheme); toast('已载入分享的主题'); }
   else { applyPreset('default'); }
