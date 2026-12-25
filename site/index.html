@@ -117,22 +117,28 @@
         <label class="slider-row"><span>模糊强度 <output id="blurOut">18px</output></span><input id="blurInput" type="range" min="0" max="40" step="1"></label>
         <label class="slider-row"><span>饱和度 <output id="satOut">145%</output></span><input id="satInput" type="range" min="0" max="200" step="5"></label>
       </section>
-      <section class="control-group theme-share">
-        <label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
+
+    </aside>
+
+    <section class="control-panel theme-share" aria-label="主题码与分享">
+      <div class="share-controls">
+<label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
         <div class="button-row">
           <button type="button" class="primary" id="copyTheme">复制主题码</button>
           <button type="button" id="copyThemeLink">复制分享链接</button>
           <button type="button" id="copyInstall">复制安装命令</button>
         </div>
-        <label class="code-label" for="themeCode">当前主题码</label>
+      </div>
+      <div class="share-code">
+<label class="code-label" for="themeCode">当前主题码</label>
         <textarea id="themeCode" class="code-box" readonly rows="3" spellcheck="false" aria-label="当前主题码"></textarea>
         <details class="import-box">
           <summary>导入朋友的主题码</summary>
           <textarea id="importCode" class="code-box" rows="3" spellcheck="false" placeholder="粘贴 dsh-beam:v1: 开头的主题码"></textarea>
           <button type="button" id="applyImport">应用主题码</button>
         </details>
-      </section>
-    </aside>
+      </div>
+    </section>
   </section>
 
   <section class="howto">
