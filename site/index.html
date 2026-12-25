@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕、毛玻璃和动效，复制主题码或分享链接即可分享。">
+  <meta name="description" content="dsh-composer-beam 在线试色台：不用安装，调好输入框流光的颜色、光晕、毛玻璃和动效，还能从本地图片提取配色，复制主题码或分享链接即可分享。">
   <title>在线试色台 · dsh-composer-beam</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -23,7 +23,7 @@
   <section class="intro">
     <p class="eyebrow">DSH COMPOSER BEAM · 在线试色台</p>
     <h1>先调一圈，<em>再装也不迟。</em></h1>
-    <p class="lede">给 DeepSeek Harness 的输入框换一种流光。选预设、改颜色、拉一拉光晕和毛玻璃——调好以后复制主题码或分享链接，发给朋友或贴回插件设置。</p>
+    <p class="lede">给 DeepSeek Harness 的输入框换一种流光。选预设、改颜色，或者上传一张图片自动取色，再拉一拉光晕和毛玻璃——调好以后复制主题码或分享链接，发给朋友或贴回插件设置。</p>
     <div class="chips" aria-label="特性">
       <span>纯前端</span><span>不联网</span><span>不需要安装</span><span>主题链接</span><span>默认关闭</span>
     </div>
@@ -91,6 +91,13 @@
         <div class="group-head"><h2>配色</h2><span>点色块改色</span></div>
         <div class="color-row" id="idleColorRow"><span>空闲环</span><div id="idleSwatches" class="swatches"></div></div>
         <div class="color-row"><span>忙碌环</span><div id="busySwatches" class="swatches"></div></div>
+        <div class="image-palette-row">
+          <label class="image-palette-pick">
+            <span>从图片取色</span>
+            <input id="paletteImage" type="file" accept="image/*">
+          </label>
+          <span class="image-palette-note">只在本地读取，不会上传</span>
+        </div>
       </section>
       <section class="control-group">
         <div class="group-head"><h2>质感</h2><span>实时生效</span></div>
@@ -137,6 +144,7 @@
   <p class="footnote">这是外观的在线预览。推理强度面板、已发送消息流光、任务条等完整效果，安装后在 DSH 里体验。 <a href="https://github.com/BOlantha/dsh-composer-beam">查看源码</a> · <a href="https://github.com/BOlantha/dsh-composer-beam#安装">安装说明</a></p>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="palette.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

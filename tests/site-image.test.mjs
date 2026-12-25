@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../site/palette.js', import.meta.url), 'utf8');
+assert.match(html, /id="paletteImage"[^>]*type="file"[^>]*accept="image\/\*"/, 'image palette picker missing');
+assert.match(html, /<script src="palette\.js"><\/script>[\s\S]*<script src="app\.js"><\/script>/, 'palette.js must load before app.js');
+const window = {};
+const context = { window, console };
+vm.createContext(context);
+vm.runInContext(source, context, { filename: 'site/palette.js' });
+const fromPixels = window.dshBeamPalette.fromPixels;
+const rgba = (r, g, b, a = 255) => [r, g, b, a];
+const pixels = [rgba(255, 0, 0), rgba(255, 140, 0), rgba(0, 255, 0), rgba(0, 0, 255)];
+const palette = fromPixels(new Uint8ClampedArray(pixels.flat()));
+assert.ok(palette, 'colored pixels should produce a palette');
+assert.equal(palette.idle.length, 2);
+assert.equal(palette.busy.length, 6);
+for (const color of palette.idle.concat(palette.busy)) assert.match(color, /^#[0-9a-f]{6}$/);
+assert.equal(new Set(palette.idle.concat(palette.busy)).size, 8, 'palette should have eight distinct colors');
+const gray = new Uint8ClampedArray(Array.from({ length: 16 }, () => rgba(112, 112, 112)).flat());
+assert.equal(fromPixels(gray), null, 'grayscale image has no chromatic palette');
+assert.equal(fromPixels(new Uint8ClampedArray([rgba(255, 0, 0, 0)])), null, 'transparent pixels should be ignored');
+assert.equal(fromPixels(null), null);
+const single = fromPixels(new Uint8ClampedArray([rgba(255, 0, 0)].flat()));
+assert.ok(single && single.idle.length === 2 && single.busy.length === 6, 'single-color image should still fill idle and busy palettes');
+console.log('SITE_IMAGE_PALETTE_OK', { idle: palette.idle, busy: palette.busy, singleColorFallback: true });

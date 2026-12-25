@@ -286,6 +286,38 @@
     state.colorMode = preset.colorMode === 'thinking' ? 'thinking' : 'custom';
     renderColors(); syncSliders(); paint();
   }
+  function readImagePalette(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var image = new Image();
+      var done = false;
+      function finish(callback, value) {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(url);
+        callback(value);
+      }
+      image.onload = function () {
+        try {
+          var sourceW = image.naturalWidth || image.width, sourceH = image.naturalHeight || image.height;
+          if (!sourceW || !sourceH) throw new Error('empty image');
+          var scale = Math.min(1, 96 / Math.max(sourceW, sourceH));
+          var width = Math.max(1, Math.round(sourceW * scale)), height = Math.max(1, Math.round(sourceH * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          var context = canvas.getContext('2d', { willReadFrequently: true });
+          context.drawImage(image, 0, 0, width, height);
+          var pixels = context.getImageData(0, 0, width, height).data;
+          var helper = window.dshBeamPalette;
+          var palette = helper && typeof helper.fromPixels === 'function' ? helper.fromPixels(pixels) : null;
+          if (!palette || !palette.idle || !palette.busy) throw new Error('no palette');
+          finish(resolve, palette);
+        } catch (error) { finish(reject, error); }
+      };
+      image.onerror = function () { finish(reject, new Error('image load failed')); };
+      image.src = url;
+    });
+  }
   function renderPresetButtons() {
     PRESETS.forEach(function (preset) {
       var button = document.createElement('button'); button.type = 'button'; button.className = 'preset-btn'; button.setAttribute('data-preset', preset.id);
@@ -356,6 +388,23 @@
   $('playError').addEventListener('click', function () { playFeedback('error'); });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
+  $('paletteImage').addEventListener('change', function (event) {
+    var input = event.target;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (file.type && file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); input.value = ''; return; }
+    toast('正在从图片取色…');
+    readImagePalette(file).then(function (palette) {
+      state.preset = null; state.colorMode = 'custom';
+      state.name = (file.name.replace(/\.[^.]+$/, '') || '图片取色').slice(0, 16);
+      themeName.value = state.name;
+      state.idle = palette.idle.slice(0, 7); state.busy = palette.busy.slice(0, 7);
+      renderColors(); syncSliders(); paint();
+      toast('已从图片提取配色');
+    }, function () {
+      toast('没从图片里读到可用的彩色，换一张试试');
+    }).then(function () { input.value = ''; });
+  });
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
   [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {

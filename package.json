@@ -71,7 +71,7 @@
     "@deepseek-ai/schemastery": "^3.20.0-alpha.3"
   },
   "scripts": {
-    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs && node tests/simulate-client.test.mjs --reduced-motion && node tests/simulate-client.test.mjs --comet && node tests/effort-interactions.test.mjs && node tests/effort-preview-contract.test.mjs && node tests/message-marquee-contract.test.mjs && node tests/theme-code.test.mjs && node tests/site-gallery.test.mjs",
+    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs && node tests/simulate-client.test.mjs --reduced-motion && node tests/simulate-client.test.mjs --comet && node tests/effort-interactions.test.mjs && node tests/effort-preview-contract.test.mjs && node tests/message-marquee-contract.test.mjs && node tests/theme-code.test.mjs && node --check site/palette.js && node --check site/app.js && node tests/site-image.test.mjs && node tests/site-gallery.test.mjs",
     "release": "node scripts/release.mjs",
     "release:followup": "node scripts/release-followup.mjs"
   }
