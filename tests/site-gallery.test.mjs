@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+assert.ok(html.indexOf('<section class="gallery"') < html.indexOf('<section class="studio"'), 'curated gallery should precede the studio');
 
 class Style {
   constructor() { this.props = {}; }
