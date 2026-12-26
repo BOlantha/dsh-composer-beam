@@ -198,50 +198,49 @@ window.__ModuleLoader__.load({
       "body:not([data-ds-dark-theme]) [data-composer-card]:focus-within [data-dsh-composer-beam] > .dsh-beam-glow {",
       "  --dsh-beam-glow-gain: 1.38;",
       "}",
-      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
-      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool {",
-      "  transition: opacity 700ms ease, filter 380ms cubic-bezier(0.22, 1, 0.36, 1);",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool {",
+      "  transition: opacity 600ms ease, filter 220ms cubic-bezier(0.22, 1, 0.36, 1);",
       "}",
       ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-glow-idle {",
-      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.32)) brightness(1.48);",
+      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.06)) brightness(1.09);",
+      "  transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
       "}",
       ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-cool {",
-      "  filter: brightness(1.38) drop-shadow(0 0 8px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 82%, #ffffff));",
+      "  filter: brightness(1.08) drop-shadow(0 0 2px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 35%, #ffffff));",
+      "  transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
       "}",
-      "@keyframes dsh-beam-paste-flash { 0% { filter: brightness(1); } 35% { filter: brightness(1.36) drop-shadow(0 0 6px rgba(125, 211, 252, 0.55)); } 100% { filter: brightness(1); } }",
+      "@keyframes dsh-beam-paste-flash { 0% { filter: brightness(1); } 35% { filter: brightness(1.65) drop-shadow(0 0 12px rgba(125, 211, 252, 0.92)); } 100% { filter: brightness(1); } }",
       ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-paste=\"1\"] > .dsh-beam-cool {",
-      "  animation: dsh-beam-paste-flash 380ms cubic-bezier(0.22, 1, 0.36, 1) both;",
-      "}",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-dsh-beam-drag=\"1\"] > .dsh-beam-cool {",
-      "  filter: brightness(1.32) drop-shadow(0 0 8px rgba(45, 212, 191, 0.72));",
-      "}",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-dsh-beam-drag=\"1\"] > .dsh-beam-glow-idle {",
-      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.24)) brightness(1.3);",
+      "  animation: dsh-beam-paste-flash 460ms cubic-bezier(0.22, 1, 0.36, 1) both;",
       "}",
       ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-glow-idle {",
-      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.14)) brightness(1.2);",
+      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.26)) brightness(1.36) saturate(1.2);",
+      "}",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-cool {",
+      "  filter: brightness(1.24) drop-shadow(0 0 6px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 72%, #ffffff));",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam] {",
+      "  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "}",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] {",
+      "  opacity: 0.42;",
+      "}",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
+      "  opacity: 0.78;",
+      "}",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool::before,",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::before,",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::after {",
+      "  animation-play-state: paused;",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
       "@keyframes dsh-beam-think-breathe { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1); } 50% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.15)) brightness(1.14); } }",
-      "@keyframes dsh-beam-edge-spark { 0% { filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.45)) brightness(1.08); } 40% { filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.88)) brightness(1.38); } 100% { filter: none; } }",
-      "@keyframes dsh-beam-send-ripple { 0% { opacity: 0.95; transform: scale(0.78); } 100% { opacity: 0; transform: scale(3.15); } }",
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"]::after {",
-      "  content: \"\";",
-      "  position: absolute;",
-      "  right: 11px;",
-      "  bottom: 9px;",
-      "  width: 34px;",
-      "  height: 34px;",
-      "  border-radius: 50%;",
-      "  border: 2.5px solid color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 85%, #ffffff);",
-      "  background: radial-gradient(circle, color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 32%, transparent) 0%, transparent 72%);",
-      "  box-shadow: 0 0 18px color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 68%, transparent), inset 0 0 10px color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 40%, transparent);",
-      "  pointer-events: none;",
-      "  animation: dsh-beam-send-ripple 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;",
-      "}",
-      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam]::after, :root[data-dsh-beam-low-performance] [data-dsh-composer-beam]::after { display: none !important; }",
+      "@keyframes dsh-beam-think-deep-1 { 0%, 100% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.1)) brightness(1.12) saturate(1.18); } 50% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.32)) brightness(1.34) saturate(1.32); } }",
+      "@keyframes dsh-beam-think-deep-2 { 0%, 100% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.18)) brightness(1.18) saturate(1.26); } 50% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.44)) brightness(1.46) saturate(1.44); } }",
+      "@keyframes dsh-beam-edge-spark { 0% { filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.4)) brightness(1.08); } 35% { filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.7)) brightness(1.38) saturate(1.15); } 100% { filter: none; } }",
       "[data-composer-card] { transition: box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.11); }",
       "body:not([data-ds-dark-theme]) [data-composer-card] { box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(24, 36, 68, 0.08)), inset 0 1px 0 rgba(255, 255, 255, 0.72); }",
       "[data-composer-card]:has(> [data-dsh-composer-beam][data-state=\"busy\"]) { box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 14px 36px -10px rgba(0, 0, 0, 0.28); }",
@@ -261,6 +260,15 @@ window.__ModuleLoader__.load({
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy {",
       "  animation: dsh-beam-think-breathe 3.2s ease-in-out infinite;",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"1\"] > .dsh-beam-glow-busy {",
+      "  animation: dsh-beam-think-deep-1 4.2s ease-in-out infinite;",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"2\"] > .dsh-beam-glow-busy {",
+      "  animation: dsh-beam-think-deep-2 5.4s ease-in-out infinite;",
+      "}",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"2\"] > .dsh-beam-rgb {",
+      "  filter: brightness(1.24) saturate(1.24) drop-shadow(0 0 8px color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 55%, transparent));",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-rgb::before { animation-play-state: paused; }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }",
@@ -284,7 +292,7 @@ window.__ModuleLoader__.load({
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
-      "@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 12% { opacity: 1; } 34% { opacity: 0.42; } 54% { opacity: 0.96; } 100% { opacity: 0; } }",
+      "@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 14% { opacity: 1; } 52% { opacity: 0.94; } 100% { opacity: 0; } }",
       "@keyframes dsh-beam-feedback-settle { 0% { opacity: 0; } 16% { opacity: 1; } 48% { opacity: 0.92; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; }",
@@ -2305,6 +2313,8 @@ window.__ModuleLoader__.load({
         exportFailed: '无法导出设置。',
         exportDone: '设置已导出为 dsh-composer-beam-settings.json。',
         presetSaveCurrent: '保存当前外观',
+        presetShuffle: '灵感配色',
+        presetShuffled: '已生成一组灵感配色，满意可点「+ 保存当前外观」。',
         presetNamePlaceholder: '预设名称',
         themeCodeLabel: '主题码',
         themeCodeHint: '复制当前外观给朋友，或粘贴朋友分享的主题码 / 分享链接。只分享颜色、光晕、毛玻璃与动效风格，不包含开关。',
@@ -2443,6 +2453,8 @@ window.__ModuleLoader__.load({
         exportFailed: 'Could not export settings.',
         exportDone: 'Settings exported as dsh-composer-beam-settings.json.',
         presetSaveCurrent: 'Save current look',
+        presetShuffle: 'Surprise me',
+        presetShuffled: 'Generated a fresh palette. Click "+ Save current look" to keep it.',
         presetNamePlaceholder: 'Preset name',
         themeCodeLabel: 'Theme code',
         themeCodeHint: 'Copy the current look to share it, or paste a friend’s theme code / share link. Shares colors, glow, glass and motion style only, never switches.',
@@ -3210,8 +3222,29 @@ window.__ModuleLoader__.load({
         let shownAt = 0;
         let lastSeen = 0;
         let offTimer = 0;
+        let deepTimer1 = 0;
+        let deepTimer2 = 0;
         let leaving = false;
         let pendingBusy = false;
+        const clearDeepTimers = () => {
+          if (deepTimer1 !== 0) { clearTimeout(deepTimer1); deepTimer1 = 0; }
+          if (deepTimer2 !== 0) { clearTimeout(deepTimer2); deepTimer2 = 0; }
+          beam.removeAttribute('data-dsh-beam-deep');
+        };
+        const scheduleDeepTimers = () => {
+          clearDeepTimers();
+          if (typeof setTimeout !== 'function') return;
+          deepTimer1 = setTimeout(() => {
+            deepTimer1 = 0;
+            if (active && !leaving) beam.setAttribute('data-dsh-beam-deep', '1');
+          }, 15000);
+          if (deepTimer1 && typeof deepTimer1.unref === 'function') deepTimer1.unref();
+          deepTimer2 = setTimeout(() => {
+            deepTimer2 = 0;
+            if (active && !leaving) beam.setAttribute('data-dsh-beam-deep', '2');
+          }, 40000);
+          if (deepTimer2 && typeof deepTimer2.unref === 'function') deepTimer2.unref();
+        };
         const finishLeave = () => {
           leaving = false;
           const resume = pendingBusy;
@@ -3226,6 +3259,7 @@ window.__ModuleLoader__.load({
             shownAt = performance.now();
             lastSeen = shownAt;
             beam.setAttribute('data-state', 'busy');
+            scheduleDeepTimers();
             startSweep();
           }
         };
@@ -3234,12 +3268,14 @@ window.__ModuleLoader__.load({
             leaving = false;
             pendingBusy = false;
             beam.setAttribute('data-state', 'busy');
+            scheduleDeepTimers();
             startSweep();
             return;
           }
           if (leaving) return;
           leaving = true;
           pendingBusy = false;
+          clearDeepTimers();
           // Stop the rainbow spin so the retract reads as one clean sweep backwards.
           beam.setAttribute('data-state', 'leaving');
           startReverse(finishLeave);
@@ -3299,19 +3335,18 @@ window.__ModuleLoader__.load({
 
         let typingTimer = 0;
         let pasteTimer = 0;
-        let dragDepth = 0;
         const isSendButton = (target) => {
           const btn = target && typeof target.closest === 'function' ? target.closest('button') : null;
           if (!btn || btn.disabled) return false;
           const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '') + ' ' + (btn.textContent || '')).toLowerCase();
           return btn.type === 'submit' || /send|发送|提交|↑/.test(label);
         };
-        const hasDraftText = () => {
+        const getDraftText = () => {
           const field = typeof card.querySelector === 'function' ? card.querySelector('textarea, [contenteditable="true"]') : null;
-          if (!field) return false;
-          const text = typeof field.value === 'string' ? field.value : (field.textContent || '');
-          return text.trim().length > 0;
+          if (!field) return '';
+          return typeof field.value === 'string' ? field.value : (field.textContent || '');
         };
+        const hasDraftText = () => getDraftText().trim().length > 0;
         const igniteOnSend = () => {
           if (active || !hasDraftText()) return;
           sync(true, true);
@@ -3321,14 +3356,23 @@ window.__ModuleLoader__.load({
             sync(false, true);
           }, 650) : 0;
         };
-        const onCardInput = () => {
+        const triggerTypingPulse = () => {
           beam.setAttribute('data-dsh-beam-typing', '1');
           if (typingTimer !== 0) clearTimeout(typingTimer);
-          typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 700) : 0;
+          typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 220) : 0;
+        };
+        const onCardInput = () => {
+          triggerTypingPulse();
         };
         const onCardKeyDown = (event) => {
-          if (!event || event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-          igniteOnSend();
+          if (!event) return;
+          if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
+            igniteOnSend();
+            return;
+          }
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key !== 'Shift' && event.key !== 'Control' && event.key !== 'Alt' && event.key !== 'Meta' && event.key !== 'Escape' && event.key !== 'Tab') {
+            triggerTypingPulse();
+          }
         };
         const onCardClick = (event) => {
           if (isSendButton(event && event.target)) {
@@ -3342,36 +3386,20 @@ window.__ModuleLoader__.load({
         const onCardPointerOut = (event) => {
           if (isSendButton(event && event.target)) beam.removeAttribute('data-dsh-beam-armed');
         };
-        const onCardDragEnter = () => {
-          dragDepth += 1;
-          beam.setAttribute('data-dsh-beam-drag', '1');
-        };
-        const onCardDragLeave = () => {
-          dragDepth = Math.max(0, dragDepth - 1);
-          if (dragDepth === 0) beam.removeAttribute('data-dsh-beam-drag');
-        };
-        const onCardDrop = () => {
-          dragDepth = 0;
-          beam.removeAttribute('data-dsh-beam-drag');
-          onCardPaste();
-        };
         const onCardPaste = () => {
           beam.removeAttribute('data-dsh-beam-paste');
           if (typeof beam.offsetWidth === 'number') void beam.offsetWidth;
           beam.setAttribute('data-dsh-beam-paste', '1');
           if (pasteTimer !== 0) clearTimeout(pasteTimer);
-          pasteTimer = typeof setTimeout === 'function' ? setTimeout(() => { pasteTimer = 0; beam.removeAttribute('data-dsh-beam-paste'); }, 400) : 0;
+          pasteTimer = typeof setTimeout === 'function' ? setTimeout(() => { pasteTimer = 0; beam.removeAttribute('data-dsh-beam-paste'); }, 480) : 0;
         };
         if (typeof card.addEventListener === 'function') {
-          card.addEventListener('input', onCardInput);
-          card.addEventListener('paste', onCardPaste);
+          card.addEventListener('input', onCardInput, true);
+          card.addEventListener('paste', onCardPaste, true);
           card.addEventListener('keydown', onCardKeyDown, true);
           card.addEventListener('click', onCardClick, true);
           card.addEventListener('pointerover', onCardPointerOver);
           card.addEventListener('pointerout', onCardPointerOut);
-          card.addEventListener('dragenter', onCardDragEnter);
-          card.addEventListener('dragleave', onCardDragLeave);
-          card.addEventListener('drop', onCardDrop);
         }
 
         return () => {
@@ -3379,22 +3407,19 @@ window.__ModuleLoader__.load({
           syncRef.current = null;
           feedbackRef.current = null;
           if (typeof card.removeEventListener === 'function') {
-            card.removeEventListener('input', onCardInput);
-            card.removeEventListener('paste', onCardPaste);
+            card.removeEventListener('input', onCardInput, true);
+            card.removeEventListener('paste', onCardPaste, true);
             card.removeEventListener('keydown', onCardKeyDown, true);
             card.removeEventListener('click', onCardClick, true);
             card.removeEventListener('pointerover', onCardPointerOver);
             card.removeEventListener('pointerout', onCardPointerOut);
-            card.removeEventListener('dragenter', onCardDragEnter);
-            card.removeEventListener('dragleave', onCardDragLeave);
-            card.removeEventListener('drop', onCardDrop);
           }
           if (typingTimer !== 0) clearTimeout(typingTimer);
           if (pasteTimer !== 0) clearTimeout(pasteTimer);
           if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
+          clearDeepTimers();
           beam.removeAttribute('data-dsh-beam-typing');
           beam.removeAttribute('data-dsh-beam-paste');
-          beam.removeAttribute('data-dsh-beam-drag');
           beam.removeAttribute('data-dsh-beam-armed');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
@@ -3647,8 +3672,31 @@ window.__ModuleLoader__.load({
             applyColors();
             const circadianTimer = typeof setInterval === 'function' ? setInterval(syncCircadianTint, 600000) : 0;
             if (circadianTimer && typeof circadianTimer.unref === 'function') circadianTimer.unref();
+            const syncWindowBlur = (blurred) => {
+              const root = document.documentElement || null;
+              if (root === null) return;
+              if (blurred) root.setAttribute('data-dsh-beam-window-blurred', '');
+              else root.removeAttribute('data-dsh-beam-window-blurred');
+            };
+            const onWindowBlur = () => syncWindowBlur(true);
+            const onWindowFocus = () => syncWindowBlur(Boolean(typeof document !== 'undefined' && document.hidden));
+            const onVisibilityChange = () => syncWindowBlur(Boolean(typeof document !== 'undefined' && document.hidden));
+            if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+              window.addEventListener('blur', onWindowBlur);
+              window.addEventListener('focus', onWindowFocus);
+            }
+            if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+              document.addEventListener('visibilitychange', onVisibilityChange);
+            }
             return () => {
               if (circadianTimer) clearInterval(circadianTimer);
+              if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+                window.removeEventListener('blur', onWindowBlur);
+                window.removeEventListener('focus', onWindowFocus);
+              }
+              if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+                document.removeEventListener('visibilitychange', onVisibilityChange);
+              }
               unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
               modelAccentEnabled = false;
               circadianTintEnabled = false;
@@ -3663,6 +3711,7 @@ window.__ModuleLoader__.load({
                 root.removeAttribute('data-dsh-beam-typing-pulse');
                 root.removeAttribute('data-dsh-beam-circadian');
                 root.removeAttribute('data-dsh-beam-model');
+                root.removeAttribute('data-dsh-beam-window-blurred');
               }
             };
           }, 'dsh-composer-beam: color config');
@@ -4152,6 +4201,52 @@ window.__ModuleLoader__.load({
               const targetColorMode = presetTargetColorMode(preset);
               if (colorMode !== targetColorMode) setColorMode(targetColorMode);
               if (preset.appearance) applyAppearance(preset.appearance);
+            };
+            const shuffleInspirationPalette = () => {
+              if (disabled) return;
+              cancelUndo();
+              clearPending();
+              setFailure('');
+              const hslToHex = (hue, sat, light) => {
+                const hNorm = ((hue % 360) + 360) % 360;
+                const sNorm = sat / 100;
+                const lNorm = light / 100;
+                const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
+                const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
+                const m = lNorm - c / 2;
+                let r = 0; let g = 0; let b = 0;
+                if (hNorm < 60) { r = c; g = x; }
+                else if (hNorm < 120) { r = x; g = c; }
+                else if (hNorm < 180) { g = c; b = x; }
+                else if (hNorm < 240) { g = x; b = c; }
+                else if (hNorm < 300) { r = x; b = c; }
+                else { r = c; b = x; }
+                const hex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+                return '#' + hex(r) + hex(g) + hex(b);
+              };
+              const baseHue = Math.floor(Math.random() * 360);
+              const busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
+              const nextIdle = [
+                hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
+                hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+              ];
+              const nextBusy = [
+                hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
+                hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
+                hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+              ];
+              const idleJoined = joinColorList(nextIdle);
+              const busyJoined = joinColorList(nextBusy);
+              intent.current.idleColor = idleJoined;
+              intent.current.busyColor = busyJoined;
+              setIdleColors(nextIdle);
+              setBusyColors(nextBusy);
+              setIdleText(idleJoined);
+              setBusyText(busyJoined);
+              writeColor('idleColor', idleJoined);
+              writeColor('busyColor', busyJoined);
+              if (colorMode !== 'custom') setColorMode('custom');
+              setNotice(tr('presetShuffled'));
             };
             const saveCustomPresets = (list) => {
               cancelUndo();
@@ -4832,6 +4927,14 @@ window.__ModuleLoader__.load({
                           onClick: () => removeCustomPreset(preset.id),
                         }, '×'),
                       )),
+                      !presetNaming ? h('button', {
+                        type: 'button',
+                        id: 'dsh-beam-settings-preset-shuffle',
+                        className: 'dsh-beam-settings-preset-add',
+                        disabled,
+                        title: tr('presetShuffle'),
+                        onClick: shuffleInspirationPalette,
+                      }, '🎲 ' + tr('presetShuffle')) : null,
                       !presetNaming && customPresets.length < MAX_CUSTOM_PRESETS ? h('button', {
                         type: 'button',
                         id: 'dsh-beam-settings-preset-add',

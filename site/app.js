@@ -377,6 +377,44 @@
       });
       presetButtons.appendChild(button);
     });
+    var shuffleBtn = document.createElement('button');
+    shuffleBtn.type = 'button';
+    shuffleBtn.className = 'preset-btn';
+    shuffleBtn.textContent = '🎲 灵感配色';
+    shuffleBtn.addEventListener('click', function () {
+      var hslToHex = function (hue, sat, light) {
+        var hNorm = ((hue % 360) + 360) % 360;
+        var sNorm = sat / 100; var lNorm = light / 100;
+        var c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
+        var x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
+        var m = lNorm - c / 2;
+        var r = 0, g = 0, b = 0;
+        if (hNorm < 60) { r = c; g = x; }
+        else if (hNorm < 120) { r = x; g = c; }
+        else if (hNorm < 180) { g = c; b = x; }
+        else if (hNorm < 240) { g = x; b = c; }
+        else if (hNorm < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        var hex = function (v) { return Math.round((v + m) * 255).toString(16).padStart(2, '0'); };
+        return '#' + hex(r) + hex(g) + hex(b);
+      };
+      var baseHue = Math.floor(Math.random() * 360);
+      var busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
+      state.preset = null;
+      state.colorMode = 'custom';
+      state.idle = [
+        hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
+        hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+      ];
+      state.busy = [
+        hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
+        hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
+        hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+      ];
+      paint();
+      toast('已生成一组灵感配色');
+    });
+    presetButtons.appendChild(shuffleBtn);
   }
   function renderGallery() {
     var grid = $('themeGallery');
