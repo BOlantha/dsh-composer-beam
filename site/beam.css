@@ -148,9 +148,7 @@
 [data-composer-card] { transition: box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1); }
 [data-composer-card]:has(> [data-dsh-composer-beam][data-state="busy"]) { box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(0, 0, 0, 0.2)), 0 0 0 1px rgba(139, 92, 246, 0.14), 0 14px 38px -10px rgba(99, 102, 241, 0.24); }
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-cool,
-[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-cool,
-[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle,
-[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle {
+[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-cool {
   -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), #000 calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), transparent 360deg);
   mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), #000 calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), transparent 360deg);
 }
@@ -166,22 +164,13 @@
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy {
   animation: dsh-beam-think-breathe 3.2s ease-in-out infinite;
 }
-[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy,
-[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy {
-  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
-  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
-}
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-rgb::before { animation-play-state: paused; }
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }
-[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-cool,
-[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-idle {
+[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-cool {
   -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 1.08 - 28deg), 360deg), transparent var(--dsh-composer-beam-reveal, 0deg));
   mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 1.08 - 28deg), 360deg), transparent var(--dsh-composer-beam-reveal, 0deg));
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-idle,
-[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-idle,
-[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle,
-[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle,
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy,
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy {
   opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));
