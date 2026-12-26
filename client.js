@@ -726,11 +726,11 @@ window.__ModuleLoader__.load({
       // before the model seat. Pull the effort trigger after the model selector
       // with flex order and match the compact pill size of the inline caption
       // it replaces, so the toolbar stays on one row and 自动审查 is not pushed up.
-      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] { order: 50; height: 22px; padding: 0 3px; gap: 1px; font-size: 11px; line-height: 17px; }",
+      "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] { order: 50; height: 24px; padding: 0 7px; gap: 4px; margin-left: 2px; font-size: 11px; line-height: 17px; border-radius: 999px; background: color-mix(in srgb, var(--dsh-effort-accent, #a78bfa) 11%, rgba(255, 255, 255, 0.04)); border: 0.5px solid color-mix(in srgb, var(--dsh-effort-accent, #a78bfa) 28%, rgba(255, 255, 255, 0.1)); }",
       "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-dot { width: 5px; height: 5px; }",
       "[data-composer-card] [class*=\"standardControls\"] [data-dsh-beam-effort-trigger] .dsh-beam-effort-trigger-chevron { width: 8px; height: 8px; }",
       "[data-composer-card] [data-model-compact] { --dsh-composer-model-text-display: block !important; --dsh-composer-model-icon-display: none !important; }",
-      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 6px !important; row-gap: 4px !important; padding: 2px 6px 6px !important; }",
+      "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) { flex-wrap: wrap !important; column-gap: 8px !important; row-gap: 6px !important; padding: 4px 10px 8px !important; }",
       "[data-composer-card] [class*=\"row\"]:has(> [class*=\"tools\"]):has([data-dsh-beam-effort-trigger]) > [class*=\"tools\"] { flex: 0 0 auto !important; gap: 6px !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { flex: 0 1 auto !important; min-width: 0 !important; }",
