@@ -171,5 +171,30 @@ assert.equal(rainbowPresetPayload.s, 'classic', 'rainbow preset must use legacy-
 const linkedRainbowPreset = createEnv('#theme=' + encodeURIComponent(rainbowPresetEnv.byId.get('themeCode').value));
 await tick();
 assert.equal(linkedRainbowPreset.byId.get('idleColorRow').style.display, 'none', 'shared thinking theme must restore its color mode');
-console.log('SITE_GALLERY_OK', { cards: 8, shareLink: true, comet: true, motionExtensions: true, thinkingMode: true, busyHints: true, effortPreview: true });
+
+// Light / dark stage theme toggle
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'dark');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), false);
+linkedRainbowPreset.byId.get('themeLight').dispatch('click');
+await tick();
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'light');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), true);
+assert.equal(linkedRainbowPreset.byId.get('themeLight').getAttribute('aria-pressed'), 'true');
+assert.equal(linkedRainbowPreset.byId.get('themeDark').getAttribute('aria-pressed'), 'false');
+linkedRainbowPreset.byId.get('themeDark').dispatch('click');
+await tick();
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'dark');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), false);
+
+// Import box accepts full #theme= share links (including surrounding text)
+const importEnv = createEnv('');
+await tick();
+const shareLinkText = '看看这套：https://bolantha.github.io/dsh-composer-beam/#theme=' + encodeURIComponent(rainbowPresetEnv.byId.get('themeCode').value) + ' 很好看';
+importEnv.byId.get('importCode').value = shareLinkText;
+importEnv.byId.get('applyImport').dispatch('click');
+await tick();
+assert.equal(importEnv.byId.get('idleColorRow').style.display, 'none', 'importing full share link must restore thinking color mode');
+assert.equal(importEnv.byId.get('importCode').value, '', 'import box should clear after successful share link import');
+
+console.log('SITE_GALLERY_OK', { cards: 8, shareLink: true, comet: true, motionExtensions: true, thinkingMode: true, busyHints: true, effortPreview: true, stageTheme: true, importShareLink: true });
 process.exit(0);

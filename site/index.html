@@ -43,9 +43,15 @@
   <section class="studio" aria-label="在线试色台">
     <div class="preview-panel">
       <div class="panel-topline">
-        <div class="segmented" role="group" aria-label="预览状态">
-          <button type="button" id="modeIdle" class="is-active" aria-pressed="true">空闲</button>
-          <button type="button" id="modeBusy" aria-pressed="false">忙碌</button>
+        <div class="panel-controls">
+          <div class="segmented" role="group" aria-label="预览状态">
+            <button type="button" id="modeIdle" class="is-active" aria-pressed="true">空闲</button>
+            <button type="button" id="modeBusy" aria-pressed="false">忙碌</button>
+          </div>
+          <div class="segmented" role="group" aria-label="预览画布主题">
+            <button type="button" id="themeDark" class="is-active" aria-pressed="true">深色</button>
+            <button type="button" id="themeLight" aria-pressed="false">浅色</button>
+          </div>
         </div>
         <span class="live-dot"><i></i>实时预览</span>
       </div>
@@ -137,8 +143,8 @@
 <label class="code-label" for="themeCode">当前主题码</label>
         <textarea id="themeCode" class="code-box" readonly rows="3" spellcheck="false" aria-label="当前主题码"></textarea>
         <details class="import-box">
-          <summary>导入朋友的主题码</summary>
-          <textarea id="importCode" class="code-box" rows="3" spellcheck="false" placeholder="粘贴 dsh-beam:v1: 开头的主题码"></textarea>
+          <summary>导入主题码或分享链接</summary>
+          <textarea id="importCode" class="code-box" rows="3" spellcheck="false" placeholder="粘贴 dsh-beam:v1: 主题码，或完整 #theme= 分享链接"></textarea>
           <button type="button" id="applyImport">应用主题码</button>
         </details>
       </div>

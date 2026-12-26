@@ -158,8 +158,15 @@
   function decodeThemeCode(input) {
     if (typeof input !== 'string' || input.length > 8192) return null;
     var start = input.indexOf(PREFIX);
-    if (start < 0) return null;
-    var tail = input.slice(start + PREFIX.length).replace(/\s+/g, '');
+    var source = input;
+    if (start < 0) {
+      var hashMatch = input.match(/#theme=([^\s]+)/i);
+      if (!hashMatch) return null;
+      try { source = decodeURIComponent(hashMatch[1]); } catch (e) { return null; }
+      start = source.indexOf(PREFIX);
+      if (start < 0) return null;
+    }
+    var tail = source.slice(start + PREFIX.length).replace(/\s+/g, '');
     var m = tail.match(/^[A-Za-z0-9_-]+/);
     if (!m) return null;
     try {
@@ -408,6 +415,19 @@
     $('modeIdle').classList.toggle('is-active', mode === 'idle'); $('modeBusy').classList.toggle('is-active', mode === 'busy');
     $('modeIdle').setAttribute('aria-pressed', mode === 'idle' ? 'true' : 'false'); $('modeBusy').setAttribute('aria-pressed', mode === 'busy' ? 'true' : 'false');
   }
+  function setStageTheme(theme) {
+    var light = theme === 'light';
+    stage.classList.toggle('theme-light', light);
+    stage.setAttribute('data-theme', light ? 'light' : 'dark');
+    if ($('themeDark')) {
+      $('themeDark').classList.toggle('is-active', !light);
+      $('themeDark').setAttribute('aria-pressed', light ? 'false' : 'true');
+    }
+    if ($('themeLight')) {
+      $('themeLight').classList.toggle('is-active', light);
+      $('themeLight').setAttribute('aria-pressed', light ? 'true' : 'false');
+    }
+  }
   function copyText(text, okMessage) {
     function fallback() {
       var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -450,6 +470,8 @@
   });
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
+  if ($('themeDark')) $('themeDark').addEventListener('click', function () { setStageTheme('dark'); });
+  if ($('themeLight')) $('themeLight').addEventListener('click', function () { setStageTheme('light'); });
   [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
     var button = $(pair[0]);
     if (!button) return;
@@ -476,7 +498,7 @@
     if (!decoded) { toast('主题码无效或已损坏'); return; }
     applyThemeData(decoded); $('importCode').value = ''; toast('已应用主题码');
   });
-  renderEffortChoices(); renderPresetButtons(); renderGallery(); setMode('idle');
+  renderEffortChoices(); renderPresetButtons(); renderGallery(); setMode('idle'); setStageTheme('dark');
   var initialTheme = themeFromHash();
   if (initialTheme) { applyThemeData(initialTheme); toast('已载入分享的主题'); }
   else { applyPreset('default'); }

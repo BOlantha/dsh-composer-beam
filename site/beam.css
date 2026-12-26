@@ -88,7 +88,7 @@
   --dsh-beam-glow-fy: var(--dsh-composer-beam-glow-fade);
   --dsh-beam-glow-ax: var(--dsh-composer-beam-glow-alpha-x);
   --dsh-beam-glow-ay: var(--dsh-composer-beam-glow-alpha-y);
-  --dsh-beam-glow-blur: calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.28);
+  --dsh-beam-glow-blur: max(4px, calc((var(--dsh-beam-glow-fx) + var(--dsh-beam-glow-fy)) / 2 * 0.34));
   --dsh-beam-glow-gain: 1.7;
   filter: blur(var(--dsh-beam-glow-blur));
   will-change: opacity;
@@ -102,7 +102,7 @@
   corner-shape: inherit;
   padding: 0;
   border: 0 solid transparent;
-  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45);
+  border-width: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.38) calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.38);
   filter: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -127,14 +127,14 @@
   border: 0 solid transparent;
   border-width: var(--dsh-beam-glow-oy) var(--dsh-beam-glow-ox);
   filter: none;
-  opacity: 0.7;
+  opacity: 0.52;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   animation: dsh-composer-beam-spin var(--dsh-composer-beam-duration) linear infinite;
 }
-[data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-oy: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.45); --dsh-beam-glow-ox: calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.45); }
+[data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-oy: calc(var(--dsh-beam-glow-fy) * var(--dsh-beam-glow-ay) * 0.36); --dsh-beam-glow-ox: calc(var(--dsh-beam-glow-fx) * var(--dsh-beam-glow-ax) * 0.36); }
 [data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops)) border-box; }
 [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops)) border-box; animation-duration: var(--dsh-composer-beam-busy-duration); }
 [data-composer-card]:focus-within [data-dsh-composer-beam] {
@@ -143,24 +143,40 @@
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] {
   --dsh-composer-beam-ring-opacity: 0.95;
 }
+@keyframes dsh-beam-think-enter { 0% { filter: blur(calc(var(--dsh-beam-glow-blur) * 0.85)) brightness(0.88); } 55% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.18)) brightness(1.22); } 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1); } }
+@keyframes dsh-beam-think-breathe { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(0.92); } 50% { filter: blur(calc(var(--dsh-beam-glow-blur) * 1.16)) brightness(1.14); } }
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-cool,
-[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-cool {
-  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));
-  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent var(--dsh-composer-beam-reveal, 0deg), #000 var(--dsh-composer-beam-reveal, 0deg));
+[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-cool,
+[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle,
+[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle {
+  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), #000 calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), transparent 360deg);
+  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), #000 calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), transparent 360deg);
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-rgb,
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-rgb {
   opacity: var(--dsh-composer-beam-ring-opacity);
-  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));
-  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));
+  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
+  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
+}
+[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy {
+  animation: dsh-beam-think-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both, dsh-beam-think-breathe 3.6s ease-in-out 520ms infinite;
+}
+[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy,
+[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy {
+  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
+  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), transparent calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), #000 360deg);
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-rgb::before { animation-play-state: paused; }
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }
-[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-cool {
-  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));
-  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 var(--dsh-composer-beam-reveal, 0deg), transparent var(--dsh-composer-beam-reveal, 0deg));
+[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-cool,
+[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-idle {
+  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 1.08 - 28deg), 360deg), transparent var(--dsh-composer-beam-reveal, 0deg));
+  mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), #000 0deg, #000 clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 1.08 - 28deg), 360deg), transparent var(--dsh-composer-beam-reveal, 0deg));
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-idle,
+[data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-idle,
+[data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle,
+[data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle,
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy,
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy {
   opacity: min(1, calc(var(--dsh-composer-beam-glow-opacity) * var(--dsh-beam-glow-gain)));
@@ -168,17 +184,18 @@
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-rgb, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-rgb { opacity: 0.002; }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy { opacity: 0.002; }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state="starting"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }
-@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 10% { opacity: 1; } 45% { opacity: 0.35; } 62% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 12% { opacity: 1; } 34% { opacity: 0.42; } 54% { opacity: 0.96; } 100% { opacity: 0; } }
+@keyframes dsh-beam-feedback-settle { 0% { opacity: 0; } 16% { opacity: 1; } 48% { opacity: 0.92; } 100% { opacity: 0; } }
 [data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }
 [data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none; }
-[data-dsh-composer-beam] > .dsh-beam-feedback-success { filter: drop-shadow(0 0 5px rgba(52,211,153,0.65)); }
-[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 5px rgba(251,113,133,0.65)); }
-[data-dsh-composer-beam] > .dsh-beam-feedback-success::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #34d399 0deg, #6ee7b7 70deg, rgba(110,231,183,0.2) 140deg, rgba(52,211,153,0.1) 230deg, #34d399 360deg); }
-[data-dsh-composer-beam] > .dsh-beam-feedback-error::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #fb7185 0deg, #fb923c 70deg, rgba(251,146,60,0.18) 155deg, rgba(251,113,133,0.12) 240deg, #fb7185 360deg); }
-[data-dsh-composer-beam][data-dsh-beam-feedback="success"] > .dsh-beam-feedback-success { animation: dsh-beam-feedback-flash 1300ms ease-out both; }
-[data-dsh-composer-beam][data-dsh-beam-feedback="error"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-flash 1500ms ease-out both; }
-[data-dsh-composer-beam][data-dsh-beam-feedback="success"] > .dsh-beam-feedback-success::before { animation: dsh-composer-beam-spin 1300ms linear both; }
-[data-dsh-composer-beam][data-dsh-beam-feedback="error"] > .dsh-beam-feedback-error::before { animation: dsh-composer-beam-spin 900ms linear both; }
+[data-dsh-composer-beam] > .dsh-beam-feedback-success { filter: drop-shadow(0 0 6px rgba(52,211,153,0.72)) drop-shadow(0 0 14px rgba(16,185,129,0.34)); }
+[data-dsh-composer-beam] > .dsh-beam-feedback-error { filter: drop-shadow(0 0 6px rgba(251,113,133,0.75)) drop-shadow(0 0 14px rgba(225,29,72,0.36)); }
+[data-dsh-composer-beam] > .dsh-beam-feedback-success::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #10b981 0deg, #34d399 65deg, #a7f3d0 120deg, #34d399 185deg, rgba(16,185,129,0.72) 265deg, #10b981 360deg); }
+[data-dsh-composer-beam] > .dsh-beam-feedback-error::before { background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), #e11d48 0deg, #fb7185 65deg, #fda4af 120deg, #fb923c 185deg, rgba(225,29,72,0.74) 265deg, #e11d48 360deg); }
+[data-dsh-composer-beam][data-dsh-beam-feedback="success"] > .dsh-beam-feedback-success { animation: dsh-beam-feedback-settle 1350ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-dsh-composer-beam][data-dsh-beam-feedback="error"] > .dsh-beam-feedback-error { animation: dsh-beam-feedback-flash 1450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-dsh-composer-beam][data-dsh-beam-feedback="success"] > .dsh-beam-feedback-success::before { animation: dsh-composer-beam-spin 1350ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-dsh-composer-beam][data-dsh-beam-feedback="error"] > .dsh-beam-feedback-error::before { animation: dsh-composer-beam-spin 1450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }
   [data-dsh-composer-beam] > span { transition: none; }
