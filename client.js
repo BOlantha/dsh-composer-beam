@@ -212,6 +212,15 @@ window.__ModuleLoader__.load({
       ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-paste=\"1\"] > .dsh-beam-cool {",
       "  animation: dsh-beam-paste-flash 380ms cubic-bezier(0.22, 1, 0.36, 1) both;",
       "}",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-dsh-beam-drag=\"1\"] > .dsh-beam-cool {",
+      "  filter: brightness(1.32) drop-shadow(0 0 8px rgba(45, 212, 191, 0.72));",
+      "}",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-dsh-beam-drag=\"1\"] > .dsh-beam-glow-idle {",
+      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.24)) brightness(1.3);",
+      "}",
+      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-glow-idle {",
+      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.14)) brightness(1.2);",
+      "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
@@ -3289,6 +3298,13 @@ window.__ModuleLoader__.load({
 
         let typingTimer = 0;
         let pasteTimer = 0;
+        let dragDepth = 0;
+        const isSendButton = (target) => {
+          const btn = target && typeof target.closest === 'function' ? target.closest('button') : null;
+          if (!btn || btn.disabled) return false;
+          const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '') + ' ' + (btn.textContent || '')).toLowerCase();
+          return btn.type === 'submit' || /send|发送|提交|↑/.test(label);
+        };
         const hasDraftText = () => {
           const field = typeof card.querySelector === 'function' ? card.querySelector('textarea, [contenteditable="true"]') : null;
           if (!field) return false;
@@ -3314,10 +3330,29 @@ window.__ModuleLoader__.load({
           igniteOnSend();
         };
         const onCardClick = (event) => {
-          const btn = event && event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
-          if (!btn || btn.disabled) return;
-          const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '') + ' ' + (btn.textContent || '')).toLowerCase();
-          if (btn.type === 'submit' || /send|发送|提交|↑/.test(label)) igniteOnSend();
+          if (isSendButton(event && event.target)) {
+            beam.removeAttribute('data-dsh-beam-armed');
+            igniteOnSend();
+          }
+        };
+        const onCardPointerOver = (event) => {
+          if (isSendButton(event && event.target) && hasDraftText()) beam.setAttribute('data-dsh-beam-armed', '1');
+        };
+        const onCardPointerOut = (event) => {
+          if (isSendButton(event && event.target)) beam.removeAttribute('data-dsh-beam-armed');
+        };
+        const onCardDragEnter = () => {
+          dragDepth += 1;
+          beam.setAttribute('data-dsh-beam-drag', '1');
+        };
+        const onCardDragLeave = () => {
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0) beam.removeAttribute('data-dsh-beam-drag');
+        };
+        const onCardDrop = () => {
+          dragDepth = 0;
+          beam.removeAttribute('data-dsh-beam-drag');
+          onCardPaste();
         };
         const onCardPaste = () => {
           beam.removeAttribute('data-dsh-beam-paste');
@@ -3331,6 +3366,11 @@ window.__ModuleLoader__.load({
           card.addEventListener('paste', onCardPaste);
           card.addEventListener('keydown', onCardKeyDown, true);
           card.addEventListener('click', onCardClick, true);
+          card.addEventListener('pointerover', onCardPointerOver);
+          card.addEventListener('pointerout', onCardPointerOut);
+          card.addEventListener('dragenter', onCardDragEnter);
+          card.addEventListener('dragleave', onCardDragLeave);
+          card.addEventListener('drop', onCardDrop);
         }
 
         return () => {
@@ -3342,12 +3382,19 @@ window.__ModuleLoader__.load({
             card.removeEventListener('paste', onCardPaste);
             card.removeEventListener('keydown', onCardKeyDown, true);
             card.removeEventListener('click', onCardClick, true);
+            card.removeEventListener('pointerover', onCardPointerOver);
+            card.removeEventListener('pointerout', onCardPointerOut);
+            card.removeEventListener('dragenter', onCardDragEnter);
+            card.removeEventListener('dragleave', onCardDragLeave);
+            card.removeEventListener('drop', onCardDrop);
           }
           if (typingTimer !== 0) clearTimeout(typingTimer);
           if (pasteTimer !== 0) clearTimeout(pasteTimer);
           if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
           beam.removeAttribute('data-dsh-beam-typing');
           beam.removeAttribute('data-dsh-beam-paste');
+          beam.removeAttribute('data-dsh-beam-drag');
+          beam.removeAttribute('data-dsh-beam-armed');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
