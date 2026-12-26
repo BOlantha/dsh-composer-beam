@@ -119,6 +119,6 @@ if (!clientSource.includes('if (isEffort && !isNavigationCell) {')) throw new Er
 // model selector with a compact footprint that keeps the footer on one row.
 if (clientSource.includes("slots.inject('conversation.input.activity'")) throw new Error('effort trigger must not compete with VoiceInput in the single activity slot');
 if (!clientSource.includes("id: 'dsh-composer-beam-effort'")) throw new Error('effort trigger right-slot registration missing');
-if (!clientSource.includes('order: 50; height: 24px; padding: 0 7px; gap: 4px;')) throw new Error('compact effort trigger layout after the model selector missing');
+if (!clientSource.includes('order: 50; height: 24px; padding: 0 5px; gap: 4px;')) throw new Error('compact effort trigger layout after the model selector missing');
 if (!clientSource.includes("id: 'rainbow', labelKey: 'presetRainbow'")) throw new Error('rainbow seven-colour appearance preset missing');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
