@@ -449,6 +449,30 @@
   }
   $('playSuccess').addEventListener('click', function () { playFeedback('success'); });
   $('playError').addEventListener('click', function () { playFeedback('error'); });
+  var typingDemoTimer = 0;
+  if ($('playTyping')) {
+    $('playTyping').addEventListener('click', function () {
+      if (stage.getAttribute('data-mode') !== 'idle') setMode('idle');
+      beam.setAttribute('data-dsh-beam-typing', '1');
+      if (typingDemoTimer) clearTimeout(typingDemoTimer);
+      typingDemoTimer = setTimeout(function () { typingDemoTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 750);
+    });
+  }
+  [
+    ['circadianDawn', '清晨微青', ['#2dd4bf', '#38bdf8']],
+    ['circadianDay', '晴日天蓝', ['#4d8cff', '#60a5fa']],
+    ['circadianDusk', '黄昏暖琥珀', ['#f59e0b', '#fb7185']],
+    ['circadianNight', '深夜靛紫', ['#6366f1', '#a78bfa']],
+  ].forEach(function (item) {
+    var btn = $(item[0]);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      state.preset = null; state.colorMode = 'custom'; state.idle = item[2].slice();
+      if (stage.getAttribute('data-mode') !== 'idle') setMode('idle');
+      renderColors(); paint();
+      toast('已预览昼夜色温：' + item[1]);
+    });
+  });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
   $('paletteImage').addEventListener('change', function (event) {
