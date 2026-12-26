@@ -2079,7 +2079,7 @@ window.__ModuleLoader__.load({
     const { read: readMessageMarquee, set: setPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
     const { read: readComposerBeam, set: setPendingComposerBeam } = makePendingFlag('composerBeam', false);
     const { read: readModelAccent, set: setPendingModelAccent } = makePendingFlag('modelAccent', false);
-    const { read: readTypingPulse, set: setPendingTypingPulse } = makePendingFlag('typingPulse', false);
+    const { read: readTypingPulse, set: setPendingTypingPulse } = makePendingFlag('typingPulse', true);
     const { read: readCircadianTint, set: setPendingCircadianTint } = makePendingFlag('circadianTint', false);
     let composerBeamEnabled = false;
     let activeMotionStyle = 'classic';
@@ -4477,7 +4477,7 @@ window.__ModuleLoader__.load({
                 idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
-                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false, typingPulse: false, circadianTint: false,
+                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false, typingPulse: true, circadianTint: false,
                 messageMarquee: true, composerBeam: false, motionStyle: 'classic',
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
