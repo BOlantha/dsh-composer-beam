@@ -198,6 +198,16 @@ window.__ModuleLoader__.load({
       "body:not([data-ds-dark-theme]) [data-composer-card]:focus-within [data-dsh-composer-beam] > .dsh-beam-glow {",
       "  --dsh-beam-glow-gain: 1.38;",
       "}",
+      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
+      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool {",
+      "  transition: opacity 700ms ease, filter 380ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "}",
+      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-glow-idle {",
+      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.18)) brightness(1.24);",
+      "}",
+      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-cool {",
+      "  filter: brightness(1.18);",
+      "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
@@ -1507,6 +1517,32 @@ window.__ModuleLoader__.load({
       meta: ['#0866ff', '#5c93ff'], mistral: ['#e76300', '#ffad5c'], yi: ['#149d90', '#65d6c5'],
       spark: ['#1a8cff', '#6abaff'], baichuan: ['#3d8bff', '#7bc0ff'],
     };
+    const CIRCADIAN_TINTS = {
+      dawn: ['#2dd4bf', '#38bdf8'],
+      day: ['#4d8cff', '#60a5fa'],
+      dusk: ['#f59e0b', '#fb7185'],
+      night: ['#6366f1', '#a78bfa'],
+    };
+    const CIRCADIAN_TINT_CSS = Object.entries(CIRCADIAN_TINTS).map(([key, pair]) =>
+      ':root[data-dsh-beam-circadian="' + key + '"] [data-dsh-composer-beam], :root[data-dsh-beam-circadian="' + key + '"] [data-dsh-beam-msg-marquee] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
+    let circadianTintEnabled = false;
+    function currentCircadianBand() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 10) return 'dawn';
+      if (hour >= 10 && hour < 17) return 'day';
+      if (hour >= 17 && hour < 21) return 'dusk';
+      return 'night';
+    }
+    function syncCircadianTint() {
+      const root = typeof document !== 'undefined' && document.documentElement ? document.documentElement : null;
+      if (root === null) return;
+      if (!circadianTintEnabled) {
+        if (root.hasAttribute('data-dsh-beam-circadian')) root.removeAttribute('data-dsh-beam-circadian');
+        return;
+      }
+      const band = currentCircadianBand();
+      if (root.getAttribute('data-dsh-beam-circadian') !== band) root.setAttribute('data-dsh-beam-circadian', band);
+    }
     const MODEL_ACCENT_CSS = Object.entries(MODEL_ACCENT_COLORS).map(([key, pair]) =>
       ':root[data-dsh-beam-model="' + key + '"] [data-dsh-composer-beam], :root[data-dsh-beam-model="' + key + '"] [data-dsh-beam-msg-marquee] { --dsh-beam-cool-a: ' + pair[0] + '; --dsh-beam-cool-b: ' + pair[1] + '; }').join('\n');
     let modelAccentEnabled = false;
@@ -2043,6 +2079,8 @@ window.__ModuleLoader__.load({
     const { read: readMessageMarquee, set: setPendingMessageMarquee } = makePendingFlag('messageMarquee', true);
     const { read: readComposerBeam, set: setPendingComposerBeam } = makePendingFlag('composerBeam', false);
     const { read: readModelAccent, set: setPendingModelAccent } = makePendingFlag('modelAccent', false);
+    const { read: readTypingPulse, set: setPendingTypingPulse } = makePendingFlag('typingPulse', false);
+    const { read: readCircadianTint, set: setPendingCircadianTint } = makePendingFlag('circadianTint', false);
     let composerBeamEnabled = false;
     let activeMotionStyle = 'classic';
     function prefersReducedMotion() {
@@ -2217,6 +2255,10 @@ window.__ModuleLoader__.load({
         lowPerformanceHint: '减少毛玻璃模糊、外发光和装饰动画开销，保留旋转描边与任务条流光；适合核显。',
         modelAccent: '按模型联动配色',
         modelAccentHint: '使用默认空闲配色时，空闲描边会随当前模型变化；自定义空闲颜色优先。',
+        typingPulse: '打字微律动',
+        typingPulseHint: '在输入框敲字时，空闲流光随输入节奏轻柔泛起微光，停手后自然回落。',
+        circadianTint: '昼夜氛围色温',
+        circadianTintHint: '使用默认空闲配色时，按本地时段在清晨青、晴日蓝、黄昏琥珀与深夜靛紫间柔和流转。',
         messageMarqueeLabel: '已发送消息的流光',
         messageMarqueeHint: '给已发送的用户消息气泡加一圈跑马灯描边，颜色与旋转状态跟随输入框；关闭后输入框本身的流光不受影响。',
         composerBeamLabel: '输入框流光',
@@ -2351,6 +2393,10 @@ window.__ModuleLoader__.load({
         lowPerformanceHint: 'Cuts glass blur, outer glow and decorative animation cost while keeping the rotating border and todo flow; for integrated GPUs.',
         modelAccent: 'Model-linked accent',
         modelAccentHint: 'With default idle colors, the idle border follows the active model. Custom idle colors take precedence.',
+        typingPulse: 'Typing pulse',
+        typingPulseHint: 'Softly lifts the idle glow as you type in the composer, then settles back when you pause.',
+        circadianTint: 'Circadian tint',
+        circadianTintHint: 'With default idle colors, shifts the idle hue softly across dawn, day, dusk, and night.',
         messageMarqueeLabel: 'Sent-message rings',
         messageMarqueeHint: 'Draw a marquee ring around sent user messages that follows the composer ring’s colors and state. Turning this off leaves the composer ring untouched.',
         composerBeamLabel: 'Composer beam',
@@ -3217,10 +3263,21 @@ window.__ModuleLoader__.load({
           }
         }
 
+        let typingTimer = 0;
+        const onCardInput = () => {
+          beam.setAttribute('data-dsh-beam-typing', '1');
+          if (typingTimer !== 0) clearTimeout(typingTimer);
+          typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 700) : 0;
+        };
+        if (typeof card.addEventListener === 'function') card.addEventListener('input', onCardInput);
+
         return () => {
           reverseToken += 1;
           syncRef.current = null;
           feedbackRef.current = null;
+          if (typeof card.removeEventListener === 'function') card.removeEventListener('input', onCardInput);
+          if (typingTimer !== 0) clearTimeout(typingTimer);
+          beam.removeAttribute('data-dsh-beam-typing');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
@@ -3278,7 +3335,7 @@ window.__ModuleLoader__.load({
         ctx.effect(() => {
           const style = document.createElement('style');
           style.setAttribute(STYLE_ATTR, '');
-          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MESSAGE_MARQUEE_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
+          style.textContent = CSS + '\n' + EFFORT_PANEL_CSS + '\n' + MESSAGE_MARQUEE_CSS + '\n' + CIRCADIAN_TINT_CSS + '\n' + MODEL_ACCENT_CSS + '\n' + TODO_GLOW_CSS;
           document.head.appendChild(style);
           return () => style.remove();
         });
@@ -3444,10 +3501,14 @@ window.__ModuleLoader__.load({
                 else root.removeAttribute('data-dsh-beam-reduced-motion');
                 if (readLowPerformance(snapshot)) root.setAttribute('data-dsh-beam-low-performance', '');
                 else root.removeAttribute('data-dsh-beam-low-performance');
+                if (readTypingPulse(snapshot)) root.setAttribute('data-dsh-beam-typing-pulse', '');
+                else root.removeAttribute('data-dsh-beam-typing-pulse');
                 root.setAttribute('data-dsh-beam-motion-style', nextMotionStyle);
               }
-              modelAccentEnabled = readModelAccent(snapshot) && mode === 'custom'
-                && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
+              const defaultIdle = mode === 'custom' && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
+              modelAccentEnabled = readModelAccent(snapshot) && defaultIdle;
+              circadianTintEnabled = readCircadianTint(snapshot) && defaultIdle;
+              syncCircadianTint();
               syncModelAccent();
               const effective = Object.assign({}, snapshot.value, {
                 colorMode: mode,
@@ -3466,9 +3527,13 @@ window.__ModuleLoader__.load({
             const unsubscribe = form.subscribe(applyColors);
             colorModeListeners.add(applyColors);
             applyColors();
+            const circadianTimer = typeof setInterval === 'function' ? setInterval(syncCircadianTint, 600000) : 0;
+            if (circadianTimer && typeof circadianTimer.unref === 'function') circadianTimer.unref();
             return () => {
+              if (circadianTimer) clearInterval(circadianTimer);
               unsubscribe(); colorModeListeners.delete(applyColors); style.remove();
               modelAccentEnabled = false;
+              circadianTintEnabled = false;
               composerBeamEnabled = false;
               activeMotionStyle = 'classic';
               const root = document.documentElement || null;
@@ -3477,6 +3542,8 @@ window.__ModuleLoader__.load({
                 root.removeAttribute('data-dsh-beam-motion-style');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
+                root.removeAttribute('data-dsh-beam-typing-pulse');
+                root.removeAttribute('data-dsh-beam-circadian');
                 root.removeAttribute('data-dsh-beam-model');
               }
             };
@@ -3813,6 +3880,24 @@ window.__ModuleLoader__.load({
               const value = next === true;
               const token = setPendingModelAccent(value);
               persistFormSetting('modelAccent', value, token);
+            };
+            const typingPulse = readTypingPulse(snapshot);
+            const setTypingPulse = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              const token = setPendingTypingPulse(value);
+              persistFormSetting('typingPulse', value, token);
+            };
+            const circadianTint = readCircadianTint(snapshot);
+            const setCircadianTint = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = next === true;
+              const token = setPendingCircadianTint(value);
+              persistFormSetting('circadianTint', value, token);
             };
             const messageMarquee = readMessageMarquee(snapshot);
             const setMessageMarquee = (next) => {
@@ -4242,7 +4327,7 @@ window.__ModuleLoader__.load({
                 out.customPresets = parsedCustomPresets;
                 any = true;
               }
-              for (const key of ['lowMotion', 'modelAccent', 'lowPerformance', 'messageMarquee', 'composerBeam']) {
+              for (const key of ['lowMotion', 'modelAccent', 'typingPulse', 'circadianTint', 'lowPerformance', 'messageMarquee', 'composerBeam']) {
                 if (!has(key)) continue;
                 if (typeof settings[key] !== 'boolean') return null;
                 out[key] = settings[key];
@@ -4339,6 +4424,16 @@ window.__ModuleLoader__.load({
                 pendingTokens.push(setPendingModelAccent(value));
                 ops.push({ op: 'set', path: ['modelAccent'], value });
               }
+              if (next.typingPulse !== undefined) {
+                const value = next.typingPulse === true;
+                pendingTokens.push(setPendingTypingPulse(value));
+                ops.push({ op: 'set', path: ['typingPulse'], value });
+              }
+              if (next.circadianTint !== undefined) {
+                const value = next.circadianTint === true;
+                pendingTokens.push(setPendingCircadianTint(value));
+                ops.push({ op: 'set', path: ['circadianTint'], value });
+              }
               if (next.messageMarquee !== undefined) {
                 const value = next.messageMarquee === true;
                 pendingTokens.push(setPendingMessageMarquee(value));
@@ -4373,7 +4468,7 @@ window.__ModuleLoader__.load({
               const before = {
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
-                ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent,
+                ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint,
                 messageMarquee, composerBeam, motionStyle,
               };
               setPresetNaming(false);
@@ -4382,7 +4477,7 @@ window.__ModuleLoader__.load({
                 idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
-                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false,
+                glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false, typingPulse: false, circadianTint: false,
                 messageMarquee: true, composerBeam: false, motionStyle: 'classic',
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
@@ -4408,7 +4503,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent, messageMarquee, composerBeam, motionStyle,
+                  customPresets, lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint, messageMarquee, composerBeam, motionStyle,
                 },
               };
               try {
@@ -4905,6 +5000,42 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
+                composerBeam ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-typing-pulse-label' }, tr('typingPulse')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-typing-pulse-hint' }, tr('typingPulseHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-typing-pulse-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-typing-pulse-label',
+                      'aria-describedby': 'dsh-beam-settings-typing-pulse-hint',
+                      'aria-checked': typingPulse ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setTypingPulse(!typingPulse),
+                    }),
+                  ),
+                ) : null,
+                (composerBeam || messageMarquee) && customMode && idleColors.length === 0 ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-circadian-tint-label' }, tr('circadianTint')),
+                    h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-circadian-tint-hint' }, tr('circadianTintHint')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('button', {
+                      type: 'button', role: 'switch',
+                      id: 'dsh-beam-settings-circadian-tint-switch',
+                      className: 'dsh-beam-settings-switch',
+                      'aria-labelledby': 'dsh-beam-settings-circadian-tint-label',
+                      'aria-describedby': 'dsh-beam-settings-circadian-tint-hint',
+                      'aria-checked': circadianTint ? 'true' : 'false',
+                      disabled,
+                      onClick: () => setCircadianTint(!circadianTint),
+                    }),
+                  ),
+                ) : null,
                 (composerBeam || messageMarquee) && customMode && idleColors.length === 0 ? h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-model-accent-label' }, tr('modelAccent')),
