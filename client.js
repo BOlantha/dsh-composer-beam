@@ -3230,8 +3230,10 @@ window.__ModuleLoader__.load({
           beam.setAttribute('data-state', 'leaving');
           startReverse(finishLeave);
         };
-        const sync = (busy) => {
+        let sendFallbackTimer = 0;
+        const sync = (busy, optimistic) => {
           const now = performance.now();
+          if (!optimistic && sendFallbackTimer !== 0) { clearTimeout(sendFallbackTimer); sendFallbackTimer = 0; }
           if (busy) {
             lastSeen = now;
             if (offTimer !== 0) { clearTimeout(offTimer); offTimer = 0; }
@@ -3282,19 +3284,53 @@ window.__ModuleLoader__.load({
         }
 
         let typingTimer = 0;
+        const hasDraftText = () => {
+          const field = typeof card.querySelector === 'function' ? card.querySelector('textarea, [contenteditable="true"]') : null;
+          if (!field) return false;
+          const text = typeof field.value === 'string' ? field.value : (field.textContent || '');
+          return text.trim().length > 0;
+        };
+        const igniteOnSend = () => {
+          if (active || !hasDraftText()) return;
+          sync(true, true);
+          if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
+          sendFallbackTimer = typeof setTimeout === 'function' ? setTimeout(() => {
+            sendFallbackTimer = 0;
+            sync(false, true);
+          }, 650) : 0;
+        };
         const onCardInput = () => {
           beam.setAttribute('data-dsh-beam-typing', '1');
           if (typingTimer !== 0) clearTimeout(typingTimer);
           typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 700) : 0;
         };
-        if (typeof card.addEventListener === 'function') card.addEventListener('input', onCardInput);
+        const onCardKeyDown = (event) => {
+          if (!event || event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+          igniteOnSend();
+        };
+        const onCardClick = (event) => {
+          const btn = event && event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
+          if (!btn || btn.disabled) return;
+          const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '') + ' ' + (btn.textContent || '')).toLowerCase();
+          if (btn.type === 'submit' || /send|发送|提交|↑/.test(label)) igniteOnSend();
+        };
+        if (typeof card.addEventListener === 'function') {
+          card.addEventListener('input', onCardInput);
+          card.addEventListener('keydown', onCardKeyDown, true);
+          card.addEventListener('click', onCardClick, true);
+        }
 
         return () => {
           reverseToken += 1;
           syncRef.current = null;
           feedbackRef.current = null;
-          if (typeof card.removeEventListener === 'function') card.removeEventListener('input', onCardInput);
+          if (typeof card.removeEventListener === 'function') {
+            card.removeEventListener('input', onCardInput);
+            card.removeEventListener('keydown', onCardKeyDown, true);
+            card.removeEventListener('click', onCardClick, true);
+          }
           if (typingTimer !== 0) clearTimeout(typingTimer);
+          if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
           beam.removeAttribute('data-dsh-beam-typing');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
