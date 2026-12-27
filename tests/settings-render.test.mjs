@@ -125,4 +125,9 @@ if (!clientSource.includes('order: 50; height: 24px; padding: 0 5px; gap: 4px;')
 // keeps the full label and breaks its collapse, pushing the left tools row up.
 if (clientSource.includes('--dsh-composer-model-text-display: block !important')) throw new Error('plugin must not override DSH data-model-compact text/icon variables');
 if (!clientSource.includes("id: 'rainbow', labelKey: 'presetRainbow'")) throw new Error('rainbow seven-colour appearance preset missing');
+// DSH 0.4.0 reads engines.dsh before loading a plugin; stale metadata makes the
+// whole client module get skipped even when its triggerCaption code is adapted.
+const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const engineRanges = String(packageJson.engines && packageJson.engines.dsh || '').split('||').map(part => part.trim());
+if (!engineRanges.includes('^0.4.0-rc.1')) throw new Error('package.json engines.dsh must include ^0.4.0-rc.1 for DSH 0.4.0-rc.1');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
