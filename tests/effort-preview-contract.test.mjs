@@ -39,6 +39,7 @@ for (const needle of ["'--dsh-beam-effort-hue': committedHue", "'aria-label': tr
 }
 if (trigger.includes('currentName') || trigger.includes(': hue')) throw new Error('toolbar trigger still renders preview text/hue');
 requireText(source, 'flex-wrap: wrap !important; column-gap: 8px !important; row-gap: 6px !important; padding: 4px 10px 8px !important;');
+if (source.includes('--dsh-composer-model-text-display: block !important')) throw new Error('plugin must not override DSH data-model-compact text/icon variables');
 requireText(source, '@media (max-width: 1100px)');
 requireText(source, 'gap: 3px !important;');
 if (source.includes('flex-wrap: nowrap !important')) throw new Error('composer toolbar should wrap when crowded, not force nowrap');
