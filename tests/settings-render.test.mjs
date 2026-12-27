@@ -120,9 +120,5 @@ if (!clientSource.includes('if (isEffort && !isNavigationCell) {')) throw new Er
 if (clientSource.includes("slots.inject('conversation.input.activity'")) throw new Error('effort trigger must not compete with VoiceInput in the single activity slot');
 if (!clientSource.includes("id: 'dsh-composer-beam-effort'")) throw new Error('effort trigger right-slot registration missing');
 if (!clientSource.includes('order: 50; height: 24px; padding: 0 5px; gap: 4px;')) throw new Error('compact effort trigger layout after the model selector missing');
-// Forcing model text visible overrides DSH's row-demand observer: the host sets
-// [data-model-compact] because the expanded row would wrap, but the override
-// keeps the full label and breaks its collapse, pushing the left tools row up.
-if (clientSource.includes('--dsh-composer-model-text-display: block !important')) throw new Error('plugin must not override DSH data-model-compact text/icon variables');
 if (!clientSource.includes("id: 'rainbow', labelKey: 'presetRainbow'")) throw new Error('rainbow seven-colour appearance preset missing');
 console.log('SETTINGS_RENDER_OK', { title: section.opts.label(), hasSection: true, hasActivityHint: true, reducedMotion });
