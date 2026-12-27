@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（main）
+## 1.6.0（2026-12-27）
 
 - **适配 DeepSeek Harness 0.4.0（已于 `0.4.0-rc.1` 完整验证）**：
   - 兼容 `0.4.0-rc.1` 中 `ModelSelect` 将原生推理强度标签类名由 `triggerEffort` 更名为 `triggerCaption` 的改动，所有工具栏去重隐藏、原生标签着色彩条及低动态 / 低性能覆盖规则均改为同时兼容 `triggerEffort` 与 `triggerCaption`，无缝支持 `0.2.x`、`0.3.x` 与 `0.4.0+`。
