@@ -1,6 +1,6 @@
 {
   "name": "dsh-composer-beam",
-  "version": "1.5.5",
+  "version": "1.6.0",
   "description": "让 DSH 输入框活起来（输入框流光默认关闭，可在设置中开启）：会呼吸的流光边框、丝滑推理强度面板、外观预设、毛玻璃与光晕、按模型联动配色、低动态与低性能模式。纯前端装饰，不联网、无遥测。",
   "type": "module",
   "exports": {
@@ -71,7 +71,7 @@
     "@deepseek-ai/schemastery": "^3.20.0-alpha.3"
   },
   "scripts": {
-    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs && node tests/simulate-client.test.mjs --reduced-motion && node tests/simulate-client.test.mjs --comet && node tests/effort-interactions.test.mjs && node tests/effort-preview-contract.test.mjs && node tests/message-marquee-contract.test.mjs && node tests/theme-code.test.mjs && node tests/site-gallery.test.mjs",
+    "test": "node --check client.js && node --check index.js && node tests/settings-render.test.mjs && node tests/settings-render.test.mjs --reduced-motion && node tests/simulate-client.test.mjs && node tests/simulate-client.test.mjs --reduced-motion && node tests/simulate-client.test.mjs --comet && node tests/effort-interactions.test.mjs && node tests/effort-preview-contract.test.mjs && node tests/message-marquee-contract.test.mjs && node tests/theme-code.test.mjs && node --check site/palette.js && node --check site/app.js && node tests/site-image.test.mjs && node tests/site-gallery.test.mjs",
     "release": "node scripts/release.mjs",
     "release:followup": "node scripts/release-followup.mjs"
   }

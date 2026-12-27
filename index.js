@@ -37,8 +37,12 @@ export const Config = z.object({
   messageMarquee: z.boolean().default(true).volatile(),
   /** Master switch for the moving composer border. Off by default; other effects stay independent. */
   composerBeam: z.boolean().default(false).volatile(),
-  /** Motion personality for the border: 'classic' full ring, 'comet' trailing arc, 'twin' opposite arcs, or 'rainbow' left-to-right waterfall bands. */
+  /** Motion personality for the border: 'classic' full ring, 'comet' trailing arc, 'twin' opposite arcs, 'rainbow' waterfall bands, or 'aurora' drifting fluid mesh. */
   motionStyle: z.string().default('classic').volatile(),
+  /** Gently pulse the idle glow while typing in the composer. */
+  typingPulse: z.boolean().default(true).volatile(),
+  /** Shift the default idle hue softly across dawn / day / dusk / night. */
+  circadianTint: z.boolean().default(false).volatile(),
 })
 
 /** Register the settings presentation policy; the Client renders the page. */

@@ -13,6 +13,9 @@ assert.equal(encoded.startsWith(codec.THEME_CODE_PREFIX), true);
 assert.match(encoded.slice(codec.THEME_CODE_PREFIX.length), /^[A-Za-z0-9_-]+$/);
 assert.deepEqual(codec.parseThemeCode(encoded), { ...theme, colorMode: 'custom', motionStyle: 'classic' });
 assert.deepEqual(codec.parseThemeCode(' 分享给你 ' + encoded.slice(0, 30) + '\n' + encoded.slice(30) + ' 快试试  '), { ...theme, colorMode: 'custom', motionStyle: 'classic' });
+const shareLink = 'https://bolantha.github.io/dsh-composer-beam/#theme=' + encodeURIComponent(encoded);
+assert.deepEqual(codec.parseThemeCode(shareLink), { ...theme, colorMode: 'custom', motionStyle: 'classic' }, 'full share link should import');
+assert.deepEqual(codec.parseThemeCode('这个好看 ' + shareLink + ' 你看看'), { ...theme, colorMode: 'custom', motionStyle: 'classic' }, 'link inside surrounding text should import');
 const thinking = { name: '思考色', idle: [], busy: [], colorMode: 'thinking' };
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode(thinking)).colorMode, 'thinking');
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode(thinking)).motionStyle, 'classic');
@@ -26,6 +29,8 @@ for (const [style, fallback] of [['twin', 'comet'], ['rainbow', 'classic']]) {
   assert.equal(payload.x, style, style + ' extension missing');
   assert.equal(codec.parseThemeCode(code).motionStyle, style);
 }
+const rainbowLink = 'https://bolantha.github.io/dsh-composer-beam/#theme=' + encodeURIComponent(codec.encodeThemeCode({ ...theme, motionStyle: 'rainbow' }));
+assert.equal(codec.parseThemeCode(rainbowLink).motionStyle, 'rainbow', 'share link should keep the x extension');
 
 const base = { v: 1, n: 'bad', i: ['#112233'], b: [] };
 const b64 = (value) => codec.THEME_CODE_PREFIX + Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -40,5 +45,6 @@ for (const bad of [
   b64({ ...base, v: 2 }), b64({ ...base, n: '   ' }), b64({ ...base, i: ['not-a-color'] }), b64({ ...base, i: 'x'.repeat(20) }),
   b64({ ...base, i: Array(8).fill('#112233') }), b64({ ...base, m: 'rainbow' }), b64({ ...base, s: 'warp' }), b64({ ...base, s: 'comet', x: 'warp' }),
   b64({ v: 1, n: 'no appearance', i: [], b: [] }), b64({ ...base, a: { glowOpacity: 1 } }),
+  'https://example.com/#theme=not-a-code',
 ]) assert.equal(codec.parseThemeCode(bad), null, JSON.stringify(bad));
 console.log('THEME_CODE_OK', { prefix: codec.THEME_CODE_PREFIX, encodedChars: encoded.length, unicode: true, strictInvalid: true });

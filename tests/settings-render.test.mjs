@@ -119,8 +119,7 @@ if (!clientSource.includes('if (isEffort && !isNavigationCell) {')) throw new Er
 // model selector with a compact footprint that keeps the footer on one row.
 if (clientSource.includes("slots.inject('conversation.input.activity'")) throw new Error('effort trigger must not compete with VoiceInput in the single activity slot');
 if (!clientSource.includes("id: 'dsh-composer-beam-effort'")) throw new Error('effort trigger right-slot registration missing');
-if (!clientSource.includes('order: 50; height: 22px; padding: 0 2px; gap: 0; font-size: 11px;')) throw new Error('compact effort trigger layout after the model selector missing');
-if (!clientSource.includes('column-gap: 4px !important; row-gap: 4px !important; padding: 2px 3px 6px !important;')) throw new Error('tightened toolbar row spacing missing');
+if (!clientSource.includes('order: 50; height: 24px; padding: 0 5px; gap: 4px;')) throw new Error('compact effort trigger layout after the model selector missing');
 // Forcing model text visible overrides DSH's row-demand observer: the host sets
 // [data-model-compact] because the expanded row would wrap, but the override
 // keeps the full label and breaks its collapse, pushing the left tools row up.

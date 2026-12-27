@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
+assert.ok(html.indexOf('<section class="gallery"') < html.indexOf('<section class="studio"'), 'curated gallery should precede the studio');
 
 class Style {
   constructor() { this.props = {}; }
@@ -101,6 +102,8 @@ assert.equal(env.byId.get('themeGallery').children.length, 8, 'curated gallery s
 assert.equal(env.byId.get('themeGallery').children.every(card => buttons(card).some(button => button.textContent === '用这套')), true);
 assert.equal(env.byId.get('themeCode').value.startsWith('dsh-beam:v1:'), true);
 assert.match(env.location.hash, /^#theme=/);
+assert.equal(env.byId.get('effortChoices').children.length, 5, 'five effort hue choices should render');
+assert.equal(env.byId.get('effortRow').style.display, 'none', 'effort hue chooser should be hidden in custom mode');
 env.byId.get('motionComet').dispatch('click');
 await tick();
 assert.equal(env.byId.get('motionComet').classList.contains('is-active'), true);
@@ -119,6 +122,7 @@ assert.equal(env.byId.get('motionTwin').classList.contains('is-active'), false);
 assert.equal(env.beam.getAttribute('data-dsh-motion-style'), 'rainbow');
 assert.match(env.beam.style.getPropertyValue('--dsh-beam-rainbow-cool'), /^linear-gradient\(90deg,/);
 assert.match(env.beam.style.getPropertyValue('--dsh-beam-rainbow-busy'), /^linear-gradient\(90deg,/);
+assert.match(env.byId.get('toast').textContent, /忙碌/, 'rainbow motion should hint the busy preview');
 const decodePayload = (code) => JSON.parse(Buffer.from(code.slice('dsh-beam:v1:'.length), 'base64url').toString('utf8'));
 const rainbowCode = env.byId.get('themeCode').value;
 const rainbowPayload = decodePayload(rainbowCode);
@@ -149,11 +153,48 @@ assert.ok(rainbowPreset, 'rainbow preset button missing');
 rainbowPreset.dispatch('click');
 await tick();
 assert.equal(rainbowPresetEnv.byId.get('idleColorRow').style.display, 'none', 'rainbow preset should hide the idle color row');
+assert.match(rainbowPresetEnv.byId.get('toast').textContent, /忙碌/, 'rainbow preset should hint the busy preview');
+assert.equal(rainbowPresetEnv.byId.get('effortRow').style.display, '', 'effort hue chooser should show in thinking mode');
+assert.equal(rainbowPresetEnv.byId.get('effortLabel').textContent, 'High');
+assert.equal(rainbowPresetEnv.byId.get('effortSwitch').style.getPropertyValue('--effort-preview-hue'), '#a78bfa');
+assert.match(rainbowPresetEnv.beam.style.getPropertyValue('--dsh-beam-cool-stops'), /#a78bfa/, 'thinking idle ring should use the effort hue');
+const lowEffort = buttons(rainbowPresetEnv.byId.get('effortChoices')).find(button => button.getAttribute('data-effort') === 'low');
+assert.ok(lowEffort, 'low effort choice missing');
+lowEffort.dispatch('click');
+await tick();
+assert.equal(rainbowPresetEnv.byId.get('effortLabel').textContent, 'Low');
+assert.equal(rainbowPresetEnv.byId.get('effortSwitch').style.getPropertyValue('--effort-preview-hue'), '#34d399');
+assert.match(rainbowPresetEnv.beam.style.getPropertyValue('--dsh-beam-cool-stops'), /#34d399/, 'idle ring should update to the selected effort hue');
 const rainbowPresetPayload = decodePayload(rainbowPresetEnv.byId.get('themeCode').value);
 assert.equal(rainbowPresetPayload.m, 'thinking', 'rainbow preset must carry colorMode=thinking');
 assert.equal(rainbowPresetPayload.s, 'classic', 'rainbow preset must use legacy-readable s');
 const linkedRainbowPreset = createEnv('#theme=' + encodeURIComponent(rainbowPresetEnv.byId.get('themeCode').value));
 await tick();
 assert.equal(linkedRainbowPreset.byId.get('idleColorRow').style.display, 'none', 'shared thinking theme must restore its color mode');
-console.log('SITE_GALLERY_OK', { cards: 8, shareLink: true, comet: true, motionExtensions: true, thinkingMode: true });
+
+// Light / dark stage theme toggle
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'dark');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), false);
+linkedRainbowPreset.byId.get('themeLight').dispatch('click');
+await tick();
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'light');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), true);
+assert.equal(linkedRainbowPreset.byId.get('themeLight').getAttribute('aria-pressed'), 'true');
+assert.equal(linkedRainbowPreset.byId.get('themeDark').getAttribute('aria-pressed'), 'false');
+linkedRainbowPreset.byId.get('themeDark').dispatch('click');
+await tick();
+assert.equal(linkedRainbowPreset.byId.get('stage').getAttribute('data-theme'), 'dark');
+assert.equal(linkedRainbowPreset.byId.get('stage').classList.contains('theme-light'), false);
+
+// Import box accepts full #theme= share links (including surrounding text)
+const importEnv = createEnv('');
+await tick();
+const shareLinkText = '看看这套：https://bolantha.github.io/dsh-composer-beam/#theme=' + encodeURIComponent(rainbowPresetEnv.byId.get('themeCode').value) + ' 很好看';
+importEnv.byId.get('importCode').value = shareLinkText;
+importEnv.byId.get('applyImport').dispatch('click');
+await tick();
+assert.equal(importEnv.byId.get('idleColorRow').style.display, 'none', 'importing full share link must restore thinking color mode');
+assert.equal(importEnv.byId.get('importCode').value, '', 'import box should clear after successful share link import');
+
+console.log('SITE_GALLERY_OK', { cards: 8, shareLink: true, comet: true, motionExtensions: true, thinkingMode: true, busyHints: true, effortPreview: true, stageTheme: true, importShareLink: true });
 process.exit(0);
