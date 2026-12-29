@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var DEFAULTS = { glowOpacity: 0.3, glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18, glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
-  var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+  var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow', 'aurora'];
   var EFFORT_LEVELS = [
     { id: 'low', label: 'Low', hue: '#34d399' },
     { id: 'medium', label: 'Medium', hue: '#60a5fa' },
@@ -107,6 +107,14 @@
     out.push(palette[0] + ' 100%');
     return 'linear-gradient(90deg, ' + out.join(', ') + ')';
   }
+  function auroraGradient(colors) {
+    var list = colors.length > 0 ? colors : DEFAULT_BUSY;
+    var c1 = list[0];
+    var c2 = list[1 % list.length];
+    var c3 = list[2 % list.length];
+    var c4 = list[3 % list.length];
+    return 'linear-gradient(105deg, ' + c1 + ' 0%, ' + c2 + ' 12.5%, ' + c3 + ' 25%, ' + c4 + ' 37.5%, ' + c1 + ' 50%, ' + c2 + ' 62.5%, ' + c3 + ' 75%, ' + c4 + ' 87.5%, ' + c1 + ' 100%)';
+  }
   function motionStops(style, colors) {
     if (style === 'twin') return twinStops(colors);
     return cometStops(colors);
@@ -115,6 +123,7 @@
   function legacyMotionFields(style) {
     if (style === 'twin') return { s: 'comet', x: 'twin' };
     if (style === 'rainbow') return { s: 'classic', x: 'rainbow' };
+    if (style === 'aurora') return { s: 'classic', x: 'aurora' };
     return { s: style };
   }
   function normalizeHex(input) {
@@ -181,7 +190,7 @@
       var busy = normalizeColors(data.b);
       if (!name || idle === null || busy === null) return null;
       if (data.s !== undefined && MOTION_STYLES.indexOf(data.s) < 0) return null;
-      if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow') return null;
+      if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow' && data.x !== 'aurora') return null;
       if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
       var appearance = Object.assign({}, DEFAULTS);
       if (data.a !== undefined) {
@@ -198,7 +207,7 @@
         };
       }
       if (idle.length === 0 && busy.length === 0 && data.a === undefined && data.m !== 'thinking') return null;
-      var motionStyle = data.x === 'twin' || data.x === 'rainbow' ? data.x : normalizeMotionStyle(data.s);
+      var motionStyle = data.x === 'twin' || data.x === 'rainbow' || data.x === 'aurora' ? data.x : normalizeMotionStyle(data.s);
       return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: motionStyle, colorMode: data.m === 'thinking' ? 'thinking' : 'custom' };
     } catch { return null; }
   }
@@ -233,11 +242,22 @@
     if (style === 'rainbow') {
       beam.style.removeProperty('--dsh-beam-cool-stops');
       beam.style.removeProperty('--dsh-beam-busy-stops');
+      beam.style.removeProperty('--dsh-beam-aurora-cool');
+      beam.style.removeProperty('--dsh-beam-aurora-busy');
       beam.style.setProperty('--dsh-beam-rainbow-cool', flowGradient(idlePalette));
       beam.style.setProperty('--dsh-beam-rainbow-busy', flowGradient(busyPalette));
+    } else if (style === 'aurora') {
+      beam.style.removeProperty('--dsh-beam-cool-stops');
+      beam.style.removeProperty('--dsh-beam-busy-stops');
+      beam.style.removeProperty('--dsh-beam-rainbow-cool');
+      beam.style.removeProperty('--dsh-beam-rainbow-busy');
+      beam.style.setProperty('--dsh-beam-aurora-cool', auroraGradient(idlePalette));
+      beam.style.setProperty('--dsh-beam-aurora-busy', auroraGradient(busyPalette));
     } else {
       beam.style.removeProperty('--dsh-beam-rainbow-cool');
       beam.style.removeProperty('--dsh-beam-rainbow-busy');
+      beam.style.removeProperty('--dsh-beam-aurora-cool');
+      beam.style.removeProperty('--dsh-beam-aurora-busy');
       beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? stops(idlePalette) : motionStops(style, idlePalette));
       beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? stops(busyPalette) : motionStops(style, busyPalette));
     }
@@ -265,7 +285,7 @@
       buttons[i].classList.toggle('is-active', active);
       buttons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
-    [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+    [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow'], ['motionAurora', 'aurora']].forEach(function (pair) {
       var button = $(pair[0]);
       if (!button) return;
       var active = style === pair[1];
@@ -534,7 +554,7 @@
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
   if ($('themeDark')) $('themeDark').addEventListener('click', function () { setStageTheme('dark'); });
   if ($('themeLight')) $('themeLight').addEventListener('click', function () { setStageTheme('light'); });
-  [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+  [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow'], ['motionAurora', 'aurora']].forEach(function (pair) {
     var button = $(pair[0]);
     if (!button) return;
     button.addEventListener('click', function () {

@@ -7,7 +7,7 @@
   z-index: 0;
   border-radius: inherit;
   pointer-events: none;
-  --dsh-composer-beam-duration: 9s;
+  --dsh-composer-beam-duration: 6.5s;
   --dsh-composer-beam-busy-duration: 2.5s;
   --dsh-composer-beam-ring-opacity: 0.95;
   --dsh-composer-beam-glow-strength: 0.3;
@@ -618,7 +618,20 @@
 [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }
 [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-busy::before,
 [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }
+@keyframes dsh-beam-aurora-drift { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-cool::before { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))); background-size: 200% 100%; background-repeat: repeat-x; }
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-rgb::before { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))); background-size: 200% 100%; background-repeat: repeat-x; }
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::before,
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::before,
+[data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }
 @media (prefers-reduced-motion: no-preference) {
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-cool::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::after { animation-name: dsh-beam-aurora-drift; animation-duration: 7.5s; animation-timing-function: linear; }
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-rgb::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::before,
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::after { animation-name: dsh-beam-aurora-drift; animation-duration: 4.6s; animation-timing-function: linear; }
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-cool::before,
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-rgb::before,
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow::before,

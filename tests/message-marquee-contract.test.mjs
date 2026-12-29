@@ -25,7 +25,7 @@ requires(normalized, "idleDeclarations.push('--dsh-beam-busy-stops: ' + motionSt
 if (normalized.includes("(thinkingComet === null ? busyStops : thinkingComet)")) throw new Error('thinking hue must not recolor the busy ring');
 requires(normalized, 'function twinStops(colors)', 'twin motion style stop generator missing');
 requires(normalized, 'function flowGradient(colors)', 'rainbow motion style gradient generator missing');
-requires(normalized, "['classic', 'comet', 'twin', 'rainbow']", 'motion style id list missing');
+requires(normalized, "['classic', 'comet', 'twin', 'rainbow', 'aurora']", 'motion style id list missing');
 requires(normalized, '@keyframes dsh-beam-rainbow-flow', 'rainbow flow keyframes missing');
 requires(normalized, 'data-dsh-beam-motion-style="rainbow"', 'rainbow motion style root attribute switch missing');
 requires(normalized, "{ id: 'twin', labelKey: 'motionStyleTwin' }", 'settings UI twin option missing');
