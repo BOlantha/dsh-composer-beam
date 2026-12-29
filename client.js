@@ -190,11 +190,11 @@ window.__ModuleLoader__.load({
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-idle::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-idle::after,",
-      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after { animation-name: dsh-beam-aurora-drift; animation-duration: 7.5s; animation-timing-function: linear; }",
+      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-idle-duration, 7.5s); animation-timing-function: linear; }",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-busy::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-busy::after,",
-      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-aurora-drift; animation-duration: 4.6s; animation-timing-function: linear; }",
+      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-busy-duration, 4.6s); animation-timing-function: linear; }",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::before,",
@@ -206,6 +206,22 @@ window.__ModuleLoader__.load({
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
       // jumps to a different angle every time the composer gains or loses focus.
+      ":root[data-dsh-beam-flow-speed=\"slow\"] [data-dsh-composer-beam], :root[data-dsh-beam-flow-speed=\"slow\"] [data-dsh-beam-msg-marquee] {",
+      "  --dsh-composer-beam-duration: 10s;",
+      "  --dsh-composer-beam-busy-duration: 3.8s;",
+      "  --dsh-beam-msg-duration: 10s;",
+      "  --dsh-beam-msg-busy-duration: 3.8s;",
+      "  --dsh-beam-aurora-idle-duration: 11.5s;",
+      "  --dsh-beam-aurora-busy-duration: 7s;",
+      "}",
+      ":root[data-dsh-beam-flow-speed=\"brisk\"] [data-dsh-composer-beam], :root[data-dsh-beam-flow-speed=\"brisk\"] [data-dsh-beam-msg-marquee] {",
+      "  --dsh-composer-beam-duration: 4.6s;",
+      "  --dsh-composer-beam-busy-duration: 1.8s;",
+      "  --dsh-beam-msg-duration: 4.6s;",
+      "  --dsh-beam-msg-busy-duration: 1.8s;",
+      "  --dsh-beam-aurora-idle-duration: 5.4s;",
+      "  --dsh-beam-aurora-busy-duration: 3.3s;",
+      "}",
       "[data-composer-card]:focus-within [data-dsh-composer-beam] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
@@ -248,7 +264,14 @@ window.__ModuleLoader__.load({
       "}",
       ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool::before,",
       ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::before,",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::after {",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::after,",
+      ":root[data-dsh-beam-window-blurred] [data-dsh-beam-msg-marquee]::before,",
+      ":root[data-dsh-beam-window-blurred] [data-dsh-beam-msg-marquee]::after,",
+      ":root[data-dsh-beam-window-blurred] [data-queue-dock] > div::after,",
+      ":root[data-dsh-beam-window-blurred] .dsh-beam-activity-hint::after,",
+      ":root[data-dsh-beam-window-blurred] [data-approval-key] > div::before,",
+      ":root[data-dsh-beam-window-blurred] [data-question-key] > section::before,",
+      ":root[data-dsh-beam-window-blurred] [data-plan-review-key] > section::before {",
       "  animation-play-state: paused;",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
@@ -414,6 +437,29 @@ window.__ModuleLoader__.load({
       "  flex-direction: column;",
       "  gap: 8px;",
       "}",
+      ".dsh-beam-settings-preview-row.is-light-preview {",
+      "  padding: 10px;",
+      "  border-radius: 12px;",
+      "  background: #f4f6fb;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-card {",
+      "  background: rgba(255, 255, 255, 0.88) !important;",
+      "  box-shadow: 0 8px 24px rgba(24, 36, 68, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-text { color: #64748b; }",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-label { color: #475569; }",
+      ".dsh-beam-settings-preview-row.is-light-preview [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1.2; }",
+      ".dsh-beam-settings-preview-row.is-dark-preview {",
+      "  padding: 10px;",
+      "  border-radius: 12px;",
+      "  background: #141722;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-card {",
+      "  background: rgba(28, 32, 46, 0.82) !important;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-text { color: #8c96b0; }",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-label { color: #a7b1ca; }",
       ".dsh-beam-settings-feedback-row {",
       "  display: flex;",
       "  flex-wrap: wrap;",
@@ -943,6 +989,10 @@ window.__ModuleLoader__.load({
       "  width: min(316px, calc(100vw - 16px));",
       "}",
       ".dsh-beam-effort-panel-inner {",
+      "  position: relative;",
+      "  overflow: hidden;",
+      "  background-image: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 16%, transparent) 0%, transparent 66%);",
+      "  transition: background-image 220ms ease;",
       "  box-sizing: border-box;",
       "  display: flex;",
       "  flex-direction: column;",
@@ -1306,12 +1356,20 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glass-filter: blur(var(--dsh-beam-glass-blur, 18px)) saturate(var(--dsh-beam-glass-saturation, 145%));",
       "  --dsh-beam-glass-sheen: 1;",
       "  background:",
-      "    linear-gradient(115deg, rgba(180, 214, 255, calc(0.025 * var(--dsh-beam-glass-sheen, 1))) 0%, transparent 24%),",
-      "    linear-gradient(180deg, rgba(255, 255, 255, calc(0.028 * var(--dsh-beam-glass-sheen, 1))) 0px, rgba(255, 255, 255, calc(0.005 * var(--dsh-beam-glass-sheen, 1))) 8px, transparent 18px),",
+      "    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsh-beam-cool-a, #4176e6) calc(6.5% * var(--dsh-beam-glass-sheen, 1)), transparent) 0%, transparent 65%),",
+      "    linear-gradient(125deg, rgba(255, 255, 255, calc(0.065 * var(--dsh-beam-glass-sheen, 1))) 0%, rgba(255, 255, 255, calc(0.015 * var(--dsh-beam-glass-sheen, 1))) 26%, transparent 52%),",
+      "    linear-gradient(180deg, rgba(255, 255, 255, calc(0.04 * var(--dsh-beam-glass-sheen, 1))) 0px, rgba(255, 255, 255, calc(0.008 * var(--dsh-beam-glass-sheen, 1))) 10px, transparent 22px),",
       "    color-mix(in srgb, var(--dsw-specific-input-major) var(--dsh-beam-glass-opacity, 60%), transparent) !important;",
       "  -webkit-backdrop-filter: var(--dsh-beam-glass-filter);",
       "  backdrop-filter: var(--dsh-beam-glass-filter);",
-      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, calc(0.08 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.045 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.03 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, calc(0.14 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.06 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.055 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-composer-card] {",
+      "  box-shadow: 0 12px 32px -8px rgba(24, 36, 68, 0.1), inset 0 1px 0 rgba(255, 255, 255, calc(0.9 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.55 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "[data-composer-card][data-dsh-beam-has-draft=\"1\"] button[class*=\"primary\"]:not(:disabled) {",
+      "  box-shadow: 0 0 14px color-mix(in srgb, var(--dsh-beam-cool-a, #4176e6) 48%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;",
+      "  transition: box-shadow 220ms ease, transform 140ms ease;",
       "}",
       "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
       "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
@@ -1447,8 +1505,9 @@ window.__ModuleLoader__.load({
     const MESSAGE_MARQUEE_CSS = [
       "[data-dsh-beam-msg-marquee] {",
       "  position: relative;",
-      "  --dsh-beam-msg-duration: 9s;",
-      "  --dsh-beam-msg-busy-duration: 3.2s;",
+      "  --dsh-beam-msg-duration: 6.5s;",
+      "  --dsh-beam-msg-busy-duration: 2.5s;",
+      "  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px -6px rgba(0, 0, 0, 0.22);",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
       "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
       "  --dsh-beam-cool-stops:",
@@ -1479,6 +1538,7 @@ window.__ModuleLoader__.load({
       // Light theme: deepen the default busy palette so the message ring keeps
       // the same contrast as the composer ring on a white background.
       "body:not([data-ds-dark-theme]) [data-dsh-beam-msg-marquee] {",
+      "  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px -6px rgba(24, 36, 68, 0.08);",
       "  --dsh-beam-busy-1: #2f7be8;",
       "  --dsh-beam-busy-2: #4868ef;",
       "  --dsh-beam-busy-3: #7654e6;",
@@ -2214,6 +2274,7 @@ window.__ModuleLoader__.load({
     }
     const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
     const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => normalizeMotionStyle(value));
+    const { read: readFlowSpeed, set: setPendingFlowSpeed } = makePendingFlag('flowSpeed', 'normal', value => normalizeFlowSpeed(value));
     const { read: readLowMotion, set: setPendingLowMotion } = makePendingFlag('lowMotion', false);
     const { read: readLowPerformance, set: setPendingLowPerformance } = makePendingFlag('lowPerformance', false);
     // messageMarquee is stored only as an explicit false; missing means on.
@@ -2379,6 +2440,12 @@ window.__ModuleLoader__.load({
         motionStyleTwin: '双星',
         motionStyleRainbow: '瀑布彩虹',
         motionStyleAurora: '极光流体',
+        flowSpeedLabel: '流速节奏',
+        flowSpeedSlow: '舒缓',
+        flowSpeedNormal: '标准',
+        flowSpeedBrisk: '灵动',
+        previewThemeLight: '☀️ 浅色预览',
+        previewThemeDark: '🌙 深色预览',
         presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
@@ -2525,6 +2592,12 @@ window.__ModuleLoader__.load({
         motionStyleTwin: 'Twin',
         motionStyleRainbow: 'Rainbow fall',
         motionStyleAurora: 'Aurora fluid',
+        flowSpeedLabel: 'Flow speed',
+        flowSpeedSlow: 'Calm',
+        flowSpeedNormal: 'Normal',
+        flowSpeedBrisk: 'Brisk',
+        previewThemeLight: '☀️ Light preview',
+        previewThemeDark: '🌙 Dark preview',
         presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
@@ -2672,6 +2745,15 @@ window.__ModuleLoader__.load({
     }
 
     const MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow', 'aurora'];
+    const FLOW_SPEEDS = ['slow', 'normal', 'brisk'];
+    const FLOW_SPEED_OPTIONS = [
+      { id: 'slow', labelKey: 'flowSpeedSlow' },
+      { id: 'normal', labelKey: 'flowSpeedNormal' },
+      { id: 'brisk', labelKey: 'flowSpeedBrisk' },
+    ];
+    function normalizeFlowSpeed(value) {
+      return FLOW_SPEEDS.indexOf(value) >= 0 ? value : 'normal';
+    }
     const MOTION_STYLE_OPTIONS = [
       { id: 'classic', labelKey: 'motionStyleClassic' },
       { id: 'comet', labelKey: 'motionStyleComet' },
@@ -2983,18 +3065,6 @@ window.__ModuleLoader__.load({
           h *= 60;
         }
         return [h, s, l];
-      };
-      const hslToHex = (h, s, l) => {
-        const hn = ((h % 360) + 360) % 360; const sn = clamp01(s, 0, 1); const ln = clamp01(l, 0, 1);
-        const c = (1 - Math.abs(2 * ln - 1)) * sn;
-        const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
-        const m = ln - c / 2;
-        let r = 0; let g = 0; let bl = 0;
-        if (hn < 60) { r = c; g = x; } else if (hn < 120) { r = x; g = c; }
-        else if (hn < 180) { g = c; bl = x; } else if (hn < 240) { g = x; bl = c; }
-        else if (hn < 300) { r = x; bl = c; } else { r = c; bl = x; }
-        const hex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
-        return '#' + hex(r) + hex(g) + hex(bl);
       };
       const bins = [];
       for (let i = 0; i < 24; i += 1) bins.push({ weight: 0, r: 0, g: 0, b: 0 });
@@ -3552,8 +3622,13 @@ window.__ModuleLoader__.load({
           return typeof field.value === 'string' ? field.value : (field.textContent || '');
         };
         const hasDraftText = () => getDraftText().trim().length > 0;
+        const syncDraftFlag = () => {
+          if (hasDraftText()) { if (typeof card.setAttribute === 'function') card.setAttribute('data-dsh-beam-has-draft', '1'); }
+          else if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
+        };
         const igniteOnSend = () => {
           if (active || !hasDraftText()) return;
+          if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
           sync(true, true);
           if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
           sendFallbackTimer = typeof setTimeout === 'function' ? setTimeout(() => {
@@ -3567,6 +3642,7 @@ window.__ModuleLoader__.load({
           typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 220) : 0;
         };
         const onCardInput = () => {
+          syncDraftFlag();
           triggerTypingPulse();
         };
         const onCardKeyDown = (event) => {
@@ -3626,6 +3702,7 @@ window.__ModuleLoader__.load({
           beam.removeAttribute('data-dsh-beam-typing');
           beam.removeAttribute('data-dsh-beam-paste');
           beam.removeAttribute('data-dsh-beam-armed');
+          if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
@@ -3852,6 +3929,9 @@ window.__ModuleLoader__.load({
                 if (readTypingPulse(snapshot)) root.setAttribute('data-dsh-beam-typing-pulse', '');
                 else root.removeAttribute('data-dsh-beam-typing-pulse');
                 root.setAttribute('data-dsh-beam-motion-style', nextMotionStyle);
+                const nextFlowSpeed = readFlowSpeed(snapshot);
+                if (nextFlowSpeed !== 'normal') root.setAttribute('data-dsh-beam-flow-speed', nextFlowSpeed);
+                else root.removeAttribute('data-dsh-beam-flow-speed');
               }
               const defaultIdle = mode === 'custom' && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
               modelAccentEnabled = readModelAccent(snapshot) && defaultIdle;
@@ -3911,6 +3991,7 @@ window.__ModuleLoader__.load({
               if (root !== null) {
                 root.removeAttribute('data-dsh-beam-composer-off');
                 root.removeAttribute('data-dsh-beam-motion-style');
+                root.removeAttribute('data-dsh-beam-flow-speed');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-typing-pulse');
@@ -3943,6 +4024,7 @@ window.__ModuleLoader__.load({
             const [presetManaging, setPresetManaging] = React.useState(false);
             const [presetRenamingId, setPresetRenamingId] = React.useState(null);
             const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
+            const [previewThemeOverride, setPreviewThemeOverride] = React.useState(null);
             const importInputRef = React.useRef(null);
             const imageInputRef = React.useRef(null);
             const undoTimerRef = React.useRef(0);
@@ -4299,6 +4381,15 @@ window.__ModuleLoader__.load({
               const token = setPendingMotionStyle(value);
               persistFormSetting('motionStyle', value, token);
             };
+            const flowSpeed = readFlowSpeed(snapshot);
+            const setFlowSpeed = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = normalizeFlowSpeed(next);
+              const token = setPendingFlowSpeed(value);
+              persistFormSetting('flowSpeed', value, token);
+            };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
@@ -4413,33 +4504,19 @@ window.__ModuleLoader__.load({
               cancelUndo();
               clearPending();
               setFailure('');
-              const hslToHex = (hue, sat, light) => {
-                const hNorm = ((hue % 360) + 360) % 360;
-                const sNorm = sat / 100;
-                const lNorm = light / 100;
-                const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
-                const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
-                const m = lNorm - c / 2;
-                let r = 0; let g = 0; let b = 0;
-                if (hNorm < 60) { r = c; g = x; }
-                else if (hNorm < 120) { r = x; g = c; }
-                else if (hNorm < 180) { g = c; b = x; }
-                else if (hNorm < 240) { g = x; b = c; }
-                else if (hNorm < 300) { r = x; b = c; }
-                else { r = c; b = x; }
-                const hex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
-                return '#' + hex(r) + hex(g) + hex(b);
-              };
+              const hostDark = typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' ? document.body.hasAttribute('data-ds-dark-theme') : true;
+              const isLight = previewThemeOverride === 'light' || (previewThemeOverride === null && !hostDark);
+              const lBase = isLight ? 48 : 62;
               const baseHue = Math.floor(Math.random() * 360);
               const busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
               const nextIdle = [
-                hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
-                hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+                hslToHex(baseHue, (74 + Math.floor(Math.random() * 12)) / 100, (lBase + Math.floor(Math.random() * 8)) / 100),
+                hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), (78 + Math.floor(Math.random() * 10)) / 100, (lBase + 4 + Math.floor(Math.random() * 8)) / 100),
               ];
               const nextBusy = [
-                hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
-                hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
-                hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+                hslToHex(busyHue, (82 + Math.floor(Math.random() * 10)) / 100, (lBase + 2 + Math.floor(Math.random() * 8)) / 100),
+                hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), (84 + Math.floor(Math.random() * 10)) / 100, (lBase + 5 + Math.floor(Math.random() * 7)) / 100),
+                hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), (80 + Math.floor(Math.random() * 10)) / 100, (lBase + 3 + Math.floor(Math.random() * 8)) / 100),
               ];
               const idleJoined = joinColorList(nextIdle);
               const busyJoined = joinColorList(nextBusy);
@@ -4885,6 +4962,11 @@ window.__ModuleLoader__.load({
                 pendingTokens.push(setPendingMotionStyle(value));
                 ops.push({ op: 'set', path: ['motionStyle'], value });
               }
+              if (next.flowSpeed !== undefined) {
+                const value = normalizeFlowSpeed(next.flowSpeed);
+                pendingTokens.push(setPendingFlowSpeed(value));
+                ops.push({ op: 'set', path: ['flowSpeed'], value });
+              }
               if (next.lowMotion !== undefined) {
                 const value = next.lowMotion === true;
                 pendingTokens.push(setPendingLowMotion(value));
@@ -4950,7 +5032,7 @@ window.__ModuleLoader__.load({
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                 ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint,
-                messageMarquee, composerBeam, motionStyle,
+                messageMarquee, composerBeam, motionStyle, flowSpeed,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
@@ -4959,7 +5041,7 @@ window.__ModuleLoader__.load({
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false, typingPulse: true, circadianTint: false,
-                messageMarquee: true, composerBeam: false, motionStyle: 'classic',
+                messageMarquee: true, composerBeam: false, motionStyle: 'classic', flowSpeed: 'normal',
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
                 if (!ok) return;
@@ -4984,7 +5066,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint, messageMarquee, composerBeam, motionStyle,
+                  customPresets, lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint, messageMarquee, composerBeam, motionStyle, flowSpeed,
                 },
               };
               try {
@@ -5140,7 +5222,7 @@ window.__ModuleLoader__.load({
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
               reducedMotionActive ? h('p', { className: 'dsh-beam-settings-motion-notice', role: 'status' }, tr('motionNotice')) : null,
               h('div', { className: 'dsh-beam-settings-preview-stack' },
-                h('div', { className: 'dsh-beam-settings-preview-row' },
+                h('div', { className: 'dsh-beam-settings-preview-row' + (previewThemeOverride === 'light' ? ' is-light-preview' : previewThemeOverride === 'dark' ? ' is-dark-preview' : '') },
                   renderPreview('idle', 'previewIdle'),
                   renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
                 ),
@@ -5154,6 +5236,15 @@ window.__ModuleLoader__.load({
                     type: 'button', id: 'dsh-beam-settings-feedback-error', className: 'dsh-beam-settings-reset',
                     disabled, onClick: () => playPreviewFeedback('error'),
                   }, tr('feedbackTestError')),
+                  h('button', {
+                    type: 'button', id: 'dsh-beam-settings-preview-theme', className: 'dsh-beam-settings-reset',
+                    style: { marginLeft: 'auto' },
+                    onClick: () => {
+                      const hostDark = typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' ? document.body.hasAttribute('data-ds-dark-theme') : true;
+                      const currentLight = previewThemeOverride === 'light' || (previewThemeOverride === null && !hostDark);
+                      setPreviewThemeOverride(currentLight ? 'dark' : 'light');
+                    },
+                  }, (previewThemeOverride === 'light' || (previewThemeOverride === null && typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' && !document.body.hasAttribute('data-ds-dark-theme'))) ? tr('previewThemeDark') : tr('previewThemeLight')),
                 ),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
@@ -5359,6 +5450,28 @@ window.__ModuleLoader__.load({
                 h('details', { className: 'dsh-beam-settings-group' },
                   h('summary', null, tr('groupSurface')),
                   h('div', { className: 'dsh-beam-settings-group-body' },
+                (composerBeam || messageMarquee) ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('flowSpeedLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('flowSpeedLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(FLOW_SPEEDS, flowSpeed, setFlowSpeed),
+                    },
+                      FLOW_SPEED_OPTIONS.map((option) => h('button', {
+                        key: option.id,
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (flowSpeed === option.id ? ' is-active' : ''),
+                        'aria-checked': flowSpeed === option.id ? 'true' : 'false',
+                        tabIndex: flowSpeed === option.id ? 0 : -1,
+                        disabled,
+                        onClick: () => setFlowSpeed(option.id),
+                      }, tr(option.labelKey))),
+                    ),
+                  ),
+                ) : null,
                 composerBeam ? h(React.Fragment, null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },

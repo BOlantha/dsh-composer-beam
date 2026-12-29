@@ -33,7 +33,7 @@
   ];
   GALLERY.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
   var PREFIX = 'dsh-beam:v1:';
-  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', colorMode: 'custom', effort: 'high' };
+  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', flowSpeed: 'normal', colorMode: 'custom', effort: 'high' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var composer = document.querySelector('.composer');
@@ -239,6 +239,9 @@
       : paletteOr(state.idle, DEFAULT_IDLE);
     var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
     beam.setAttribute('data-dsh-motion-style', style);
+    if (state.flowSpeed && state.flowSpeed !== 'normal') beam.setAttribute('data-dsh-flow-speed', state.flowSpeed);
+    else if (typeof beam.removeAttribute === 'function') beam.removeAttribute('data-dsh-flow-speed');
+    else beam.setAttribute('data-dsh-flow-speed', 'normal');
     if (style === 'rainbow') {
       beam.style.removeProperty('--dsh-beam-cool-stops');
       beam.style.removeProperty('--dsh-beam-busy-stops');
@@ -289,6 +292,13 @@
       var button = $(pair[0]);
       if (!button) return;
       var active = style === pair[1];
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    [['speedSlow', 'slow'], ['speedNormal', 'normal'], ['speedBrisk', 'brisk']].forEach(function (pair) {
+      var button = $(pair[0]);
+      if (!button) return;
+      var active = (state.flowSpeed || 'normal') === pair[1];
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -562,6 +572,11 @@
       paint();
       if (pair[1] === 'rainbow' && stage.getAttribute('data-mode') !== 'busy') toast('瀑布彩虹：点上方「忙碌」可看完整流动');
     });
+  });
+  [['speedSlow', 'slow'], ['speedNormal', 'normal'], ['speedBrisk', 'brisk']].forEach(function (pair) {
+    var button = $(pair[0]);
+    if (!button) return;
+    button.addEventListener('click', function () { state.flowSpeed = pair[1]; paint(); });
   });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {

@@ -27,7 +27,7 @@
 
 <br />
 
-**当前版本：v1.6.1 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
+**当前版本：v1.6.2 · DSH Web UI 插件 · GPL-3.0-or-later · 纯前端 · 不联网 / 无遥测**
 
 </div>
 
@@ -110,7 +110,7 @@ dsh plugin add dsh-composer-beam
 
 ## 快速安装
 
-**v1.6.1** 已发布到 GitHub Release 和 npm。
+**v1.6.2** 已发布到 GitHub Release 和 npm。
 
 ```sh
 # 推荐：从 npm 安装最新版
@@ -122,11 +122,11 @@ dsh plugin add dsh-composer-beam
 
 - **指定版本**：
   ```sh
-  dsh plugin add dsh-composer-beam@1.6.1
+  dsh plugin add dsh-composer-beam@1.6.2
   ```
 - **GitHub Release 离线包**：
   ```sh
-  dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.6.1/dsh-composer-beam-1.6.1.tgz
+  dsh plugin add https://github.com/BOlantha/dsh-composer-beam/releases/download/v1.6.2/dsh-composer-beam-1.6.2.tgz
   ```
 - **最新开发版（`main` 分支）**：
   ```sh

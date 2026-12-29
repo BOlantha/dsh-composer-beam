@@ -625,13 +625,25 @@
 [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }
 [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::before,
 [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }
+[data-dsh-composer-beam][data-dsh-flow-speed="slow"] {
+  --dsh-composer-beam-duration: 10s;
+  --dsh-composer-beam-busy-duration: 3.8s;
+  --dsh-beam-aurora-idle-duration: 11.5s;
+  --dsh-beam-aurora-busy-duration: 7s;
+}
+[data-dsh-composer-beam][data-dsh-flow-speed="brisk"] {
+  --dsh-composer-beam-duration: 4.6s;
+  --dsh-composer-beam-busy-duration: 1.8s;
+  --dsh-beam-aurora-idle-duration: 5.4s;
+  --dsh-beam-aurora-busy-duration: 3.3s;
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-cool::before,
   [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::before,
-  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::after { animation-name: dsh-beam-aurora-drift; animation-duration: 7.5s; animation-timing-function: linear; }
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-idle::after { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-idle-duration, 7.5s); animation-timing-function: linear; }
   [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-rgb::before,
   [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::before,
-  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::after { animation-name: dsh-beam-aurora-drift; animation-duration: 4.6s; animation-timing-function: linear; }
+  [data-dsh-composer-beam][data-dsh-motion-style="aurora"] > .dsh-beam-glow-busy::after { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-busy-duration, 4.6s); animation-timing-function: linear; }
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-cool::before,
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-rgb::before,
   [data-dsh-composer-beam][data-dsh-motion-style="rainbow"] > .dsh-beam-glow::before,
