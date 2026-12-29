@@ -8,7 +8,7 @@
   border-radius: inherit;
   pointer-events: none;
   --dsh-composer-beam-duration: 9s;
-  --dsh-composer-beam-busy-duration: 3.2s;
+  --dsh-composer-beam-busy-duration: 2.5s;
   --dsh-composer-beam-ring-opacity: 0.95;
   --dsh-composer-beam-glow-strength: 0.3;
   --dsh-composer-beam-glow-opacity: var(--dsh-composer-beam-glow-strength);
@@ -36,13 +36,13 @@
     color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,
     var(--dsh-beam-cool-a) 360deg;
   --dsh-beam-busy-stops:
-    var(--dsh-beam-busy-1) 0deg,
+    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 0deg,
     var(--dsh-beam-busy-2) 55deg,
-    var(--dsh-beam-busy-3) 115deg,
-    var(--dsh-beam-busy-4) 175deg,
-    var(--dsh-beam-busy-5) 235deg,
-    var(--dsh-beam-busy-6) 300deg,
-    var(--dsh-beam-busy-1) 360deg;
+    color-mix(in srgb, var(--dsh-beam-busy-3) 82%, transparent) 115deg,
+    color-mix(in srgb, var(--dsh-beam-busy-4) 56%, transparent) 175deg,
+    color-mix(in srgb, var(--dsh-beam-busy-5) 78%, transparent) 235deg,
+    color-mix(in srgb, var(--dsh-beam-busy-6) 94%, #ffffff) 300deg,
+    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 360deg;
 }
 [data-dsh-composer-beam] > span {
   position: absolute;
@@ -146,7 +146,6 @@
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] {
   --dsh-composer-beam-ring-opacity: 0.95;
 }
-@keyframes dsh-beam-think-breathe { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(0.96); } 50% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.12); } }
 @keyframes dsh-beam-edge-spark { 0% { filter: brightness(1); } 35% { filter: brightness(1.22) saturate(1.12); } 100% { filter: brightness(1); } }
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-glow-idle,
 [data-composer-card] [data-dsh-composer-beam][data-state="idle"] > .dsh-beam-cool {
@@ -175,7 +174,7 @@
   animation: dsh-beam-edge-spark 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="busy"] > .dsh-beam-glow-busy {
-  animation: dsh-beam-think-breathe 3.2s ease-in-out infinite;
+  transition: opacity var(--dsh-composer-beam-fade) ease, filter 800ms ease;
 }
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-rgb::before { animation-play-state: paused; }
 [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state="leaving"] > .dsh-beam-glow-busy::after { animation-play-state: paused; }
