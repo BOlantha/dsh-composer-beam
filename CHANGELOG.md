@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布（main）
+## 1.6.3（2026-12-30）
 
 - **核心性能与 GPU 省电深度优化**：
   - **消除默认态 `MESSAGE_MARQUEE` rAF + `getAnimations()` 风暴**：主开关关闭、窗口失焦或减弱动态时提前短路相位对齐，并用 `WeakSet` 去重重试链，避免流式输出期间每帧重复调用 `getAnimations({ subtree: true })`。
