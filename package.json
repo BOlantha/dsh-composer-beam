@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-beam",
   "version": "1.6.3",
-  "description": "让 DSH 输入框活起来（输入框流光默认关闭，可在设置中开启）：会呼吸的流光边框、丝滑推理强度面板、外观预设、毛玻璃与光晕、按模型联动配色、低动态与低性能模式。纯前端装饰，不联网、无遥测。",
+  "description": "把 DeepSeek Harness 输入框变成会呼吸的液态玻璃流光：5 种动效引擎、3 档流速、拖图取色、Canvas 推理星轨与全界面液态玻璃统一（纯前端、不联网、无遥测）。",
   "type": "module",
   "exports": {
     ".": "./index.js",
