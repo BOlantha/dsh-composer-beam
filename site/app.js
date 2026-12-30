@@ -62,6 +62,27 @@
     if (colors.length === 1) return colors[0] + ' 0deg,' + colors[0] + ' 360deg';
     return colors.map(function (color, i) { return color + ' ' + (i * 360 / colors.length).toFixed(1) + 'deg'; }).concat([colors[0] + ' 360deg']).join(',');
   }
+  function classicRingStops(colors) {
+    if (colors.length === 0) return '#6688ff 0deg, #6688ff 360deg';
+    if (colors.length === 1) {
+      var c = colors[0];
+      return c + ' 0deg, color-mix(in srgb, ' + c + ' 76%, transparent) 90deg, color-mix(in srgb, ' + c + ' 42%, transparent) 180deg, color-mix(in srgb, ' + c + ' 76%, transparent) 270deg, ' + c + ' 360deg';
+    }
+    var n = Math.max(colors.length, 6);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var color = colors[Math.floor((i * colors.length) / n) % colors.length];
+      var deg = ((i * 360) / n).toFixed(2) + 'deg';
+      if (i === 0) {
+        out.push(color + ' ' + deg);
+      } else {
+        var alpha = Math.round(62 + 38 * (0.5 + 0.5 * Math.cos((2 * Math.PI * i) / n)));
+        out.push(alpha >= 98 ? (color + ' ' + deg) : ('color-mix(in srgb, ' + color + ' ' + alpha + '%, transparent) ' + deg));
+      }
+    }
+    out.push(colors[0] + ' 360deg');
+    return out.join(', ');
+  }
 
 
   function cometStops(colors) {
@@ -261,8 +282,8 @@
       beam.style.removeProperty('--dsh-beam-rainbow-busy');
       beam.style.removeProperty('--dsh-beam-aurora-cool');
       beam.style.removeProperty('--dsh-beam-aurora-busy');
-      beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? stops(idlePalette) : motionStops(style, idlePalette));
-      beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? stops(busyPalette) : motionStops(style, busyPalette));
+      beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? classicRingStops(idlePalette) : motionStops(style, idlePalette));
+      beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? classicRingStops(busyPalette) : motionStops(style, busyPalette));
     }
     beam.style.setProperty('--dsh-composer-beam-glow-strength', String(a.glowOpacity));
     beam.style.setProperty('--dsh-composer-beam-glow-alpha-x', String(a.glowSideSize / 100));
@@ -409,7 +430,7 @@
     });
     var shuffleBtn = document.createElement('button');
     shuffleBtn.type = 'button';
-    shuffleBtn.className = 'preset-btn';
+    shuffleBtn.className = 'preset-btn preset-btn-shuffle';
     shuffleBtn.textContent = '🎲 灵感配色';
     shuffleBtn.addEventListener('click', function () {
       var hslToHex = function (hue, sat, light) {
@@ -428,19 +449,23 @@
         var hex = function (v) { return Math.round((v + m) * 255).toString(16).padStart(2, '0'); };
         return '#' + hex(r) + hex(g) + hex(b);
       };
+      var isLight = stage && stage.getAttribute('data-theme') === 'light';
+      var baseL = isLight ? 48 : 62;
+      var busyL = isLight ? 50 : 64;
       var baseHue = Math.floor(Math.random() * 360);
       var busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
       state.preset = null;
       state.colorMode = 'custom';
       state.idle = [
-        hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
-        hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+        hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), baseL + Math.floor(Math.random() * 8)),
+        hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), baseL + 4 + Math.floor(Math.random() * 8)),
       ];
       state.busy = [
-        hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
-        hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
-        hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+        hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), busyL + Math.floor(Math.random() * 8)),
+        hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), busyL + 4 + Math.floor(Math.random() * 7)),
+        hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), busyL + 1 + Math.floor(Math.random() * 8)),
       ];
+      renderColors();
       paint();
       toast('已生成一组灵感配色');
     });
@@ -543,11 +568,14 @@
   });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
-  $('paletteImage').addEventListener('change', function (event) {
-    var input = event.target;
-    var file = input.files && input.files[0];
+  if (themeCode) {
+    themeCode.addEventListener('click', function () {
+      if (typeof themeCode.select === 'function') themeCode.select();
+    });
+  }
+  function handlePaletteFile(file, input) {
     if (!file) return;
-    if (file.type && file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); input.value = ''; return; }
+    if (file.type && file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); if (input) input.value = ''; return; }
     toast('正在从图片取色…');
     readImagePalette(file).then(function (palette) {
       state.preset = null; state.colorMode = 'custom';
@@ -558,8 +586,26 @@
       toast('已从图片提取配色');
     }, function () {
       toast('没从图片里读到可用的彩色，换一张试试');
-    }).then(function () { input.value = ''; });
-  });
+    }).then(function () { if (input) input.value = ''; });
+  }
+  var paletteInput = $('paletteImage');
+  if (paletteInput) {
+    paletteInput.addEventListener('change', function (event) {
+      var input = event.target;
+      handlePaletteFile(input.files && input.files[0], input);
+    });
+    var dropZone = paletteInput.parentElement;
+    if (dropZone && typeof dropZone.addEventListener === 'function') {
+      dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('is-dragging'); });
+      dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('is-dragging'); });
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropZone.classList.remove('is-dragging');
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handlePaletteFile(file, paletteInput);
+      });
+    }
+  }
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
   if ($('themeDark')) $('themeDark').addEventListener('click', function () { setStageTheme('dark'); });
