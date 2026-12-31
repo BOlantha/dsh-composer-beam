@@ -22,7 +22,7 @@ assert.equal(codec.parseThemeCode(codec.encodeThemeCode(thinking)).motionStyle, 
 const comet = { ...theme, name: '彗星', motionStyle: 'comet' };
 assert.equal(codec.parseThemeCode(codec.encodeThemeCode(comet)).motionStyle, 'comet');
 const payloadOf = (code) => JSON.parse(Buffer.from(code.slice(codec.THEME_CODE_PREFIX.length), 'base64url').toString('utf8'));
-for (const [style, fallback] of [['twin', 'comet'], ['rainbow', 'classic']]) {
+for (const [style, fallback] of [['twin', 'comet'], ['rainbow', 'classic'], ['aurora', 'classic']]) {
   const code = codec.encodeThemeCode({ ...theme, name: style, motionStyle: style });
   const payload = payloadOf(code);
   assert.equal(payload.s, fallback, style + ' must stay readable by <=1.5.4');
@@ -34,7 +34,7 @@ assert.equal(codec.parseThemeCode(rainbowLink).motionStyle, 'rainbow', 'share li
 
 const base = { v: 1, n: 'bad', i: ['#112233'], b: [] };
 const b64 = (value) => codec.THEME_CODE_PREFIX + Buffer.from(JSON.stringify(value)).toString('base64url');
-for (const style of ['twin', 'rainbow']) {
+for (const style of ['twin', 'rainbow', 'aurora']) {
   assert.equal(codec.parseThemeCode(b64({ ...base, s: style })).motionStyle, style);
   assert.equal(codec.parseThemeCode(b64({ ...base, s: 'comet', x: style })).motionStyle, style);
 }

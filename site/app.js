@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var DEFAULTS = { glowOpacity: 0.3, glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18, glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18, glassSaturation: 145 };
-  var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+  var MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow', 'aurora'];
   var EFFORT_LEVELS = [
     { id: 'low', label: 'Low', hue: '#34d399' },
     { id: 'medium', label: 'Medium', hue: '#60a5fa' },
@@ -33,7 +33,7 @@
   ];
   GALLERY.forEach(function (p) { p.appearance = Object.assign({}, DEFAULTS, p.appearance); });
   var PREFIX = 'dsh-beam:v1:';
-  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', colorMode: 'custom', effort: 'high' };
+  var state = { name: '我的流光', idle: [], busy: [], appearance: Object.assign({}, DEFAULTS), preset: 'default', motionStyle: 'classic', flowSpeed: 'normal', colorMode: 'custom', effort: 'high' };
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('stage');
   var composer = document.querySelector('.composer');
@@ -61,6 +61,27 @@
     if (colors.length === 0) return '#6688ff 0deg,#6688ff 360deg';
     if (colors.length === 1) return colors[0] + ' 0deg,' + colors[0] + ' 360deg';
     return colors.map(function (color, i) { return color + ' ' + (i * 360 / colors.length).toFixed(1) + 'deg'; }).concat([colors[0] + ' 360deg']).join(',');
+  }
+  function classicRingStops(colors) {
+    if (colors.length === 0) return '#6688ff 0deg, #6688ff 360deg';
+    if (colors.length === 1) {
+      var c = colors[0];
+      return c + ' 0deg, color-mix(in srgb, ' + c + ' 76%, transparent) 90deg, color-mix(in srgb, ' + c + ' 42%, transparent) 180deg, color-mix(in srgb, ' + c + ' 76%, transparent) 270deg, ' + c + ' 360deg';
+    }
+    var n = Math.max(colors.length, 6);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var color = colors[Math.floor((i * colors.length) / n) % colors.length];
+      var deg = ((i * 360) / n).toFixed(2) + 'deg';
+      if (i === 0) {
+        out.push(color + ' ' + deg);
+      } else {
+        var alpha = Math.round(62 + 38 * (0.5 + 0.5 * Math.cos((2 * Math.PI * i) / n)));
+        out.push(alpha >= 98 ? (color + ' ' + deg) : ('color-mix(in srgb, ' + color + ' ' + alpha + '%, transparent) ' + deg));
+      }
+    }
+    out.push(colors[0] + ' 360deg');
+    return out.join(', ');
   }
 
 
@@ -107,6 +128,14 @@
     out.push(palette[0] + ' 100%');
     return 'linear-gradient(90deg, ' + out.join(', ') + ')';
   }
+  function auroraGradient(colors) {
+    var list = colors.length > 0 ? colors : DEFAULT_BUSY;
+    var c1 = list[0];
+    var c2 = list[1 % list.length];
+    var c3 = list[2 % list.length];
+    var c4 = list[3 % list.length];
+    return 'linear-gradient(105deg, ' + c1 + ' 0%, ' + c2 + ' 12.5%, ' + c3 + ' 25%, ' + c4 + ' 37.5%, ' + c1 + ' 50%, ' + c2 + ' 62.5%, ' + c3 + ' 75%, ' + c4 + ' 87.5%, ' + c1 + ' 100%)';
+  }
   function motionStops(style, colors) {
     if (style === 'twin') return twinStops(colors);
     return cometStops(colors);
@@ -115,6 +144,7 @@
   function legacyMotionFields(style) {
     if (style === 'twin') return { s: 'comet', x: 'twin' };
     if (style === 'rainbow') return { s: 'classic', x: 'rainbow' };
+    if (style === 'aurora') return { s: 'classic', x: 'aurora' };
     return { s: style };
   }
   function normalizeHex(input) {
@@ -181,7 +211,7 @@
       var busy = normalizeColors(data.b);
       if (!name || idle === null || busy === null) return null;
       if (data.s !== undefined && MOTION_STYLES.indexOf(data.s) < 0) return null;
-      if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow') return null;
+      if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow' && data.x !== 'aurora') return null;
       if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
       var appearance = Object.assign({}, DEFAULTS);
       if (data.a !== undefined) {
@@ -198,7 +228,7 @@
         };
       }
       if (idle.length === 0 && busy.length === 0 && data.a === undefined && data.m !== 'thinking') return null;
-      var motionStyle = data.x === 'twin' || data.x === 'rainbow' ? data.x : normalizeMotionStyle(data.s);
+      var motionStyle = data.x === 'twin' || data.x === 'rainbow' || data.x === 'aurora' ? data.x : normalizeMotionStyle(data.s);
       return { name: name, idle: idle, busy: busy, appearance: appearance, motionStyle: motionStyle, colorMode: data.m === 'thinking' ? 'thinking' : 'custom' };
     } catch { return null; }
   }
@@ -230,16 +260,30 @@
       : paletteOr(state.idle, DEFAULT_IDLE);
     var busyPalette = paletteOr(state.busy, DEFAULT_BUSY);
     beam.setAttribute('data-dsh-motion-style', style);
+    if (state.flowSpeed && state.flowSpeed !== 'normal') beam.setAttribute('data-dsh-flow-speed', state.flowSpeed);
+    else if (typeof beam.removeAttribute === 'function') beam.removeAttribute('data-dsh-flow-speed');
+    else beam.setAttribute('data-dsh-flow-speed', 'normal');
     if (style === 'rainbow') {
       beam.style.removeProperty('--dsh-beam-cool-stops');
       beam.style.removeProperty('--dsh-beam-busy-stops');
+      beam.style.removeProperty('--dsh-beam-aurora-cool');
+      beam.style.removeProperty('--dsh-beam-aurora-busy');
       beam.style.setProperty('--dsh-beam-rainbow-cool', flowGradient(idlePalette));
       beam.style.setProperty('--dsh-beam-rainbow-busy', flowGradient(busyPalette));
+    } else if (style === 'aurora') {
+      beam.style.removeProperty('--dsh-beam-cool-stops');
+      beam.style.removeProperty('--dsh-beam-busy-stops');
+      beam.style.removeProperty('--dsh-beam-rainbow-cool');
+      beam.style.removeProperty('--dsh-beam-rainbow-busy');
+      beam.style.setProperty('--dsh-beam-aurora-cool', auroraGradient(idlePalette));
+      beam.style.setProperty('--dsh-beam-aurora-busy', auroraGradient(busyPalette));
     } else {
       beam.style.removeProperty('--dsh-beam-rainbow-cool');
       beam.style.removeProperty('--dsh-beam-rainbow-busy');
-      beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? stops(idlePalette) : motionStops(style, idlePalette));
-      beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? stops(busyPalette) : motionStops(style, busyPalette));
+      beam.style.removeProperty('--dsh-beam-aurora-cool');
+      beam.style.removeProperty('--dsh-beam-aurora-busy');
+      beam.style.setProperty('--dsh-beam-cool-stops', style === 'classic' ? classicRingStops(idlePalette) : motionStops(style, idlePalette));
+      beam.style.setProperty('--dsh-beam-busy-stops', style === 'classic' ? classicRingStops(busyPalette) : motionStops(style, busyPalette));
     }
     beam.style.setProperty('--dsh-composer-beam-glow-strength', String(a.glowOpacity));
     beam.style.setProperty('--dsh-composer-beam-glow-alpha-x', String(a.glowSideSize / 100));
@@ -265,10 +309,17 @@
       buttons[i].classList.toggle('is-active', active);
       buttons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
-    [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+    [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow'], ['motionAurora', 'aurora']].forEach(function (pair) {
       var button = $(pair[0]);
       if (!button) return;
       var active = style === pair[1];
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    [['speedSlow', 'slow'], ['speedNormal', 'normal'], ['speedBrisk', 'brisk']].forEach(function (pair) {
+      var button = $(pair[0]);
+      if (!button) return;
+      var active = (state.flowSpeed || 'normal') === pair[1];
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -379,7 +430,7 @@
     });
     var shuffleBtn = document.createElement('button');
     shuffleBtn.type = 'button';
-    shuffleBtn.className = 'preset-btn';
+    shuffleBtn.className = 'preset-btn preset-btn-shuffle';
     shuffleBtn.textContent = '🎲 灵感配色';
     shuffleBtn.addEventListener('click', function () {
       var hslToHex = function (hue, sat, light) {
@@ -398,19 +449,23 @@
         var hex = function (v) { return Math.round((v + m) * 255).toString(16).padStart(2, '0'); };
         return '#' + hex(r) + hex(g) + hex(b);
       };
+      var isLight = stage && stage.getAttribute('data-theme') === 'light';
+      var baseL = isLight ? 48 : 62;
+      var busyL = isLight ? 50 : 64;
       var baseHue = Math.floor(Math.random() * 360);
       var busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
       state.preset = null;
       state.colorMode = 'custom';
       state.idle = [
-        hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
-        hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+        hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), baseL + Math.floor(Math.random() * 8)),
+        hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), baseL + 4 + Math.floor(Math.random() * 8)),
       ];
       state.busy = [
-        hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
-        hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
-        hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+        hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), busyL + Math.floor(Math.random() * 8)),
+        hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), busyL + 4 + Math.floor(Math.random() * 7)),
+        hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), busyL + 1 + Math.floor(Math.random() * 8)),
       ];
+      renderColors();
       paint();
       toast('已生成一组灵感配色');
     });
@@ -513,11 +568,14 @@
   });
 
   themeName.addEventListener('input', function () { state.preset = null; paint(); });
-  $('paletteImage').addEventListener('change', function (event) {
-    var input = event.target;
-    var file = input.files && input.files[0];
+  if (themeCode) {
+    themeCode.addEventListener('click', function () {
+      if (typeof themeCode.select === 'function') themeCode.select();
+    });
+  }
+  function handlePaletteFile(file, input) {
     if (!file) return;
-    if (file.type && file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); input.value = ''; return; }
+    if (file.type && file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); if (input) input.value = ''; return; }
     toast('正在从图片取色…');
     readImagePalette(file).then(function (palette) {
       state.preset = null; state.colorMode = 'custom';
@@ -528,13 +586,31 @@
       toast('已从图片提取配色');
     }, function () {
       toast('没从图片里读到可用的彩色，换一张试试');
-    }).then(function () { input.value = ''; });
-  });
+    }).then(function () { if (input) input.value = ''; });
+  }
+  var paletteInput = $('paletteImage');
+  if (paletteInput) {
+    paletteInput.addEventListener('change', function (event) {
+      var input = event.target;
+      handlePaletteFile(input.files && input.files[0], input);
+    });
+    var dropZone = paletteInput.parentElement;
+    if (dropZone && typeof dropZone.addEventListener === 'function') {
+      dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('is-dragging'); });
+      dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('is-dragging'); });
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropZone.classList.remove('is-dragging');
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handlePaletteFile(file, paletteInput);
+      });
+    }
+  }
   $('modeIdle').addEventListener('click', function () { setMode('idle'); });
   $('modeBusy').addEventListener('click', function () { setMode('busy'); });
   if ($('themeDark')) $('themeDark').addEventListener('click', function () { setStageTheme('dark'); });
   if ($('themeLight')) $('themeLight').addEventListener('click', function () { setStageTheme('light'); });
-  [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow']].forEach(function (pair) {
+  [['motionClassic', 'classic'], ['motionComet', 'comet'], ['motionTwin', 'twin'], ['motionRainbow', 'rainbow'], ['motionAurora', 'aurora']].forEach(function (pair) {
     var button = $(pair[0]);
     if (!button) return;
     button.addEventListener('click', function () {
@@ -542,6 +618,11 @@
       paint();
       if (pair[1] === 'rainbow' && stage.getAttribute('data-mode') !== 'busy') toast('瀑布彩虹：点上方「忙碌」可看完整流动');
     });
+  });
+  [['speedSlow', 'slow'], ['speedNormal', 'normal'], ['speedBrisk', 'brisk']].forEach(function (pair) {
+    var button = $(pair[0]);
+    if (!button) return;
+    button.addEventListener('click', function () { state.flowSpeed = pair[1]; paint(); });
   });
   [['glowInput','glowOpacity',1],['opacityInput','glassOpacity',1],['blurInput','glassBlur',1],['satInput','glassSaturation',1]].forEach(function (item) {
     $(item[0]).addEventListener('input', function (e) {

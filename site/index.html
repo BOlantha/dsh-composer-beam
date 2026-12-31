@@ -80,21 +80,26 @@
           </div>
         </div>
       </div>
-      <div class="feedback-demo" role="group" aria-label="状态反馈测试">
-        <span>状态反馈测试</span>
-        <button type="button" id="playSuccess">完成 · 绿色</button>
-        <button type="button" id="playError">出错 · 玫红</button>
-        <button type="button" id="playTyping">模拟打字微律动</button>
-        <small>点击立即播放，对应插件里完成任务、请求失败或敲字时的真实流光动画。</small>
+      <div class="preview-dock">
+        <div class="feedback-demo" role="group" aria-label="状态反馈测试">
+          <span>状态反馈</span>
+          <div class="demo-actions">
+            <button type="button" id="playSuccess" title="对应插件里任务完成时的绿色环回流光">完成 · 绿色</button>
+            <button type="button" id="playError" title="对应插件里请求出错时的玫红警示流光">出错 · 玫红</button>
+            <button type="button" id="playTyping" title="对应插件里敲字时的柔和微律动">打字微律动</button>
+          </div>
+        </div>
+        <div class="feedback-demo" role="group" aria-label="昼夜氛围色温预览">
+          <span>昼夜色温</span>
+          <div class="demo-actions">
+            <button type="button" id="circadianDawn">清晨</button>
+            <button type="button" id="circadianDay">白天</button>
+            <button type="button" id="circadianDusk">黄昏</button>
+            <button type="button" id="circadianNight">深夜</button>
+          </div>
+        </div>
       </div>
-      <div class="feedback-demo" role="group" aria-label="昼夜氛围色温预览">
-        <span>昼夜色温</span>
-        <button type="button" id="circadianDawn">清晨</button>
-        <button type="button" id="circadianDay">白天</button>
-        <button type="button" id="circadianDusk">黄昏</button>
-        <button type="button" id="circadianNight">深夜</button>
-      </div>
-      <p class="preview-note">预览直接使用插件实际的流光与内外光晕 CSS。空闲环 9 秒 / 忙碌环 3.2 秒一圈，在页面中实时旋转。</p>
+      <p class="preview-note">预览直接使用插件真实的流光与液态玻璃 CSS。默认空闲 6.5s / 忙碌 2.5s 一圈，随右侧「流速节奏」实时变速。</p>
     </div>
 
     <aside class="control-panel" aria-label="外观调整">
@@ -109,8 +114,17 @@
           <button type="button" id="motionComet" aria-pressed="false">彗星</button>
           <button type="button" id="motionTwin" aria-pressed="false">双星</button>
           <button type="button" id="motionRainbow" aria-pressed="false">瀑布彩虹</button>
+          <button type="button" id="motionAurora" aria-pressed="false">极光流体</button>
         </div>
-        <p class="motion-note">经典：整圈渐变。彗星：单弧拖尾。双星：两段对称拖尾。瀑布彩虹：彩虹色带从左向右流动。</p>
+        <p class="motion-note">经典：整圈渐变。彗星：单弧拖尾。双星：两段对称拖尾。瀑布彩虹：彩虹色带向右流动。极光流体：宽幅色带无停顿单向顺滑流动。</p>
+      </section>
+      <section class="control-group">
+        <div class="group-head"><h2>流速节奏</h2><span>流光快慢</span></div>
+        <div class="segmented speed-segment" role="group" aria-label="流速节奏">
+          <button type="button" id="speedSlow" aria-pressed="false">舒缓</button>
+          <button type="button" id="speedNormal" class="is-active" aria-pressed="true">标准</button>
+          <button type="button" id="speedBrisk" aria-pressed="false">灵动</button>
+        </div>
       </section>
       <section class="control-group">
         <div class="group-head"><h2>配色</h2><span>点色块改色</span></div>
@@ -140,7 +154,7 @@
 
     <section class="control-panel theme-share" aria-label="主题码与分享">
       <div class="share-controls">
-<label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
+        <label class="name-row">主题名称<input id="themeName" type="text" maxlength="16" value="我的流光" spellcheck="false"></label>
         <div class="button-row">
           <button type="button" class="primary" id="copyTheme">复制主题码</button>
           <button type="button" id="copyThemeLink">复制分享链接</button>
@@ -148,7 +162,7 @@
         </div>
       </div>
       <div class="share-code">
-<label class="code-label" for="themeCode">当前主题码</label>
+        <label class="code-label" for="themeCode">当前主题码</label>
         <textarea id="themeCode" class="code-box" readonly rows="3" spellcheck="false" aria-label="当前主题码"></textarea>
         <details class="import-box">
           <summary>导入主题码或分享链接</summary>

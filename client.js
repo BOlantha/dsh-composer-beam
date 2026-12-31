@@ -21,8 +21,8 @@ window.__ModuleLoader__.load({
       "  z-index: 0;",
       "  border-radius: inherit;",
       "  pointer-events: none;",
-      "  --dsh-composer-beam-duration: 9s;",
-      "  --dsh-composer-beam-busy-duration: 3.2s;",
+      "  --dsh-composer-beam-duration: 6.5s;",
+      "  --dsh-composer-beam-busy-duration: 2.5s;",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "  --dsh-composer-beam-glow-strength: 0.3;",
       "  --dsh-composer-beam-glow-opacity: var(--dsh-composer-beam-glow-strength);",
@@ -50,13 +50,13 @@ window.__ModuleLoader__.load({
       "    color-mix(in srgb, var(--dsh-beam-cool-a) 86%, transparent) 315deg,",
       "    var(--dsh-beam-cool-a) 360deg;",
       "  --dsh-beam-busy-stops:",
-      "    var(--dsh-beam-busy-1) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 0deg,",
       "    var(--dsh-beam-busy-2) 55deg,",
-      "    var(--dsh-beam-busy-3) 115deg,",
-      "    var(--dsh-beam-busy-4) 175deg,",
-      "    var(--dsh-beam-busy-5) 235deg,",
-      "    var(--dsh-beam-busy-6) 300deg,",
-      "    var(--dsh-beam-busy-1) 360deg;",
+      "    color-mix(in srgb, var(--dsh-beam-busy-3) 82%, transparent) 115deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-4) 56%, transparent) 175deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-5) 78%, transparent) 235deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-6) 94%, #ffffff) 300deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 360deg;",
       "}",
       "[data-dsh-composer-beam] > span {",
       "  position: absolute;",
@@ -177,24 +177,24 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))) border-box; background-size: 200% 100%; background-repeat: no-repeat; }",
       ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::after { background: var(--dsh-beam-rainbow-cool, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
       ":root[data-dsh-beam-motion-style=\"rainbow\"] [data-dsh-beam-msg-marquee]::before { background: var(--dsh-beam-rainbow-busy, conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops))); background-size: 200% 100%; background-repeat: no-repeat; }",
-      "@keyframes dsh-beam-aurora-drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-cool::before { background: var(--dsh-beam-aurora-cool, linear-gradient(125deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))); background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-rgb::before { background: var(--dsh-beam-aurora-busy, linear-gradient(125deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))); background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::before { background: var(--dsh-beam-aurora-cool, linear-gradient(125deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-aurora-cool, linear-gradient(125deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::before { background: var(--dsh-beam-aurora-busy, linear-gradient(125deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-aurora-busy, linear-gradient(125deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-beam-msg-marquee]::after { background: var(--dsh-beam-aurora-cool, linear-gradient(125deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))); background-size: 300% 300%; background-repeat: no-repeat; }",
-      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-beam-msg-marquee]::before { background: var(--dsh-beam-aurora-busy, linear-gradient(125deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))); background-size: 300% 300%; background-repeat: no-repeat; }",
+      "@keyframes dsh-beam-aurora-drift { from { background-position: 100% 0; } to { background-position: 0% 0; } }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-cool::before { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))); background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-rgb::before { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))); background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::before { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-idle::after { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::before { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-composer-beam] > .dsh-beam-glow-busy::after { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))) border-box; background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-beam-msg-marquee]::after { background: var(--dsh-beam-aurora-cool, linear-gradient(105deg, var(--dsh-beam-cool-a), var(--dsh-beam-cool-b), var(--dsh-beam-cool-a))); background-size: 200% 100%; background-repeat: repeat-x; }",
+      ":root[data-dsh-beam-motion-style=\"aurora\"] [data-dsh-beam-msg-marquee]::before { background: var(--dsh-beam-aurora-busy, linear-gradient(105deg, var(--dsh-beam-busy-1), var(--dsh-beam-busy-3), var(--dsh-beam-busy-5), var(--dsh-beam-busy-1))); background-size: 200% 100%; background-repeat: repeat-x; }",
       "@media (prefers-reduced-motion: no-preference) {",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-idle::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-idle::after,",
-      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after { animation-name: dsh-beam-aurora-drift; animation-duration: 8s; animation-timing-function: ease-in-out; }",
+      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::after { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-idle-duration, 7.5s); animation-timing-function: linear; }",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-busy::before,",
       "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow-busy::after,",
-      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-aurora-drift; animation-duration: 5.2s; animation-timing-function: ease-in-out; }",
+      "  :root[data-dsh-beam-motion-style=\"aurora\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-beam-msg-marquee]::before { animation-name: dsh-beam-aurora-drift; animation-duration: var(--dsh-beam-aurora-busy-duration, 4.6s); animation-timing-function: linear; }",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-cool::before,",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-rgb::before,",
       "  :root[data-dsh-beam-motion-style=\"rainbow\"]:not([data-dsh-beam-reduced-motion]) [data-dsh-composer-beam] > .dsh-beam-glow::before,",
@@ -206,6 +206,22 @@ window.__ModuleLoader__.load({
       // Focus must not change --dsh-composer-beam-duration: a running animation
       // recomputes its progress against the new duration, so the ring visibly
       // jumps to a different angle every time the composer gains or loses focus.
+      ":root[data-dsh-beam-flow-speed=\"slow\"] [data-dsh-composer-beam], :root[data-dsh-beam-flow-speed=\"slow\"] [data-dsh-beam-msg-marquee] {",
+      "  --dsh-composer-beam-duration: 10s;",
+      "  --dsh-composer-beam-busy-duration: 3.8s;",
+      "  --dsh-beam-msg-duration: 10s;",
+      "  --dsh-beam-msg-busy-duration: 3.8s;",
+      "  --dsh-beam-aurora-idle-duration: 11.5s;",
+      "  --dsh-beam-aurora-busy-duration: 7s;",
+      "}",
+      ":root[data-dsh-beam-flow-speed=\"brisk\"] [data-dsh-composer-beam], :root[data-dsh-beam-flow-speed=\"brisk\"] [data-dsh-beam-msg-marquee] {",
+      "  --dsh-composer-beam-duration: 4.6s;",
+      "  --dsh-composer-beam-busy-duration: 1.8s;",
+      "  --dsh-beam-msg-duration: 4.6s;",
+      "  --dsh-beam-msg-busy-duration: 1.8s;",
+      "  --dsh-beam-aurora-idle-duration: 5.4s;",
+      "  --dsh-beam-aurora-busy-duration: 3.3s;",
+      "}",
       "[data-composer-card]:focus-within [data-dsh-composer-beam] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
@@ -215,52 +231,61 @@ window.__ModuleLoader__.load({
       "body:not([data-ds-dark-theme]) [data-composer-card]:focus-within [data-dsh-composer-beam] > .dsh-beam-glow {",
       "  --dsh-beam-glow-gain: 1.38;",
       "}",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool {",
-      "  transition: opacity 600ms ease, filter 220ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "@media (prefers-reduced-motion: no-preference) {",
+      "  :root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle,",
+      "  :root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool {",
+      "    transition: opacity 600ms ease, filter 220ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "  }",
+      "  :root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-glow-idle {",
+      "    filter: blur(var(--dsh-beam-glow-blur)) brightness(1.09) saturate(1.08);",
+      "    transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "  }",
+      "  :root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-cool {",
+      "    filter: brightness(1.08) drop-shadow(0 0 2px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 35%, #ffffff));",
+      "    transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
+      "  }",
+      "  :root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-paste=\"1\"] > .dsh-beam-cool {",
+      "    animation: dsh-beam-paste-flash 460ms cubic-bezier(0.22, 1, 0.36, 1) both;",
+      "  }",
+      "  :root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-glow-idle {",
+      "    filter: blur(var(--dsh-beam-glow-blur)) brightness(1.36) saturate(1.24);",
+      "  }",
+      "  :root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-cool {",
+      "    filter: brightness(1.24) drop-shadow(0 0 6px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 72%, #ffffff));",
+      "  }",
       "}",
-      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-glow-idle {",
-      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.06)) brightness(1.09);",
-      "  transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
-      "}",
-      ":root[data-dsh-beam-typing-pulse]:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-typing=\"1\"] > .dsh-beam-cool {",
-      "  filter: brightness(1.08) drop-shadow(0 0 2px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 35%, #ffffff));",
-      "  transition: opacity 180ms ease, filter 180ms cubic-bezier(0.22, 1, 0.36, 1);",
-      "}",
-      "@keyframes dsh-beam-paste-flash { 0% { filter: brightness(1); } 35% { filter: brightness(1.65) drop-shadow(0 0 12px rgba(125, 211, 252, 0.92)); } 100% { filter: brightness(1); } }",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-paste=\"1\"] > .dsh-beam-cool {",
-      "  animation: dsh-beam-paste-flash 460ms cubic-bezier(0.22, 1, 0.36, 1) both;",
-      "}",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-glow-idle {",
-      "  filter: blur(calc(var(--dsh-beam-glow-blur) * 1.26)) brightness(1.36) saturate(1.2);",
-      "}",
-      ":root:not([data-dsh-beam-reduced-motion]):not([data-dsh-beam-low-performance]) [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"][data-dsh-beam-armed=\"1\"] > .dsh-beam-cool {",
-      "  filter: brightness(1.24) drop-shadow(0 0 6px color-mix(in srgb, var(--dsh-beam-cool-a, #60a5fa) 72%, #ffffff));",
-      "}",
+      "@keyframes dsh-beam-paste-flash { 0% { filter: brightness(1) saturate(1); } 32% { filter: brightness(1.45) saturate(1.25); } 100% { filter: brightness(1) saturate(1); } }",
       "[data-composer-card] [data-dsh-composer-beam] {",
       "  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);",
       "}",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] {",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam][data-state=\"idle\"] {",
       "  opacity: 0.42;",
       "}",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam][data-state=\"busy\"] {",
       "  opacity: 0.78;",
       "}",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool::before,",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::before,",
-      ":root[data-dsh-beam-window-blurred] [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::after {",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-cool::before,",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::before,",
+      ":root[data-dsh-beam-window-blurred] [data-composer-card]:not(.dsh-beam-settings-preview-card) [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-idle::after,",
+      ":root[data-dsh-beam-window-blurred] [data-dsh-beam-msg-marquee]::before,",
+      ":root[data-dsh-beam-window-blurred] [data-dsh-beam-msg-marquee]::after,",
+      ":root[data-dsh-beam-window-blurred] [data-queue-dock] > div::after,",
+      ":root[data-dsh-beam-window-blurred] .dsh-beam-activity-hint::after,",
+      ":root[data-dsh-beam-window-blurred] [data-approval-key] > div::before,",
+      ":root[data-dsh-beam-window-blurred] [data-question-key] > section::before,",
+      ":root[data-dsh-beam-window-blurred] [data-plan-review-key] > section::before,",
+      ":root[data-dsh-beam-window-blurred] [data-testid=\"todo-panel\"]::before,",
+      ":root[data-dsh-beam-window-blurred] [data-testid=\"todo-panel\"]::after,",
+      ":root[data-dsh-beam-window-blurred] .dsh-beam-effort-trigger-text::after,",
+      ":root[data-dsh-beam-window-blurred] [class*=\"triggerEffort\"][data-dsh-effort-level]::after,",
+      ":root[data-dsh-beam-window-blurred] [class*=\"triggerCaption\"][data-dsh-effort-level]::after {",
       "  animation-play-state: paused;",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] {",
       "  --dsh-composer-beam-ring-opacity: 0.95;",
       "}",
-      "@keyframes dsh-beam-think-breathe { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(0.96); } 50% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.12); } }",
-      "@keyframes dsh-beam-think-deep-1 { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.02) saturate(1.1); } 50% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.24) saturate(1.22); } }",
-      "@keyframes dsh-beam-think-deep-2 { 0%, 100% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.08) saturate(1.18); } 50% { filter: blur(var(--dsh-beam-glow-blur)) brightness(1.32) saturate(1.3); } }",
       "@keyframes dsh-beam-edge-spark { 0% { filter: brightness(1); } 35% { filter: brightness(1.22) saturate(1.12); } 100% { filter: brightness(1); } }",
-      "[data-composer-card] { transition: box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1); box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.11); }",
-      "body:not([data-ds-dark-theme]) [data-composer-card] { box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(24, 36, 68, 0.08)), inset 0 1px 0 rgba(255, 255, 255, 0.72); }",
-      "[data-composer-card]:has(> [data-dsh-composer-beam][data-state=\"busy\"]) { box-shadow: var(--dsw-elevation-soft, 0 10px 30px rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 14px 36px -10px rgba(0, 0, 0, 0.28); }",
+      "[data-composer-card] { transition: box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1); }",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool,",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-cool {",
       "  -webkit-mask-image: conic-gradient(from var(--dsh-composer-beam-origin, 98deg), transparent 0deg, transparent clamp(0deg, calc(var(--dsh-composer-beam-reveal, 0deg) * 0.54 - 14deg), 180deg), #000 calc(var(--dsh-composer-beam-reveal, 0deg) * 0.5), #000 calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.5), transparent clamp(180deg, calc(360deg - var(--dsh-composer-beam-reveal, 0deg) * 0.54 + 14deg), 360deg), transparent 360deg);",
@@ -276,13 +301,13 @@ window.__ModuleLoader__.load({
       "  animation: dsh-beam-edge-spark 640ms cubic-bezier(0.22, 1, 0.36, 1) both;",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-busy {",
-      "  animation: dsh-beam-think-breathe 3.2s ease-in-out infinite;",
+      "  transition: opacity var(--dsh-composer-beam-fade) ease, filter 800ms ease;",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"1\"] > .dsh-beam-glow-busy {",
-      "  animation: dsh-beam-think-deep-1 4.2s ease-in-out infinite;",
+      "  filter: blur(var(--dsh-beam-glow-blur)) brightness(1.12) saturate(1.18);",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"2\"] > .dsh-beam-glow-busy {",
-      "  animation: dsh-beam-think-deep-2 5.4s ease-in-out infinite;",
+      "  filter: blur(var(--dsh-beam-glow-blur)) brightness(1.22) saturate(1.28);",
       "}",
       "[data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"][data-dsh-beam-deep=\"2\"] > .dsh-beam-rgb {",
       "  filter: brightness(1.24) saturate(1.24) drop-shadow(0 0 8px color-mix(in srgb, var(--dsh-beam-busy-2, #86bcff) 55%, transparent));",
@@ -308,7 +333,7 @@ window.__ModuleLoader__.load({
       // spinning; their angle animations otherwise repaint conic gradients on
       // every frame even while invisible. Both inner ::before and outward ::after
       // glow layers are included.
-      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
+      "[data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-rgb::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"idle\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"starting\"] > .dsh-beam-glow-busy::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-cool::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-cool::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"busy\"] > .dsh-beam-glow-idle::after, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::before, [data-composer-card] [data-dsh-composer-beam][data-state=\"leaving\"] > .dsh-beam-glow-idle::after { animation-play-state: paused; }",
       "@keyframes dsh-beam-feedback-flash { 0% { opacity: 0; } 14% { opacity: 1; } 52% { opacity: 0.94; } 100% { opacity: 0; } }",
       "@keyframes dsh-beam-feedback-settle { 0% { opacity: 0; } 16% { opacity: 1; } 48% { opacity: 0.92; } 100% { opacity: 0; } }",
       "[data-dsh-composer-beam] > .dsh-beam-feedback { opacity: 0; }",
@@ -322,11 +347,13 @@ window.__ModuleLoader__.load({
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"success\"] > .dsh-beam-feedback-success::before { animation: dsh-composer-beam-spin 1350ms cubic-bezier(0.22, 1, 0.36, 1) both; }",
       "[data-dsh-composer-beam][data-dsh-beam-feedback=\"error\"] > .dsh-beam-feedback-error::before { animation: dsh-composer-beam-spin 1450ms cubic-bezier(0.22, 1, 0.36, 1) both; }",
       "@media (prefers-reduced-motion: reduce) {",
-      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
-      "  [data-dsh-composer-beam] > span { transition: none; }",
+      "  [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); }",
+      "  [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1 !important; }",
+      "  [data-dsh-composer-beam] > span { transition: none !important; }",
       "  [data-dsh-composer-beam] > span::before, [data-dsh-composer-beam] > .dsh-beam-glow::after { animation: none; }",
-      "  [data-dsh-composer-beam] > .dsh-beam-glow-busy { animation: none; }",
-      "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
+      "  [data-dsh-composer-beam] > .dsh-beam-feedback::before { animation: none !important; }",
+      "  [data-dsh-composer-beam] > .dsh-beam-glow-busy { animation: none !important; }",
+      "  [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none !important; -webkit-mask-image: none !important; mask-image: none !important; }",
       "  [data-dsh-composer-beam] > .dsh-beam-feedback { animation: none !important; opacity: 0 !important; }",
       "}",
       // Master switch (default off): hide only the live composer beam/glow.
@@ -417,6 +444,48 @@ window.__ModuleLoader__.load({
       "  flex-direction: column;",
       "  gap: 8px;",
       "}",
+      ".dsh-beam-settings-preview-row.is-light-preview {",
+      "  padding: 10px;",
+      "  border-radius: 12px;",
+      "  border: 1px solid rgba(15, 23, 42, 0.08);",
+      "  background: #f4f6fb;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-card {",
+      "  background: rgba(255, 255, 255, 0.88) !important;",
+      "  box-shadow: 0 8px 24px rgba(24, 36, 68, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.55) !important;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-text { color: #64748b; }",
+      ".dsh-beam-settings-preview-row.is-light-preview .dsh-beam-settings-preview-label { color: #475569; }",
+      ".dsh-beam-settings-preview-row.is-light-preview [data-dsh-composer-beam] {",
+      "  --dsh-beam-busy-1: #2f7be8;",
+      "  --dsh-beam-busy-2: #4868ef;",
+      "  --dsh-beam-busy-3: #7654e6;",
+      "  --dsh-beam-busy-4: #b64ccf;",
+      "  --dsh-beam-busy-5: #de5689;",
+      "  --dsh-beam-busy-6: #2f9fd5;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-light-preview [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1.2; }",
+      ".dsh-beam-settings-preview-row.is-dark-preview {",
+      "  padding: 10px;",
+      "  border-radius: 12px;",
+      "  border: 1px solid rgba(255, 255, 255, 0.08);",
+      "  background: #141722;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-card {",
+      "  background: rgba(28, 32, 46, 0.82) !important;",
+      "  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-text { color: #8c96b0; }",
+      ".dsh-beam-settings-preview-row.is-dark-preview .dsh-beam-settings-preview-label { color: #a7b1ca; }",
+      ".dsh-beam-settings-preview-row.is-dark-preview [data-dsh-composer-beam] {",
+      "  --dsh-beam-busy-1: #86bcff;",
+      "  --dsh-beam-busy-2: #8fa8ff;",
+      "  --dsh-beam-busy-3: #b08fff;",
+      "  --dsh-beam-busy-4: #cfa0ea;",
+      "  --dsh-beam-busy-5: #eea9c4;",
+      "  --dsh-beam-busy-6: #9fd2f5;",
+      "}",
+      ".dsh-beam-settings-preview-row.is-dark-preview [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1.7; }",
       ".dsh-beam-settings-feedback-row {",
       "  display: flex;",
       "  flex-wrap: wrap;",
@@ -946,6 +1015,8 @@ window.__ModuleLoader__.load({
       "  width: min(316px, calc(100vw - 16px));",
       "}",
       ".dsh-beam-effort-panel-inner {",
+      "  position: relative;",
+      "  overflow: hidden;",
       "  box-sizing: border-box;",
       "  display: flex;",
       "  flex-direction: column;",
@@ -1145,11 +1216,10 @@ window.__ModuleLoader__.load({
       "  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 38%, #fff) 30%, var(--dsh-beam-effort-hue, #4176e6) 76%, color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 58%, #000) 100%);",
       "  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 48%, rgba(255, 255, 255, 0.18)), 0 0 14px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 62%, transparent), 0 3px 9px rgba(0, 0, 0, 0.32);",
       "  animation: dsh-beam-effort-thumb-pop 230ms cubic-bezier(0.34, 1.56, 0.64, 1);",
-      "  transition: width 140ms cubic-bezier(0.34, 1.56, 0.64, 1), height 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease;",
+      "  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;",
       "}",
       ".dsh-beam-effort-panel-track.is-dragging .dsh-beam-effort-panel-thumb-core {",
-      "  width: 30px;",
-      "  height: 30px;",
+      "  transform: scale(1.15);",
       "  animation: none;",
       "  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 55%, rgba(255, 255, 255, 0.2)), 0 0 22px color-mix(in srgb, var(--dsh-beam-effort-hue, #4176e6) 70%, transparent), 0 4px 12px rgba(0, 0, 0, 0.34);",
       "}",
@@ -1201,48 +1271,48 @@ window.__ModuleLoader__.load({
       "  .dsh-beam-effort-panel-inner { animation: none; }",
       "  .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
       "}",
-      "@property --dsh-beam-alert-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
       "[data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section { position: relative; isolation: isolate; }",
       "[data-approval-key] > div { --dsh-beam-alert-shadow-base: var(--dsw-shadow-lv2, 0 8px 24px rgba(0, 0, 0, 0.22)); }",
       "[data-question-key] > section, [data-plan-review-key] > section { --dsh-beam-alert-shadow-base: var(--dsw-elevation-panel, 0 8px 24px rgba(0, 0, 0, 0.22)); }",
       "[data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section {",
-      "  box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16);",
-      "  animation: dsh-beam-alert-halo-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both, dsh-beam-alert-pop 600ms cubic-bezier(0.2, 1.15, 0.35, 1) both;",
+      "  box-shadow: var(--dsh-beam-alert-shadow-base, 0 12px 32px rgba(0, 0, 0, 0.26)), 0 0 0 1px rgba(245, 158, 11, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14), -4px 0 22px -6px rgba(245, 158, 11, 0.22);",
+      "  animation: dsh-beam-alert-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;",
       "}",
-      "@keyframes dsh-beam-alert-halo-in {",
-      "  from { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 0 rgba(255, 216, 77, 0), 0 0 0 0 rgba(255, 214, 86, 0), 0 0 0 0 rgba(247, 184, 48, 0); }",
-      "  to { box-shadow: var(--dsh-beam-alert-shadow-base, 0 8px 24px rgba(0, 0, 0, 0.22)), 0 0 0 1px rgba(255, 216, 77, 0.24), 0 0 16px rgba(255, 214, 86, 0.26), 0 0 36px rgba(247, 184, 48, 0.16); }",
+      "@keyframes dsh-beam-alert-enter {",
+      "  from { transform: translateY(6px) scale(0.988); opacity: 0; }",
+      "  to { transform: translateY(0) scale(1); opacity: 1; }",
       "}",
-      "@keyframes dsh-beam-alert-pop {",
-      "  0% { zoom: 0.84; opacity: 0.55; }",
-      "  64% { zoom: 1.012; opacity: 1; }",
-      "  100% { zoom: 1; opacity: 1; }",
+      "@keyframes dsh-beam-alert-pillar-flow {",
+      "  from { background-position: 0 0; }",
+      "  to { background-position: 0 200%; }",
+      "}",
+      "[data-approval-key] > div::before, [data-question-key] > section::before, [data-plan-review-key] > section::before {",
+      "  content: \"\";",
+      "  position: absolute;",
+      "  top: 10px;",
+      "  bottom: 10px;",
+      "  left: 4px;",
+      "  width: 3px;",
+      "  z-index: 31;",
+      "  border-radius: 999px;",
+      "  pointer-events: none;",
+      "  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 25%, #d97706 42%, #fef08a 50%, #f59e0b 75%, #d97706 92%, #fef08a 100%);",
+      "  background-size: 100% 200%;",
+      "  box-shadow: 0 0 10px rgba(245, 158, 11, 0.68), 0 0 22px rgba(245, 158, 11, 0.28);",
+      "  animation: dsh-beam-alert-pillar-flow 3.2s linear infinite;",
       "}",
       "[data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after {",
       "  content: \"\";",
       "  position: absolute;",
       "  inset: 0;",
       "  z-index: 30;",
-      "  padding: 1.5px;",
       "  border-radius: inherit;",
-      "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #f5b53d 0deg, #ffd84d 68deg, #fff6d1 118deg, #ffe78a 166deg, #f8c13f 232deg, #ffd84d 300deg, #f5b53d 360deg);",
+      "  background: linear-gradient(90deg, rgba(245, 158, 11, 0.09) 0%, rgba(245, 158, 11, 0.025) 18%, transparent 36%);",
       "  pointer-events: none;",
-      "  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
-      "  -webkit-mask-composite: xor;",
-      "  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);",
-      "  mask-composite: exclude;",
-      "  animation: dsh-beam-alert-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) both, dsh-beam-alert-spin 4.2s linear infinite;",
-      "  opacity: 0.96;",
       "}",
-      "@keyframes dsh-beam-alert-reveal {",
-      "  from { opacity: 0; clip-path: inset(0 100% 0 0); }",
-      "  28% { opacity: 0.96; }",
-      "  to { opacity: 0.96; clip-path: inset(0 0 0 0); }",
-      "}",
-      "@keyframes dsh-beam-alert-spin { to { --dsh-beam-alert-angle: 360deg; } }",
       "@media (prefers-reduced-motion: reduce) {",
       "  [data-approval-key] > div, [data-question-key] > section, [data-plan-review-key] > section { animation: none; }",
-      "  [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after { animation: none; }",
+      "  [data-approval-key] > div::before, [data-question-key] > section::before, [data-plan-review-key] > section::before { animation: none; }",
       "}",
 
       "[data-dsh-beam-activity-hint] [data-session-panel-toggle] > span[aria-hidden=\"true\"]:not(:first-child):not(:last-child) { display: none !important; }",
@@ -1260,9 +1330,9 @@ window.__ModuleLoader__.load({
       "  padding: 2px 8px;",
       "  border: 0.5px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));",
       "  border-radius: 999px;",
-      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 92%, transparent);",
+      "  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 86%, transparent);",
       "  color: var(--dsw-alias-label-secondary, #b6b7bd);",
-      "  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);",
+      "  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);",
       "  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, sans-serif);",
       "  font-size: 11px;",
       "  line-height: 16px;",
@@ -1272,15 +1342,13 @@ window.__ModuleLoader__.load({
       "  -webkit-appearance: none;",
       "  cursor: pointer;",
       "  outline: none;",
-      "  -webkit-backdrop-filter: blur(8px);",
-      "  backdrop-filter: blur(8px);",
-      "  animation: dsh-beam-activity-hint-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;",
+      "  -webkit-backdrop-filter: blur(12px) saturate(140%);",
+      "  backdrop-filter: blur(12px) saturate(140%);",
+      "  animation: dsh-beam-activity-hint-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;",
       "}",
       "@keyframes dsh-beam-activity-hint-pop {",
-      "  0% { opacity: 0; scale: 0.72; translate: 0 3px; }",
-      "  62% { opacity: 1; scale: 1.06; translate: 0 0; }",
-      "  82% { scale: 0.985; }",
-      "  100% { opacity: 1; scale: 1; translate: 0 0; }",
+      "  from { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.94); }",
+      "  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }",
       "}",
       ".dsh-beam-activity-hint::after {",
       "  content: \"\";",
@@ -1312,15 +1380,32 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-glass-filter: blur(var(--dsh-beam-glass-blur, 18px)) saturate(var(--dsh-beam-glass-saturation, 145%));",
       "  --dsh-beam-glass-sheen: 1;",
       "  background:",
-      "    linear-gradient(115deg, rgba(180, 214, 255, calc(0.025 * var(--dsh-beam-glass-sheen, 1))) 0%, transparent 24%),",
-      "    linear-gradient(180deg, rgba(255, 255, 255, calc(0.028 * var(--dsh-beam-glass-sheen, 1))) 0px, rgba(255, 255, 255, calc(0.005 * var(--dsh-beam-glass-sheen, 1))) 8px, transparent 18px),",
+      "    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--dsh-beam-cool-a, #4176e6) calc(6.5% * var(--dsh-beam-glass-sheen, 1)), transparent) 0%, transparent 65%),",
+      "    linear-gradient(125deg, rgba(255, 255, 255, calc(0.065 * var(--dsh-beam-glass-sheen, 1))) 0%, rgba(255, 255, 255, calc(0.015 * var(--dsh-beam-glass-sheen, 1))) 26%, transparent 52%),",
+      "    linear-gradient(180deg, rgba(255, 255, 255, calc(0.04 * var(--dsh-beam-glass-sheen, 1))) 0px, rgba(255, 255, 255, calc(0.008 * var(--dsh-beam-glass-sheen, 1))) 10px, transparent 22px),",
       "    color-mix(in srgb, var(--dsw-specific-input-major) var(--dsh-beam-glass-opacity, 60%), transparent) !important;",
       "  -webkit-backdrop-filter: var(--dsh-beam-glass-filter);",
       "  backdrop-filter: var(--dsh-beam-glass-filter);",
-      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, calc(0.08 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.045 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.03 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "  box-shadow: var(--dsw-elevation-soft), inset 0 1px 0 rgba(255, 255, 255, calc(0.14 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.06 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.055 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-composer-card] {",
+      "  box-shadow: 0 12px 32px -8px rgba(24, 36, 68, 0.1), inset 0 1px 0 rgba(255, 255, 255, calc(0.9 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.55 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "[data-composer-card]:has(> [data-dsh-composer-beam][data-state=\"busy\"]) {",
+      "  box-shadow: var(--dsw-elevation-soft), 0 16px 38px -10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, calc(0.18 * var(--dsh-beam-glass-sheen, 1))), inset 0 -1px 0 rgba(255, 255, 255, calc(0.08 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.075 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-composer-card]:has(> [data-dsh-composer-beam][data-state=\"busy\"]) {",
+      "  box-shadow: 0 16px 38px -8px rgba(24, 36, 68, 0.15), inset 0 1px 0 rgba(255, 255, 255, calc(0.95 * var(--dsh-beam-glass-sheen, 1))), inset 0 0 0 1px rgba(255, 255, 255, calc(0.65 * var(--dsh-beam-glass-sheen, 1))) !important;",
+      "}",
+      "[data-composer-card][data-dsh-beam-has-draft=\"1\"] button[class*=\"primary\"]:not(:disabled) {",
+      "  box-shadow: 0 0 14px color-mix(in srgb, var(--dsh-beam-cool-a, #4176e6) 48%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;",
+      "  transition: box-shadow 220ms ease, transform 140ms ease;",
       "}",
       "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {",
       "  [data-composer-card] { background: var(--dsw-specific-input-major) !important; }",
+      "}",
+      "[data-queue-dock] > div {",
+      "  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);",
       "}",
       "[data-queue-dock] > div::after {",
       "  border: 0 !important;",
@@ -1350,16 +1435,37 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-busy-6: #2f9fd5;",
       "}",
       "body:not([data-ds-dark-theme]) [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1.2; }",
+      "body:not([data-ds-dark-theme]) .dsh-beam-activity-hint {",
+      "  box-shadow: 0 4px 12px rgba(24, 36, 68, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.78);",
+      "}",
+      "body:not([data-ds-dark-theme]) .dsh-beam-activity-hint::after {",
+      "  background: conic-gradient(from var(--dsh-beam-activity-hint-angle, 0deg), transparent 0deg, transparent 35deg, #2563d9 78deg, #7b61ff 138deg, #a68cff 178deg, #7b61ff 220deg, #2563d9 265deg, transparent 310deg, transparent 360deg);",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-queue-dock] > div {",
+      "  box-shadow: 0 6px 18px -8px rgba(24, 36, 68, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.75);",
+      "}",
       "body:not([data-ds-dark-theme]) [data-queue-dock] > div::after {",
       "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(34, 106, 214, 0.16) 16%, rgba(34, 106, 214, 0.72) 20%, #2563d9 22%, #7b61ff 25%, #b6a5ff 26.5%, #a68cff 28%, rgba(34, 106, 214, 0.46) 32%, transparent 38%, transparent 62%, rgba(34, 106, 214, 0.16) 66%, rgba(34, 106, 214, 0.72) 70%, #2563d9 72%, #7b61ff 75%, #b6a5ff 76.5%, #a68cff 78%, rgba(34, 106, 214, 0.46) 82%, transparent 88%, transparent 100%) !important;",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-approval-key] > div,",
+      "body:not([data-ds-dark-theme]) [data-question-key] > section,",
+      "body:not([data-ds-dark-theme]) [data-plan-review-key] > section {",
+      "  box-shadow: var(--dsh-beam-alert-shadow-base, 0 10px 28px rgba(24, 36, 68, 0.1)), 0 0 0 1px rgba(217, 119, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85), -4px 0 18px -6px rgba(217, 119, 6, 0.22);",
+      "}",
+      "body:not([data-ds-dark-theme]) [data-approval-key] > div::before,",
+      "body:not([data-ds-dark-theme]) [data-question-key] > section::before,",
+      "body:not([data-ds-dark-theme]) [data-plan-review-key] > section::before {",
+      "  background: linear-gradient(180deg, #f59e0b 0%, #d97706 25%, #b45309 42%, #f59e0b 50%, #d97706 75%, #b45309 92%, #f59e0b 100%);",
+      "  background-size: 100% 200%;",
+      "  box-shadow: 0 0 8px rgba(217, 119, 6, 0.42);",
       "}",
       "body:not([data-ds-dark-theme]) [data-approval-key] > div::after,",
       "body:not([data-ds-dark-theme]) [data-question-key] > section::after,",
       "body:not([data-ds-dark-theme]) [data-plan-review-key] > section::after {",
-      "  background: conic-gradient(from var(--dsh-beam-alert-angle, 0deg), #a96500 0deg, #bf7a00 68deg, #e4b42f 118deg, #d89400 166deg, #b97100 232deg, #c47a00 300deg, #a96500 360deg);",
+      "  background: linear-gradient(90deg, rgba(217, 119, 6, 0.07) 0%, rgba(217, 119, 6, 0.02) 18%, transparent 36%);",
       "}",
       "@media (forced-colors: active) {",
-      "  [data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-marquee]::after, [data-dsh-composer-beam] > span, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
+      "  [data-dsh-beam-msg-marquee]::before, [data-dsh-beam-msg-marquee]::after, [data-dsh-composer-beam] > span, [data-approval-key] > div::before, [data-question-key] > section::before, [data-plan-review-key] > section::before, [data-approval-key] > div::after, [data-question-key] > section::after, [data-plan-review-key] > section::after, [data-queue-dock] > div::after { display: none !important; }",
       "  .dsh-beam-settings-preset.is-active, .dsh-beam-settings-segment-button.is-active, .dsh-beam-effort-panel-level[data-active] { outline: 2px solid Highlight !important; outline-offset: 1px; }",
       "  .dsh-beam-settings-switch[aria-checked=\"true\"] { background: Highlight !important; border-color: Highlight !important; }",
       "  .dsh-beam-settings-switch[aria-checked=\"true\"]::after { background: HighlightText; }",
@@ -1369,7 +1475,8 @@ window.__ModuleLoader__.load({
       "}",
       "@media (prefers-reduced-motion: reduce) { [data-queue-dock] > div::after { animation: none; } }",
       "/* Manual low-motion mode mirrors every prefers-reduced-motion rule above, using a root attribute set from config. */",
-      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); --dsh-beam-glow-gain: 1; }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] { --dsh-composer-beam-glow-opacity: calc(var(--dsh-composer-beam-glow-strength) * 0.5); }",
+      ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1 !important; }",
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span { transition: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span::before, :root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-glow::after, :root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > .dsh-beam-glow-busy { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-dsh-composer-beam] > span:not(.dsh-beam-glow) { animation: none; -webkit-mask-image: none; mask-image: none; }",
@@ -1381,20 +1488,24 @@ window.__ModuleLoader__.load({
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-panel-inner { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-effort-trigger-text::after { animation: none; display: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-approval-key] > div, :root[data-dsh-beam-reduced-motion] [data-question-key] > section, :root[data-dsh-beam-reduced-motion] [data-plan-review-key] > section { animation: none; }",
-      ":root[data-dsh-beam-reduced-motion] [data-approval-key] > div::after, :root[data-dsh-beam-reduced-motion] [data-question-key] > section::after, :root[data-dsh-beam-reduced-motion] [data-plan-review-key] > section::after { animation: none; }",
+      ":root[data-dsh-beam-reduced-motion] [data-approval-key] > div::before, :root[data-dsh-beam-reduced-motion] [data-question-key] > section::before, :root[data-dsh-beam-reduced-motion] [data-plan-review-key] > section::before { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint, :root[data-dsh-beam-reduced-motion] .dsh-beam-activity-hint::after { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [data-queue-dock] > div::after { animation: none; }",
       ":root[data-dsh-beam-reduced-motion] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [class*=\"triggerCaption\"][data-dsh-effort-level]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-reduced-motion] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none; }",
       "/* Low-performance mode: keep the core rotating border, trim blur and ambient layers. */",
-      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow { filter: none !important; animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow { display: none !important; }",
       ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow::before, :root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-glow::after { animation-play-state: paused !important; }",
-      ":root[data-dsh-beam-low-performance] [data-composer-card] { --dsh-beam-glass-filter: blur(min(var(--dsh-beam-glass-blur, 18px), 4px)) saturate(var(--dsh-beam-glass-saturation, 145%)) !important; box-shadow: var(--dsw-elevation-soft) !important; }",
+      ":root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-rgb, :root[data-dsh-beam-low-performance] [data-dsh-composer-beam] > .dsh-beam-feedback { filter: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-composer-card] { --dsh-beam-glass-blur: 4px !important; box-shadow: var(--dsw-elevation-soft) !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-settings-preview-stack { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }",
       ":root[data-dsh-beam-low-performance] .dsh-beam-effort-trigger-text::after { animation: none !important; display: none !important; }",
-      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-panel-inner { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent) !important; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2) !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-effort-panel-inner { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #232326) 93%, transparent) !important; }",
       ":root[data-dsh-beam-low-performance] [data-approval-key] > div, :root[data-dsh-beam-low-performance] [data-question-key] > section, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section { animation: none !important; }",
-      ":root[data-dsh-beam-low-performance] [data-approval-key] > div::after, :root[data-dsh-beam-low-performance] [data-question-key] > section::after, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-approval-key] > div::before, :root[data-dsh-beam-low-performance] [data-question-key] > section::before, :root[data-dsh-beam-low-performance] [data-plan-review-key] > section::before { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }",
       ":root[data-dsh-beam-low-performance] .dsh-beam-activity-hint::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [data-queue-dock] > div::after { animation: none !important; }",
+      ":root[data-dsh-beam-low-performance] [data-testid=\"todo-panel\"]::before, :root[data-dsh-beam-low-performance] [data-testid=\"todo-panel\"]::after { animation: none !important; }",
       ":root[data-dsh-beam-low-performance] [class*=\"triggerEffort\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [class*=\"triggerCaption\"][data-dsh-effort-level]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[role=\"menuitemradio\"][data-dsh-effort-level] [class*=\"modelName\"]::after, :root[data-dsh-beam-low-performance] [data-model-menu] button[class*=\"cell\"] [class*=\"cellValue\"][data-dsh-effort-level]::after { display: none !important; }",
       "/* Tighten both groups; the row can still wrap onto a second line when space runs out. */",
       "[data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"trailing\"], [data-composer-card]:has([data-dsh-beam-effort-trigger]) [class*=\"standardControls\"] { gap: 1px !important; }",
@@ -1432,8 +1543,9 @@ window.__ModuleLoader__.load({
     const MESSAGE_MARQUEE_CSS = [
       "[data-dsh-beam-msg-marquee] {",
       "  position: relative;",
-      "  --dsh-beam-msg-duration: 9s;",
-      "  --dsh-beam-msg-busy-duration: 3.2s;",
+      "  --dsh-beam-msg-duration: 6.5s;",
+      "  --dsh-beam-msg-busy-duration: 2.5s;",
+      "  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px -6px rgba(0, 0, 0, 0.22);",
       "  --dsh-beam-cool-a: var(--dsw-alias-state-business-primary, #4176e6);",
       "  --dsh-beam-cool-b: var(--dsw-alias-trajectory-accent, #3b82f6);",
       "  --dsh-beam-cool-stops:",
@@ -1453,17 +1565,18 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-busy-5: #eea9c4;",
       "  --dsh-beam-busy-6: #9fd2f5;",
       "  --dsh-beam-busy-stops:",
-      "    var(--dsh-beam-busy-1) 0deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 0deg,",
       "    var(--dsh-beam-busy-2) 55deg,",
-      "    var(--dsh-beam-busy-3) 115deg,",
-      "    var(--dsh-beam-busy-4) 175deg,",
-      "    var(--dsh-beam-busy-5) 235deg,",
-      "    var(--dsh-beam-busy-6) 300deg,",
-      "    var(--dsh-beam-busy-1) 360deg;",
+      "    color-mix(in srgb, var(--dsh-beam-busy-3) 82%, transparent) 115deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-4) 56%, transparent) 175deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-5) 78%, transparent) 235deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-6) 94%, #ffffff) 300deg,",
+      "    color-mix(in srgb, var(--dsh-beam-busy-1) 86%, #ffffff) 360deg;",
       "}",
       // Light theme: deepen the default busy palette so the message ring keeps
       // the same contrast as the composer ring on a white background.
       "body:not([data-ds-dark-theme]) [data-dsh-beam-msg-marquee] {",
+      "  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px -6px rgba(24, 36, 68, 0.08);",
       "  --dsh-beam-busy-1: #2f7be8;",
       "  --dsh-beam-busy-2: #4868ef;",
       "  --dsh-beam-busy-3: #7654e6;",
@@ -1471,7 +1584,6 @@ window.__ModuleLoader__.load({
       "  --dsh-beam-busy-5: #de5689;",
       "  --dsh-beam-busy-6: #2f9fd5;",
       "}",
-      "body:not([data-ds-dark-theme]) [data-dsh-composer-beam] > .dsh-beam-glow { --dsh-beam-glow-gain: 1.2; }",
       // Both layers are the same 1.5px border band; only the gradient, spin
       // speed and opacity differ. The fade length is the composer's cross-fade.
       "[data-dsh-beam-msg-marquee]::after,",
@@ -1493,13 +1605,13 @@ window.__ModuleLoader__.load({
       "[data-dsh-beam-msg-marquee]::after {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-cool-stops));",
       "  opacity: 0.95;",
-      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-duration, 9s) linear infinite;",
+      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-duration, 6.5s) linear infinite;",
       "  animation-play-state: paused;",
       "}",
       "[data-dsh-beam-msg-marquee]::before {",
       "  background: conic-gradient(from var(--dsh-composer-beam-angle, 0deg), var(--dsh-beam-busy-stops));",
       "  opacity: 0;",
-      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-busy-duration, 3.2s) linear infinite;",
+      "  animation: dsh-composer-beam-spin var(--dsh-beam-msg-busy-duration, 2.5s) linear infinite;",
       "  animation-play-state: paused;",
       "}",
       "[data-dsh-beam-msg-marquee=\"run\"][data-dsh-beam-msg-state=\"idle\"]::after,",
@@ -1537,9 +1649,9 @@ window.__ModuleLoader__.load({
       '}',
       '[data-testid="todo-panel"]::before {',
       "  background-image: linear-gradient(100deg, transparent 0%, transparent 12%, rgba(134, 188, 255, 0.14) 16%, rgba(134, 188, 255, 0.62) 20%, #86bcff 22%, #e5ddff 25%, #f3f5ff 26.5%, #cbb8ff 28%, rgba(134, 188, 255, 0.38) 32%, transparent 38%, transparent 62%, rgba(134, 188, 255, 0.14) 66%, rgba(134, 188, 255, 0.62) 70%, #86bcff 72%, #e5ddff 75%, #f3f5ff 76.5%, #cbb8ff 78%, rgba(134, 188, 255, 0.38) 82%, transparent 88%, transparent 100%);",
-      '  opacity: 0;', '  transition: opacity 480ms ease;', '  animation: dsh-beam-todo-sweep 7s linear infinite;',
+      '  opacity: 0;', '  transition: opacity 480ms ease;', '  animation: dsh-beam-todo-sweep 7s linear infinite;', '  animation-play-state: paused;',
       '}',
-      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; }',
+      '[data-testid="todo-panel"][data-dsh-beam-todo-active]::before { opacity: 0.86; animation-play-state: running; }',
       '[data-testid="todo-panel"]::after {',
       '  background-color: #27b681;',
       "  background-image: linear-gradient(100deg, transparent 0%, transparent 18%, rgba(222, 255, 237, 0.12) 22%, rgba(236, 255, 243, 0.66) 26%, #d9ffeb 28%, #9df5c9 30%, rgba(157, 245, 201, 0.32) 32%, transparent 36%, transparent 64%, rgba(222, 255, 237, 0.12) 68%, rgba(236, 255, 243, 0.66) 72%, #d9ffeb 74%, #9df5c9 76%, transparent 82%, transparent 100%);",
@@ -1790,8 +1902,12 @@ window.__ModuleLoader__.load({
     // clock or cannot be aligned (old engine, missing layer, unknown state);
     // false only while the engine has yet to start or assign the ring, so the
     // caller retries on the next frame.
+    const pendingMarqueePhase = new WeakSet();
     function syncMessageMarqueePhase(bubble, look) {
       if (typeof bubble.getAnimations !== 'function') return true;
+      if (prefersReducedMotion()) return true;
+      const root = typeof document !== 'undefined' ? document.documentElement : null;
+      if (root !== null && (root.hasAttribute('data-dsh-beam-composer-off') || root.hasAttribute('data-dsh-beam-window-blurred'))) return true;
       const state = bubble.getAttribute('data-dsh-beam-msg-state');
       // 'leaving' freezes the bubble's busy layer (the composer's own busy
       // ring is paused during the retract), so there is nothing to align.
@@ -1828,10 +1944,22 @@ window.__ModuleLoader__.load({
     // is retried over the next few frames instead of being applied just once.
     // Retries re-read the composer: a new session or busy burst replaces its ring.
     function requestMessageMarqueeSync(bubble, look, frames) {
+      if (frames === undefined && pendingMarqueePhase.has(bubble)) return;
+      if (!messageMarqueeEnabled || bubble.isConnected === false || bubble.getAttribute('data-dsh-beam-msg-marquee') !== 'run') {
+        pendingMarqueePhase.delete(bubble);
+        return;
+      }
       const current = look === undefined ? composerMessageLook() : look;
-      if (syncMessageMarqueePhase(bubble, current)) return;
+      if (syncMessageMarqueePhase(bubble, current)) {
+        pendingMarqueePhase.delete(bubble);
+        return;
+      }
       const left = frames === undefined ? 4 : frames;
-      if (left <= 0 || typeof requestAnimationFrame !== 'function') return;
+      if (left <= 0 || typeof requestAnimationFrame !== 'function') {
+        pendingMarqueePhase.delete(bubble);
+        return;
+      }
+      pendingMarqueePhase.add(bubble);
       requestAnimationFrame(() => requestMessageMarqueeSync(bubble, undefined, left - 1));
     }
     function decorateMessageMarquees() {
@@ -2199,6 +2327,7 @@ window.__ModuleLoader__.load({
     }
     const { read: readColorMode, set: setPendingColorMode } = makePendingFlag('colorMode', 'custom', value => value === 'thinking' ? 'thinking' : 'custom');
     const { read: readMotionStyle, set: setPendingMotionStyle } = makePendingFlag('motionStyle', 'classic', value => normalizeMotionStyle(value));
+    const { read: readFlowSpeed, set: setPendingFlowSpeed } = makePendingFlag('flowSpeed', 'normal', value => normalizeFlowSpeed(value));
     const { read: readLowMotion, set: setPendingLowMotion } = makePendingFlag('lowMotion', false);
     const { read: readLowPerformance, set: setPendingLowPerformance } = makePendingFlag('lowPerformance', false);
     // messageMarquee is stored only as an explicit false; missing means on.
@@ -2209,6 +2338,7 @@ window.__ModuleLoader__.load({
     const { read: readCircadianTint, set: setPendingCircadianTint } = makePendingFlag('circadianTint', false);
     let composerBeamEnabled = false;
     let activeMotionStyle = 'classic';
+    let activeFlowSpeed = 'normal';
     function prefersReducedMotion() {
       if (typeof window !== 'undefined' && typeof window.matchMedia === 'function'
         && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
@@ -2364,6 +2494,12 @@ window.__ModuleLoader__.load({
         motionStyleTwin: '双星',
         motionStyleRainbow: '瀑布彩虹',
         motionStyleAurora: '极光流体',
+        flowSpeedLabel: '流速节奏',
+        flowSpeedSlow: '舒缓',
+        flowSpeedNormal: '标准',
+        flowSpeedBrisk: '灵动',
+        previewThemeLight: '☀️ 浅色预览',
+        previewThemeDark: '🌙 深色预览',
         presetLabel: '外观预设',
         presetDefault: '默认',
         presetAurora: '极光',
@@ -2510,6 +2646,12 @@ window.__ModuleLoader__.load({
         motionStyleTwin: 'Twin',
         motionStyleRainbow: 'Rainbow fall',
         motionStyleAurora: 'Aurora fluid',
+        flowSpeedLabel: 'Flow speed',
+        flowSpeedSlow: 'Calm',
+        flowSpeedNormal: 'Normal',
+        flowSpeedBrisk: 'Brisk',
+        previewThemeLight: '☀️ Light preview',
+        previewThemeDark: '🌙 Dark preview',
         presetLabel: 'Appearance presets',
         presetDefault: 'Default',
         presetAurora: 'Aurora',
@@ -2642,13 +2784,30 @@ window.__ModuleLoader__.load({
       const count = colors.length;
       const stops = [];
       for (let index = 0; index < count; index += 1) {
-        stops.push(colors[index] + ' ' + ((index * 360) / count).toFixed(2) + 'deg');
+        const deg = (index * 360) / count;
+        if (count >= 2 && index > 0) {
+          const alpha = Math.round(81 + 19 * Math.cos((deg * Math.PI) / 180));
+          stops.push(alpha >= 99
+            ? colors[index] + ' ' + deg.toFixed(2) + 'deg'
+            : 'color-mix(in srgb, ' + colors[index] + ' ' + alpha + '%, transparent) ' + deg.toFixed(2) + 'deg');
+        } else {
+          stops.push(colors[index] + ' ' + deg.toFixed(2) + 'deg');
+        }
       }
       stops.push(colors[0] + ' 360deg');
       return stops.join(', ');
     }
 
     const MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow', 'aurora'];
+    const FLOW_SPEEDS = ['slow', 'normal', 'brisk'];
+    const FLOW_SPEED_OPTIONS = [
+      { id: 'slow', labelKey: 'flowSpeedSlow' },
+      { id: 'normal', labelKey: 'flowSpeedNormal' },
+      { id: 'brisk', labelKey: 'flowSpeedBrisk' },
+    ];
+    function normalizeFlowSpeed(value) {
+      return FLOW_SPEEDS.indexOf(value) >= 0 ? value : 'normal';
+    }
     const MOTION_STYLE_OPTIONS = [
       { id: 'classic', labelKey: 'motionStyleClassic' },
       { id: 'comet', labelKey: 'motionStyleComet' },
@@ -2779,7 +2938,7 @@ window.__ModuleLoader__.load({
       const c2 = list[1 % list.length];
       const c3 = list[2 % list.length];
       const c4 = list[3 % list.length];
-      return 'linear-gradient(115deg, ' + c1 + ' 0%, ' + c2 + ' 24%, ' + c3 + ' 50%, ' + c4 + ' 76%, ' + c1 + ' 100%)';
+      return 'linear-gradient(105deg, ' + c1 + ' 0%, ' + c2 + ' 12.5%, ' + c3 + ' 25%, ' + c4 + ' 37.5%, ' + c1 + ' 50%, ' + c2 + ' 62.5%, ' + c3 + ' 75%, ' + c4 + ' 87.5%, ' + c1 + ' 100%)';
     }
     function beamColorCss(value) {
       const idle = parseColorList(value && value.idleColor);
@@ -2827,10 +2986,14 @@ window.__ModuleLoader__.load({
         }
         const declarations = idleDeclarations.join(' ');
         // Sent-message marquees mirror the idle hue plus the same busy palette.
+        parts.push('[data-composer-card] { --dsh-beam-cool-a: ' + hue + '; }');
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + declarations + ' }');
         parts.push('[data-dsh-beam-msg-marquee] { ' + declarations + ' }');
       } else if (idle.length > 0 || busy.length > 0 || motionStyle !== 'classic') {
         const declarations = [];
+        if (idle.length > 0) {
+          parts.push('[data-composer-card] { --dsh-beam-cool-a: ' + idle[0] + '; }');
+        }
         if (motionStyle === 'rainbow') {
           const idlePalette = idle.length === 0
             ? ['var(--dsh-beam-cool-a)', 'var(--dsh-beam-cool-b)']
@@ -2865,6 +3028,9 @@ window.__ModuleLoader__.load({
             // single hue instead of the derived multi-hue palette.
             declarations.push('--dsh-beam-busy-stops: ' + ringStops(busy) + ';');
           }
+        }
+        if (idle.length > 0 && !(motionStyle === 'classic' && idle.length === 1)) {
+          declarations.push('--dsh-beam-cool-a: ' + idle[0] + ';');
         }
         const palette = declarations.join(' ');
         parts.push('[data-composer-card] [data-dsh-composer-beam] { ' + palette + ' }');
@@ -2960,18 +3126,6 @@ window.__ModuleLoader__.load({
           h *= 60;
         }
         return [h, s, l];
-      };
-      const hslToHex = (h, s, l) => {
-        const hn = ((h % 360) + 360) % 360; const sn = clamp01(s, 0, 1); const ln = clamp01(l, 0, 1);
-        const c = (1 - Math.abs(2 * ln - 1)) * sn;
-        const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
-        const m = ln - c / 2;
-        let r = 0; let g = 0; let bl = 0;
-        if (hn < 60) { r = c; g = x; } else if (hn < 120) { r = x; g = c; }
-        else if (hn < 180) { g = c; bl = x; } else if (hn < 240) { g = x; bl = c; }
-        else if (hn < 300) { r = x; bl = c; } else { r = c; bl = x; }
-        const hex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
-        return '#' + hex(r) + hex(g) + hex(bl);
       };
       const bins = [];
       for (let i = 0; i < 24; i += 1) bins.push({ weight: 0, r: 0, g: 0, b: 0 });
@@ -3082,10 +3236,10 @@ window.__ModuleLoader__.load({
     // Self-contained codec shared with the static playground and unit tests.
     // A code carries one shareable look, never toggles or any other settings.
     const THEME_CODE_PREFIX = 'dsh-beam:v1:';
-    const THEME_MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow'];
+    const THEME_MOTION_STYLES = ['classic', 'comet', 'twin', 'rainbow', 'aurora'];
     // Older clients only understand classic/comet. Keep `s` legacy-readable
     // and carry the newer style in an optional extension field `x`.
-    const THEME_MOTION_FALLBACK = { twin: 'comet', rainbow: 'classic' };
+    const THEME_MOTION_FALLBACK = { twin: 'comet', rainbow: 'classic', aurora: 'classic' };
     /** Normalize user-supplied color text to lowercase #rrggbb; empty when invalid. */
     function normalizeHexColor(input) {
       if (typeof input !== 'string') return '';
@@ -3150,7 +3304,7 @@ window.__ModuleLoader__.load({
         if (!name || idle === null || busy === null) return null;
         if (data.m !== undefined && data.m !== 'custom' && data.m !== 'thinking') return null;
         if (data.s !== undefined && THEME_MOTION_STYLES.indexOf(data.s) < 0) return null;
-        if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow') return null;
+        if (data.x !== undefined && data.x !== 'twin' && data.x !== 'rainbow' && data.x !== 'aurora') return null;
         let appearance;
         if (data.a !== undefined) {
           if (!data.a || typeof data.a !== 'object' || Array.isArray(data.a)) return null;
@@ -3172,7 +3326,7 @@ window.__ModuleLoader__.load({
           };
         }
         if (idle.length === 0 && busy.length === 0 && !appearance && data.m !== 'thinking') return null;
-        const motionStyle = data.x === 'twin' || data.x === 'rainbow' ? data.x
+        const motionStyle = data.x === 'twin' || data.x === 'rainbow' || data.x === 'aurora' ? data.x
           : THEME_MOTION_STYLES.indexOf(data.s) >= 0 ? data.s : 'classic';
         return { name, idle, busy, colorMode: data.m === 'thinking' ? 'thinking' : 'custom', motionStyle, ...(appearance ? { appearance } : {}) };
       } catch {
@@ -3221,6 +3375,8 @@ window.__ModuleLoader__.load({
       const failureSeq = props.useProjection ? props.useProjection('conversationContinuation') : null;
       const anchorRef = React.useRef(null);
       const syncRef = React.useRef(null);
+      const sessionResetRef = React.useRef(null);
+      const mountedSessionRef = React.useRef(sessionId);
       const feedbackRef = React.useRef(null);
       const feedbackStateRef = React.useRef(null);
       const successTimerRef = React.useRef(0);
@@ -3447,6 +3603,7 @@ window.__ModuleLoader__.load({
         };
         const applyState = (on) => {
           if (on) {
+            if (beam.getAttribute('data-state') === 'starting') setReveal(0);
             leaving = false;
             pendingBusy = false;
             beam.setAttribute('data-state', 'busy');
@@ -3517,6 +3674,7 @@ window.__ModuleLoader__.load({
 
         let typingTimer = 0;
         let pasteTimer = 0;
+        let pasteSyncTimer = 0;
         const isSendButton = (target) => {
           const btn = target && typeof target.closest === 'function' ? target.closest('button') : null;
           if (!btn || btn.disabled) return false;
@@ -3529,8 +3687,17 @@ window.__ModuleLoader__.load({
           return typeof field.value === 'string' ? field.value : (field.textContent || '');
         };
         const hasDraftText = () => getDraftText().trim().length > 0;
+        const syncDraftFlag = () => {
+          if (hasDraftText()) { if (typeof card.setAttribute === 'function') card.setAttribute('data-dsh-beam-has-draft', '1'); }
+          else {
+            if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
+            beam.removeAttribute('data-dsh-beam-armed');
+          }
+        };
         const igniteOnSend = () => {
           if (active || !hasDraftText()) return;
+          beam.removeAttribute('data-dsh-beam-armed');
+          if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
           sync(true, true);
           if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
           sendFallbackTimer = typeof setTimeout === 'function' ? setTimeout(() => {
@@ -3538,21 +3705,58 @@ window.__ModuleLoader__.load({
             sync(false, true);
           }, 650) : 0;
         };
+        let sessionDraftTimer = 0;
+        sessionResetRef.current = (isRunning) => {
+          reverseToken += 1;
+          if (sweepRaf !== 0) { cancelAnimationFrame(sweepRaf); sweepRaf = 0; }
+          if (offTimer !== 0) { clearTimeout(offTimer); offTimer = 0; }
+          if (sendFallbackTimer !== 0) { clearTimeout(sendFallbackTimer); sendFallbackTimer = 0; }
+          if (feedbackTimer !== 0) { window.clearTimeout(feedbackTimer); feedbackTimer = 0; }
+          if (sessionDraftTimer !== 0) { clearTimeout(sessionDraftTimer); sessionDraftTimer = 0; }
+          clearDeepTimers();
+          leaving = false;
+          pendingBusy = false;
+          beam.removeAttribute('data-dsh-beam-feedback');
+          beam.removeAttribute('data-dsh-beam-armed');
+          beam.removeAttribute('data-dsh-beam-typing');
+          beam.removeAttribute('data-dsh-beam-paste');
+          if (isRunning) {
+            const now = performance.now();
+            active = true;
+            shownAt = now;
+            lastSeen = now;
+            beam.setAttribute('data-state', 'busy');
+            setReveal(360);
+            scheduleDeepTimers();
+          } else {
+            active = false;
+            beam.setAttribute('data-state', 'idle');
+            setReveal(0);
+          }
+          syncDraftFlag();
+          if (typeof setTimeout === 'function') {
+            sessionDraftTimer = setTimeout(() => { sessionDraftTimer = 0; syncDraftFlag(); }, 0);
+          }
+        };
         const triggerTypingPulse = () => {
           beam.setAttribute('data-dsh-beam-typing', '1');
           if (typingTimer !== 0) clearTimeout(typingTimer);
           typingTimer = typeof setTimeout === 'function' ? setTimeout(() => { typingTimer = 0; beam.removeAttribute('data-dsh-beam-typing'); }, 220) : 0;
         };
         const onCardInput = () => {
+          syncDraftFlag();
           triggerTypingPulse();
         };
         const onCardKeyDown = (event) => {
           if (!event) return;
-          if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
-            igniteOnSend();
+          if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing && event.keyCode !== 229 && !event.defaultPrevented) {
+            const target = event.target;
+            if (target && typeof target.matches === 'function' && target.matches('textarea, [contenteditable="true"]')) {
+              igniteOnSend();
+            }
             return;
           }
-          if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key !== 'Shift' && event.key !== 'Control' && event.key !== 'Alt' && event.key !== 'Meta' && event.key !== 'Escape' && event.key !== 'Tab') {
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && (event.key === 'Backspace' || event.key === 'Delete' || (typeof event.key === 'string' && event.key.length === 1))) {
             triggerTypingPulse();
           }
         };
@@ -3566,7 +3770,10 @@ window.__ModuleLoader__.load({
           if (isSendButton(event && event.target) && hasDraftText()) beam.setAttribute('data-dsh-beam-armed', '1');
         };
         const onCardPointerOut = (event) => {
-          if (isSendButton(event && event.target)) beam.removeAttribute('data-dsh-beam-armed');
+          const btn = event && event.target && typeof event.target.closest === 'function' ? event.target.closest('button') : null;
+          if (btn && isSendButton(btn) && (!event.relatedTarget || !btn.contains(event.relatedTarget))) {
+            beam.removeAttribute('data-dsh-beam-armed');
+          }
         };
         const onCardPaste = () => {
           beam.removeAttribute('data-dsh-beam-paste');
@@ -3574,7 +3781,10 @@ window.__ModuleLoader__.load({
           beam.setAttribute('data-dsh-beam-paste', '1');
           if (pasteTimer !== 0) clearTimeout(pasteTimer);
           pasteTimer = typeof setTimeout === 'function' ? setTimeout(() => { pasteTimer = 0; beam.removeAttribute('data-dsh-beam-paste'); }, 480) : 0;
+          if (pasteSyncTimer !== 0) clearTimeout(pasteSyncTimer);
+          pasteSyncTimer = typeof setTimeout === 'function' ? setTimeout(() => { pasteSyncTimer = 0; syncDraftFlag(); }, 0) : 0;
         };
+        syncDraftFlag();
         if (typeof card.addEventListener === 'function') {
           card.addEventListener('input', onCardInput, true);
           card.addEventListener('paste', onCardPaste, true);
@@ -3587,6 +3797,7 @@ window.__ModuleLoader__.load({
         return () => {
           reverseToken += 1;
           syncRef.current = null;
+          sessionResetRef.current = null;
           feedbackRef.current = null;
           if (typeof card.removeEventListener === 'function') {
             card.removeEventListener('input', onCardInput, true);
@@ -3598,11 +3809,14 @@ window.__ModuleLoader__.load({
           }
           if (typingTimer !== 0) clearTimeout(typingTimer);
           if (pasteTimer !== 0) clearTimeout(pasteTimer);
+          if (pasteSyncTimer !== 0) clearTimeout(pasteSyncTimer);
+          if (sessionDraftTimer !== 0) clearTimeout(sessionDraftTimer);
           if (sendFallbackTimer !== 0) clearTimeout(sendFallbackTimer);
           clearDeepTimers();
           beam.removeAttribute('data-dsh-beam-typing');
           beam.removeAttribute('data-dsh-beam-paste');
           beam.removeAttribute('data-dsh-beam-armed');
+          if (typeof card.removeAttribute === 'function') card.removeAttribute('data-dsh-beam-has-draft');
           if (resize !== null) resize.disconnect();
           if (sweepRaf !== 0) cancelAnimationFrame(sweepRaf);
           if (offTimer !== 0) clearTimeout(offTimer);
@@ -3611,6 +3825,12 @@ window.__ModuleLoader__.load({
           beam.remove();
         };
       }, []);
+
+      React.useEffect(() => {
+        if (mountedSessionRef.current === sessionId) return;
+        mountedSessionRef.current = sessionId;
+        if (sessionResetRef.current !== null) sessionResetRef.current(running);
+      }, [sessionId]);
 
       React.useEffect(() => {
         if (syncRef.current !== null) syncRef.current(running);
@@ -3710,8 +3930,22 @@ window.__ModuleLoader__.load({
           syncModelAccent();
           decorateTodoState();
           decorateMessageMarquees();
+          const relevantCharacterData = (node) => {
+            const el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+            return Boolean(el && typeof el.closest === 'function'
+              && el.closest('[data-testid="todo-panel"], [data-model-id], [data-model-menu], [class*="trigger"]'));
+          };
+          const onMutate = (records) => {
+            if (!Array.isArray(records) || records.length === 0) { schedule(); return; }
+            for (const rec of records) {
+              if (rec.type !== 'characterData' || relevantCharacterData(rec.target)) {
+                schedule();
+                return;
+              }
+            }
+          };
           const observer = typeof MutationObserver === 'function'
-            ? new MutationObserver(schedule) : null;
+            ? new MutationObserver(onMutate) : null;
           if (observer !== null) {
             observer.observe(document.body, {
               subtree: true, childList: true, characterData: true,
@@ -3810,17 +4044,23 @@ window.__ModuleLoader__.load({
               if (snapshot.status !== 'ready') {
                 style.textContent = '';
                 modelAccentEnabled = false;
+                circadianTintEnabled = false;
                 activeMotionStyle = 'classic';
+                activeFlowSpeed = 'normal';
                 if (root !== null) {
                   root.removeAttribute('data-dsh-beam-motion-style');
+                  root.removeAttribute('data-dsh-beam-flow-speed');
                   root.removeAttribute('data-dsh-beam-reduced-motion');
                   root.removeAttribute('data-dsh-beam-low-performance');
+                  root.removeAttribute('data-dsh-beam-typing-pulse');
+                  root.removeAttribute('data-dsh-beam-circadian');
                   root.removeAttribute('data-dsh-beam-model');
                 }
                 return;
               }
               const mode = readColorMode(snapshot) === 'thinking' ? 'thinking' : 'custom';
               const nextMotionStyle = readMotionStyle(snapshot);
+              const nextFlowSpeed = readFlowSpeed(snapshot);
               if (root !== null) {
                 if (readLowMotion(snapshot)) root.setAttribute('data-dsh-beam-reduced-motion', '');
                 else root.removeAttribute('data-dsh-beam-reduced-motion');
@@ -3829,6 +4069,8 @@ window.__ModuleLoader__.load({
                 if (readTypingPulse(snapshot)) root.setAttribute('data-dsh-beam-typing-pulse', '');
                 else root.removeAttribute('data-dsh-beam-typing-pulse');
                 root.setAttribute('data-dsh-beam-motion-style', nextMotionStyle);
+                if (nextFlowSpeed !== 'normal') root.setAttribute('data-dsh-beam-flow-speed', nextFlowSpeed);
+                else root.removeAttribute('data-dsh-beam-flow-speed');
               }
               const defaultIdle = mode === 'custom' && parseColorList(snapshot.value && snapshot.value.idleColor).length === 0;
               modelAccentEnabled = readModelAccent(snapshot) && defaultIdle;
@@ -3843,8 +4085,9 @@ window.__ModuleLoader__.load({
                 ...readGlassSettings(snapshot),
               });
               style.textContent = beamColorCss(effective);
-              if (nextMotionStyle !== activeMotionStyle) {
+              if (nextMotionStyle !== activeMotionStyle || nextFlowSpeed !== activeFlowSpeed) {
                 activeMotionStyle = nextMotionStyle;
+                activeFlowSpeed = nextFlowSpeed;
                 marqueePhaseLocks = new WeakMap();
                 decorateMessageMarquees();
               }
@@ -3884,10 +4127,12 @@ window.__ModuleLoader__.load({
               circadianTintEnabled = false;
               composerBeamEnabled = false;
               activeMotionStyle = 'classic';
+              activeFlowSpeed = 'normal';
               const root = document.documentElement || null;
               if (root !== null) {
                 root.removeAttribute('data-dsh-beam-composer-off');
                 root.removeAttribute('data-dsh-beam-motion-style');
+                root.removeAttribute('data-dsh-beam-flow-speed');
                 root.removeAttribute('data-dsh-beam-reduced-motion');
                 root.removeAttribute('data-dsh-beam-low-performance');
                 root.removeAttribute('data-dsh-beam-typing-pulse');
@@ -3920,12 +4165,16 @@ window.__ModuleLoader__.load({
             const [presetManaging, setPresetManaging] = React.useState(false);
             const [presetRenamingId, setPresetRenamingId] = React.useState(null);
             const [presetRenameDraft, setPresetRenameDraft] = React.useState('');
+            const [previewThemeOverride, setPreviewThemeOverride] = React.useState(null);
             const importInputRef = React.useRef(null);
             const imageInputRef = React.useRef(null);
             const undoTimerRef = React.useRef(0);
             const previewFeedbackTimerRef = React.useRef(0);
             const colorEscapeRef = React.useRef(false);
             const colorWriteSeq = React.useRef({ idleColor: 0, busyColor: 0 });
+            const mountedRef = React.useRef(true);
+            const undoEpochRef = React.useRef(0);
+            const imageSeqRef = React.useRef(0);
             const focusLater = (id) => {
               if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
               window.setTimeout(() => {
@@ -3933,9 +4182,10 @@ window.__ModuleLoader__.load({
                 if (element && typeof element.focus === 'function') element.focus();
               }, 0);
             };
-            const timer = React.useRef(0);
-            const pending = React.useRef(null);
+            const timer = React.useRef({ idleColor: 0, busyColor: 0 });
+            const pending = React.useRef({ idleColor: null, busyColor: null });
             React.useEffect(() => () => {
+              mountedRef.current = false;
               if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
               if (previewFeedbackTimerRef.current) window.clearTimeout(previewFeedbackTimerRef.current);
             }, []);
@@ -3968,9 +4218,12 @@ window.__ModuleLoader__.load({
             // is safe. Declared before the effects below so the closures see it.
             const idleKey = ready ? joinColorList(idleList) : null;
             const busyKey = ready ? joinColorList(busyList) : null;
-            const clearPending = () => {
-              if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
-              pending.current = null;
+            const clearPending = (field) => {
+              const fields = field ? [field] : ['idleColor', 'busyColor'];
+              for (const f of fields) {
+                if (timer.current[f] !== 0) { window.clearTimeout(timer.current[f]); timer.current[f] = 0; }
+                pending.current[f] = null;
+              }
             };
             const restoreColorFromStored = (field) => {
               const snapshotNow = form.getSnapshot();
@@ -3982,6 +4235,7 @@ window.__ModuleLoader__.load({
               setDraft(field, joined);
             };
             const cancelUndo = () => {
+              undoEpochRef.current += 1;
               if (undoTimerRef.current) { window.clearTimeout(undoTimerRef.current); undoTimerRef.current = 0; }
               setUndoReset(null);
             };
@@ -3991,9 +4245,10 @@ window.__ModuleLoader__.load({
               intent.current[field] = color;
               const seq = ++colorWriteSeq.current[field];
               const failed = () => {
+                if (!mountedRef.current) return;
                 setFailure(tr('saveFailed'));
                 if (colorWriteSeq.current[field] !== seq) return;
-                if (pending.current && pending.current.field === field) return;
+                if (pending.current[field] !== null) return;
                 // The save was rejected: drop the optimistic intent and mirror the
                 // value that is actually persisted instead of leaving the UI stale.
                 restoreColorFromStored(field);
@@ -4004,20 +4259,22 @@ window.__ModuleLoader__.load({
               } catch { failed(); }
             };
             const flushPending = () => {
-              if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
-              const item = pending.current;
-              pending.current = null;
-              if (item !== null) writeColor(item.field, item.color);
+              for (const field of ['idleColor', 'busyColor']) {
+                if (timer.current[field] !== 0) { window.clearTimeout(timer.current[field]); timer.current[field] = 0; }
+                const color = pending.current[field];
+                pending.current[field] = null;
+                if (color !== null) writeColor(field, color);
+              }
             };
             React.useEffect(() => () => flushPending(), []);
             const queueColor = (field, color) => {
-              pending.current = { field, color };
-              if (timer.current !== 0) window.clearTimeout(timer.current);
-              timer.current = window.setTimeout(() => {
-                timer.current = 0;
-                const item = pending.current;
-                pending.current = null;
-                if (item !== null) writeColor(item.field, item.color);
+              pending.current[field] = color;
+              if (timer.current[field] !== 0) window.clearTimeout(timer.current[field]);
+              timer.current[field] = window.setTimeout(() => {
+                timer.current[field] = 0;
+                const nextColor = pending.current[field];
+                pending.current[field] = null;
+                if (nextColor !== null) writeColor(field, nextColor);
               }, 180);
             };
             // Both colour fields behave identically apart from which list they own.
@@ -4276,6 +4533,15 @@ window.__ModuleLoader__.load({
               const token = setPendingMotionStyle(value);
               persistFormSetting('motionStyle', value, token);
             };
+            const flowSpeed = readFlowSpeed(snapshot);
+            const setFlowSpeed = (next) => {
+              cancelUndo();
+              setFailure('');
+              setNotice('');
+              const value = normalizeFlowSpeed(next);
+              const token = setPendingFlowSpeed(value);
+              persistFormSetting('flowSpeed', value, token);
+            };
             // 'custom' uses the two colour rows; 'thinking' follows the
             // reasoning effort hue and disables those rows.
             const colorMode = readColorMode(snapshot);
@@ -4390,33 +4656,19 @@ window.__ModuleLoader__.load({
               cancelUndo();
               clearPending();
               setFailure('');
-              const hslToHex = (hue, sat, light) => {
-                const hNorm = ((hue % 360) + 360) % 360;
-                const sNorm = sat / 100;
-                const lNorm = light / 100;
-                const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
-                const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
-                const m = lNorm - c / 2;
-                let r = 0; let g = 0; let b = 0;
-                if (hNorm < 60) { r = c; g = x; }
-                else if (hNorm < 120) { r = x; g = c; }
-                else if (hNorm < 180) { g = c; b = x; }
-                else if (hNorm < 240) { g = x; b = c; }
-                else if (hNorm < 300) { r = x; b = c; }
-                else { r = c; b = x; }
-                const hex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
-                return '#' + hex(r) + hex(g) + hex(b);
-              };
+              const hostDark = typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' ? document.body.hasAttribute('data-ds-dark-theme') : true;
+              const isLight = previewThemeOverride === 'light' || (previewThemeOverride === null && !hostDark);
+              const lBase = isLight ? 48 : 62;
               const baseHue = Math.floor(Math.random() * 360);
               const busyHue = (baseHue + 135 + Math.floor(Math.random() * 65)) % 360;
               const nextIdle = [
-                hslToHex(baseHue, 74 + Math.floor(Math.random() * 12), 62 + Math.floor(Math.random() * 8)),
-                hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), 78 + Math.floor(Math.random() * 10), 66 + Math.floor(Math.random() * 8)),
+                hslToHex(baseHue, (74 + Math.floor(Math.random() * 12)) / 100, (lBase + Math.floor(Math.random() * 8)) / 100),
+                hslToHex(baseHue + 26 + Math.floor(Math.random() * 18), (78 + Math.floor(Math.random() * 10)) / 100, (lBase + 4 + Math.floor(Math.random() * 8)) / 100),
               ];
               const nextBusy = [
-                hslToHex(busyHue, 82 + Math.floor(Math.random() * 10), 64 + Math.floor(Math.random() * 8)),
-                hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), 84 + Math.floor(Math.random() * 10), 68 + Math.floor(Math.random() * 7)),
-                hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), 80 + Math.floor(Math.random() * 10), 65 + Math.floor(Math.random() * 8)),
+                hslToHex(busyHue, (82 + Math.floor(Math.random() * 10)) / 100, (lBase + 2 + Math.floor(Math.random() * 8)) / 100),
+                hslToHex(busyHue + 38 + Math.floor(Math.random() * 22), (84 + Math.floor(Math.random() * 10)) / 100, (lBase + 5 + Math.floor(Math.random() * 7)) / 100),
+                hslToHex(busyHue + 78 + Math.floor(Math.random() * 28), (80 + Math.floor(Math.random() * 10)) / 100, (lBase + 3 + Math.floor(Math.random() * 8)) / 100),
               ];
               const idleJoined = joinColorList(nextIdle);
               const busyJoined = joinColorList(nextBusy);
@@ -4454,11 +4706,16 @@ window.__ModuleLoader__.load({
               setNotice(tr('galleryApplied') + theme.label);
             };
             const applyImageFile = (file) => {
-              if (disabled || !file || typeof FileReader === 'undefined' || typeof Image === 'undefined' || typeof document === 'undefined') return;
-              const reader = new FileReader();
-              reader.onload = () => {
+              if (disabled || !file || typeof Image === 'undefined' || typeof document === 'undefined') return;
+              if (file.type && file.type.indexOf('image/') !== 0) { setFailure(tr('presetImageFailed')); return; }
+              const seq = ++imageSeqRef.current;
+              const useObjectUrl = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+              const decodeSrc = (src, revoke) => {
                 const img = new Image();
+                const done = () => { if (revoke) { try { URL.revokeObjectURL(src); } catch { /* ignore */ } } };
                 img.onload = () => {
+                  done();
+                  if (!mountedRef.current || imageSeqRef.current !== seq) return;
                   try {
                     const canvas = document.createElement('canvas');
                     canvas.width = 48;
@@ -4481,17 +4738,31 @@ window.__ModuleLoader__.load({
                     setBusyText(busyJoined);
                     writeColor('idleColor', idleJoined);
                     writeColor('busyColor', busyJoined);
-                    if (colorMode !== 'custom') setColorMode('custom');
+                    if (readColorMode(form.getSnapshot()) !== 'custom') setColorMode('custom');
                     setNotice(tr('presetImageApplied'));
                   } catch {
                     setFailure(tr('presetImageFailed'));
                   }
                 };
-                img.onerror = () => setFailure(tr('presetImageFailed'));
-                img.src = typeof reader.result === 'string' ? reader.result : '';
+                img.onerror = () => {
+                  done();
+                  if (mountedRef.current && imageSeqRef.current === seq) setFailure(tr('presetImageFailed'));
+                };
+                img.src = src;
               };
-              reader.onerror = () => setFailure(tr('presetImageFailed'));
-              reader.readAsDataURL(file);
+              if (useObjectUrl) {
+                decodeSrc(URL.createObjectURL(file), true);
+              } else if (typeof FileReader !== 'undefined') {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (!mountedRef.current || imageSeqRef.current !== seq) return;
+                  decodeSrc(typeof reader.result === 'string' ? reader.result : '', false);
+                };
+                reader.onerror = () => {
+                  if (mountedRef.current && imageSeqRef.current === seq) setFailure(tr('presetImageFailed'));
+                };
+                reader.readAsDataURL(file);
+              }
             };
             const saveCustomPresets = (list) => {
               cancelUndo();
@@ -4654,12 +4925,12 @@ window.__ModuleLoader__.load({
               const preset = {
                 id: 'shared-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
                 name, idle: imported.idle.slice(), busy: imported.busy.slice(),
+                ...(imported.colorMode === 'thinking' ? { colorMode: 'thinking' } : {}),
               };
               if (imported.appearance) preset.appearance = { ...imported.appearance };
               setFailure('');
               saveCustomPresets(customPresets.concat(preset));
               applyPreset(preset);
-              if (imported.colorMode === 'thinking') setColorMode('thinking');
               if (imported.motionStyle) setMotionStyle(imported.motionStyle);
               setThemePanel(null);
               setThemeCodeDraft('');
@@ -4752,6 +5023,11 @@ window.__ModuleLoader__.load({
                 out.motionStyle = settings.motionStyle;
                 any = true;
               }
+              if (has('flowSpeed')) {
+                if (FLOW_SPEEDS.indexOf(settings.flowSpeed) < 0) return null;
+                out.flowSpeed = settings.flowSpeed;
+                any = true;
+              }
               if (has('glowOpacity')) {
                 if (typeof settings.glowOpacity !== 'number' || !Number.isFinite(settings.glowOpacity)) return null;
                 out.glowOpacity = normalizeGlowStrength(settings.glowOpacity);
@@ -4811,11 +5087,13 @@ window.__ModuleLoader__.load({
               setNotice('');
               const ops = [];
               const pendingTokens = [];
+              const colorSeqs = {};
               for (const field of ['idleColor', 'busyColor']) {
                 if (next[field] === undefined) continue;
                 const list = next[field];
                 const joined = joinColorList(list);
                 intent.current[field] = joined;
+                colorSeqs[field] = ++colorWriteSeq.current[field];
                 if (field === 'idleColor') { setIdleColors(list); setIdleText(joined); }
                 else { setBusyColors(list); setBusyText(joined); }
                 ops.push(joined === '' ? { op: 'unset', path: [field] } : { op: 'set', path: [field], value: joined });
@@ -4862,6 +5140,11 @@ window.__ModuleLoader__.load({
                 pendingTokens.push(setPendingMotionStyle(value));
                 ops.push({ op: 'set', path: ['motionStyle'], value });
               }
+              if (next.flowSpeed !== undefined) {
+                const value = normalizeFlowSpeed(next.flowSpeed);
+                pendingTokens.push(setPendingFlowSpeed(value));
+                ops.push({ op: 'set', path: ['flowSpeed'], value });
+              }
               if (next.lowMotion !== undefined) {
                 const value = next.lowMotion === true;
                 pendingTokens.push(setPendingLowMotion(value));
@@ -4898,10 +5181,15 @@ window.__ModuleLoader__.load({
                 ops.push({ op: 'set', path: ['messageMarquee'], value });
               }
               const failed = () => {
+                if (!mountedRef.current) return;
                 setFailure(tr('saveFailed'));
                 setNotice('');
-                clearOtherPendingSettings();
-                for (const field of ['idleColor', 'busyColor']) restoreColorFromStored(field);
+                for (const token of pendingTokens) clearPendingToken(token);
+                for (const field of ['idleColor', 'busyColor']) {
+                  if (colorSeqs[field] !== undefined && colorWriteSeq.current[field] === colorSeqs[field] && pending.current[field] === null) {
+                    restoreColorFromStored(field);
+                  }
+                }
               };
               if (ops.length === 0) { setNotice(tr(doneLabel)); return Promise.resolve(true); }
               try {
@@ -4927,22 +5215,24 @@ window.__ModuleLoader__.load({
                 idleColor: idleColors.slice(), busyColor: busyColors.slice(), colorMode,
                 glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode,
                 ...glassSettings, customPresets: customPresets.slice(), lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint,
-                messageMarquee, composerBeam, motionStyle,
+                messageMarquee, composerBeam, motionStyle, flowSpeed,
               };
               setPresetNaming(false);
               setPresetNameDraft('');
+              const epoch = undoEpochRef.current + 1;
+              undoEpochRef.current = epoch;
               const result = applyImportedSettings({
                 idleColor: [], busyColor: [], colorMode: 'custom', glowOpacity: 0.3,
                 glowSideSize: 60, glowSideLength: 14, glowVerticalSize: 80, glowVerticalLength: 18,
                 glowGeometryMode: 'separate', glass: true, glassOpacity: 60, glassBlur: 18,
                 glassSaturation: 145, customPresets: [], lowMotion: false, lowPerformance: false, modelAccent: false, typingPulse: true, circadianTint: false,
-                messageMarquee: true, composerBeam: false, motionStyle: 'classic',
+                messageMarquee: true, composerBeam: false, motionStyle: 'classic', flowSpeed: 'normal',
               }, 'resetDone');
               Promise.resolve(result).then(ok => {
-                if (!ok) return;
+                if (!ok || !mountedRef.current || undoEpochRef.current !== epoch) return;
                 setUndoReset(before);
                 if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-                undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; setUndoReset(null); }, 8000);
+                undoTimerRef.current = window.setTimeout(() => { undoTimerRef.current = 0; if (mountedRef.current) setUndoReset(null); }, 8000);
               });
             };
             const undoResetSettings = () => {
@@ -4961,7 +5251,7 @@ window.__ModuleLoader__.load({
                 settings: {
                   idleColor: joinColorList(idleColors), busyColor: joinColorList(busyColors),
                   colorMode, glowOpacity: glowStrength, ...glowGeometry, glowGeometryMode, ...glassSettings,
-                  customPresets, lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint, messageMarquee, composerBeam, motionStyle,
+                  customPresets, lowMotion, lowPerformance, modelAccent, typingPulse, circadianTint, messageMarquee, composerBeam, motionStyle, flowSpeed,
                 },
               };
               try {
@@ -5117,7 +5407,7 @@ window.__ModuleLoader__.load({
               h('p', { className: 'dsh-beam-settings-lede' }, tr('description')),
               reducedMotionActive ? h('p', { className: 'dsh-beam-settings-motion-notice', role: 'status' }, tr('motionNotice')) : null,
               h('div', { className: 'dsh-beam-settings-preview-stack' },
-                h('div', { className: 'dsh-beam-settings-preview-row' },
+                h('div', { className: 'dsh-beam-settings-preview-row' + (previewThemeOverride === 'light' ? ' is-light-preview' : previewThemeOverride === 'dark' ? ' is-dark-preview' : '') },
                   renderPreview('idle', 'previewIdle'),
                   renderPreview('busy', 'previewBusy', { '--dsh-composer-beam-reveal': '360deg' }),
                 ),
@@ -5131,6 +5421,15 @@ window.__ModuleLoader__.load({
                     type: 'button', id: 'dsh-beam-settings-feedback-error', className: 'dsh-beam-settings-reset',
                     disabled, onClick: () => playPreviewFeedback('error'),
                   }, tr('feedbackTestError')),
+                  h('button', {
+                    type: 'button', id: 'dsh-beam-settings-preview-theme', className: 'dsh-beam-settings-reset',
+                    style: { marginLeft: 'auto' },
+                    onClick: () => {
+                      const hostDark = typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' ? document.body.hasAttribute('data-ds-dark-theme') : true;
+                      const currentLight = previewThemeOverride === 'light' || (previewThemeOverride === null && !hostDark);
+                      setPreviewThemeOverride(currentLight ? 'dark' : 'light');
+                    },
+                  }, (previewThemeOverride === 'light' || (previewThemeOverride === null && typeof document !== 'undefined' && document.body && typeof document.body.hasAttribute === 'function' && !document.body.hasAttribute('data-ds-dark-theme'))) ? tr('previewThemeDark') : tr('previewThemeLight')),
                 ),
               ),
               h('div', { className: 'dsh-beam-settings-card' },
@@ -5336,6 +5635,28 @@ window.__ModuleLoader__.load({
                 h('details', { className: 'dsh-beam-settings-group' },
                   h('summary', null, tr('groupSurface')),
                   h('div', { className: 'dsh-beam-settings-group-body' },
+                (composerBeam || messageMarquee) && !lowMotion && !reducedMotionActive ? h('div', { className: 'dsh-beam-settings-row' },
+                  h('div', { className: 'dsh-beam-settings-copy' },
+                    h('label', { className: 'dsh-beam-settings-label' }, tr('flowSpeedLabel')),
+                  ),
+                  h('div', { className: 'dsh-beam-settings-controls' },
+                    h('div', {
+                      className: 'dsh-beam-settings-segment', role: 'radiogroup', 'aria-label': tr('flowSpeedLabel'),
+                      'aria-orientation': 'horizontal',
+                      onKeyDown: radioGroupKeyDown(FLOW_SPEEDS, flowSpeed, setFlowSpeed),
+                    },
+                      FLOW_SPEED_OPTIONS.map((option) => h('button', {
+                        key: option.id,
+                        type: 'button', role: 'radio',
+                        className: 'dsh-beam-settings-segment-button' + (flowSpeed === option.id ? ' is-active' : ''),
+                        'aria-checked': flowSpeed === option.id ? 'true' : 'false',
+                        tabIndex: flowSpeed === option.id ? 0 : -1,
+                        disabled,
+                        onClick: () => setFlowSpeed(option.id),
+                      }, tr(option.labelKey))),
+                    ),
+                  ),
+                ) : null,
                 composerBeam ? h(React.Fragment, null,
                 h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
@@ -5512,7 +5833,7 @@ window.__ModuleLoader__.load({
                     }),
                   ),
                 ),
-                composerBeam ? h('div', { className: 'dsh-beam-settings-row' },
+                composerBeam && !lowMotion && !lowPerformance && !reducedMotionActive ? h('div', { className: 'dsh-beam-settings-row' },
                   h('div', { className: 'dsh-beam-settings-copy' },
                     h('label', { className: 'dsh-beam-settings-label', id: 'dsh-beam-settings-typing-pulse-label' }, tr('typingPulse')),
                     h('span', { className: 'dsh-beam-settings-muted', id: 'dsh-beam-settings-typing-pulse-hint' }, tr('typingPulseHint')),
@@ -5762,7 +6083,10 @@ window.__ModuleLoader__.load({
                 dragRectRef.current = null;
                 settlingRef.current = null;
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
+                if (timer.current !== 0) { window.clearTimeout(timer.current); timer.current = 0; }
+                pending.current = null;
                 wheelAccumRef.current = 0;
+                setDraft(null);
                 setHoverIndex(null);
                 setDragging(false);
               }, [open]);
@@ -5788,7 +6112,7 @@ window.__ModuleLoader__.load({
               // never draws or updates DOM per event: the Canvas rAF still does
               // all rendering once per frame. pointermove remains the fallback.
               React.useEffect(() => {
-                if (typeof window === 'undefined' || !('onpointerrawupdate' in window)) return undefined;
+                if (!dragging || typeof window === 'undefined' || !('onpointerrawupdate' in window)) return undefined;
                 const onRawPointer = (event) => {
                   if (!draggingRef.current || dragRatioRef.current === null) return;
                   if (dragPointerIdRef.current !== null && event.pointerId !== dragPointerIdRef.current) return;
@@ -5800,7 +6124,7 @@ window.__ModuleLoader__.load({
                 };
                 window.addEventListener('pointerrawupdate', onRawPointer, { passive: true });
                 return () => window.removeEventListener('pointerrawupdate', onRawPointer);
-              }, []);
+              }, [dragging]);
               React.useEffect(() => {
                 if (!failed) return undefined;
                 const id = window.setTimeout(() => setFailed(false), 3200);
@@ -5847,9 +6171,9 @@ window.__ModuleLoader__.load({
                   left = Math.max(8, Math.min(left, viewportWidth - width - 8));
                   const above = rect.top - height - 8 >= 8;
                   const top = above
-                    ? rect.top - 8
+                    ? Math.min(rect.top - 8, viewportHeight - 8)
                     : Math.min(rect.bottom + 8, Math.max(8, viewportHeight - height - 8));
-                  setPlace({ left, top, above });
+                  setPlace(prev => (prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.top - top) < 0.5 && prev.above === above) ? prev : { left, top, above });
                 };
                 update();
                 window.addEventListener('resize', update);
@@ -6127,6 +6451,7 @@ window.__ModuleLoader__.load({
                 if (settleTimerRef.current !== 0) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = 0; }
               }, []);
               React.useEffect(() => {
+                if (!dragging) return undefined;
                 const invalidateDragRect = () => { dragRectRef.current = null; };
                 window.addEventListener('resize', invalidateDragRect);
                 window.addEventListener('scroll', invalidateDragRect, true);
@@ -6134,7 +6459,7 @@ window.__ModuleLoader__.load({
                   window.removeEventListener('resize', invalidateDragRect);
                   window.removeEventListener('scroll', invalidateDragRect, true);
                 };
-              }, []);
+              }, [dragging]);
               // Publish the current reasoning effort hue so the composer beam can
               // follow it when colorMode is 'thinking'. The fallback is the
               // slider's own default blue for models without a reasoning level.
@@ -6175,6 +6500,7 @@ window.__ModuleLoader__.load({
                 activeThinkingHue = committedHue;
                 const beams = document.querySelectorAll('[data-dsh-composer-beam]');
                 for (const beam of beams) beam.style.setProperty('--dsh-beam-thinking-hue', committedHue);
+                for (const card of document.querySelectorAll('[data-composer-card]')) card.style.setProperty('--dsh-beam-thinking-hue', committedHue);
                 // Sent-message rings follow the same committed hue in thinking mode.
                 for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
                   bubble.style.setProperty('--dsh-beam-thinking-hue', committedHue);
@@ -6183,6 +6509,7 @@ window.__ModuleLoader__.load({
                   if (activeThinkingHue === committedHue) {
                     activeThinkingHue = '#6ea8fe';
                     for (const beam of document.querySelectorAll('[data-dsh-composer-beam]')) beam.style.removeProperty('--dsh-beam-thinking-hue');
+                    for (const card of document.querySelectorAll('[data-composer-card]')) card.style.removeProperty('--dsh-beam-thinking-hue');
                     for (const bubble of document.querySelectorAll('[data-dsh-beam-msg-marquee]')) {
                       bubble.style.removeProperty('--dsh-beam-thinking-hue');
                     }
@@ -6378,8 +6705,13 @@ window.__ModuleLoader__.load({
                 draggingRef.current = false;
                 dragPointerIdRef.current = null;
                 lastRawMoveAtRef.current = 0;
-                if (pending.current !== null) setDraft(pending.current);
-                flush();
+                if (disabled) {
+                  pending.current = null;
+                  setDraft(null);
+                } else {
+                  if (pending.current !== null) setDraft(pending.current);
+                  flush();
+                }
                 if (!reduceMotion && finishRatio !== null && choices.length > 1) {
                   const settle = { start: performance.now(), from: finishRatio, to: targetRatio, index: targetIndex };
                   settlingRef.current = settle;
@@ -6429,7 +6761,7 @@ window.__ModuleLoader__.load({
                 if (event && event.shiftKey) {
                   event.preventDefault();
                   event.stopPropagation();
-                  choose((data.activeIndex + 1) % choices.length);
+                  choose((committedIndex + 1) % choices.length);
                   return;
                 }
                 if (open) {
@@ -6472,7 +6804,7 @@ window.__ModuleLoader__.load({
                       h('div', { className: 'dsh-beam-effort-panel-title-group' },
                         h('span', { className: 'dsh-beam-effort-panel-title' }, tr('effortLabel')),
                         h('span', { className: 'dsh-beam-effort-panel-value' }, currentName),
-                        currentBudget !== '' ? h('span', { className: 'dsh-beam-effort-panel-budget' }, currentBudget) : null,
+                        h('span', { className: 'dsh-beam-effort-panel-budget', hidden: currentBudget === '' }, currentBudget),
                       ),
                     ),
                     h('div', { className: 'dsh-beam-effort-telemetry' },
@@ -6655,8 +6987,9 @@ window.__ModuleLoader__.load({
                 if (sessionId === undefined || typeof activityService.hold !== 'function') return undefined;
                 try { return activityService.hold(sessionId); } catch { return undefined; }
               }, [sessionId]);
+              const activityMeasureRef = React.useRef(null);
               React.useLayoutEffect(() => {
-                if (!active) { setPlace(null); return undefined; }
+                if (!active) { activityMeasureRef.current = null; setPlace(null); return undefined; }
                 let observer = null;
                 let observedCard = null;
                 let queued = 0;
@@ -6668,11 +7001,13 @@ window.__ModuleLoader__.load({
                   const hint = hintRef.current;
                   if (!hint) return;
                   let card = null;
+                  let cardRect = null;
                   for (const item of document.querySelectorAll('[data-composer-card]:not(.dsh-beam-settings-preview-card)')) {
                     const rect = item.getBoundingClientRect();
-                    if (rect.width > 0 && rect.height > 0) card = item;
+                    if (rect.width > 0 && rect.height > 0) { card = item; cardRect = rect; }
                   }
-                  if (!card) {
+                  if (!card || !cardRect) {
+                    if (observer !== null && observedCard !== null) { observer.disconnect(); observedCard = null; }
                     if (last !== null) { last = null; setPlace(null); }
                     return;
                   }
@@ -6681,12 +7016,11 @@ window.__ModuleLoader__.load({
                     observer.observe(card);
                     observedCard = card;
                   }
-                  const rect = card.getBoundingClientRect();
                   const width = hint.offsetWidth;
                   const height = hint.offsetHeight;
-                  let left = rect.right - width - 22;
+                  let left = cardRect.right - width - 22;
                   left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-                  const top = rect.top - height / 2;
+                  const top = Math.max(8, Math.min(cardRect.top - height / 2, window.innerHeight - height - 8));
                   if (last !== null && Math.abs(last.left - left) < 0.5 && Math.abs(last.top - top) < 0.5) return;
                   last = { left, top };
                   setPlace({ left, top });
@@ -6705,6 +7039,7 @@ window.__ModuleLoader__.load({
                     queued = setTimeout(() => { queued = 0; queuedMode = ''; update(); }, 0);
                   }
                 };
+                activityMeasureRef.current = scheduledUpdate;
                 window.addEventListener('resize', scheduledUpdate);
                 window.addEventListener('scroll', scheduledUpdate, true);
                 if (typeof ResizeObserver === 'function') observer = new ResizeObserver(scheduledUpdate);
@@ -6715,6 +7050,7 @@ window.__ModuleLoader__.load({
                   }, 250);
                 }
                 return () => {
+                  activityMeasureRef.current = null;
                   if (queued !== 0) {
                     if (queuedMode === 'raf' && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(queued);
                     else clearTimeout(queued);
@@ -6724,6 +7060,9 @@ window.__ModuleLoader__.load({
                   window.removeEventListener('scroll', scheduledUpdate, true);
                   if (observer !== null) observer.disconnect();
                 };
+              }, [active]);
+              React.useLayoutEffect(() => {
+                if (active && activityMeasureRef.current) activityMeasureRef.current();
               }, [active, hintText, sessionId]);
               if (!active) return null;
               const openSessionPanel = () => {

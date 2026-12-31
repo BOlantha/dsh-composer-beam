@@ -39,6 +39,8 @@ export const Config = z.object({
   composerBeam: z.boolean().default(false).volatile(),
   /** Motion personality for the border: 'classic' full ring, 'comet' trailing arc, 'twin' opposite arcs, 'rainbow' waterfall bands, or 'aurora' drifting fluid mesh. */
   motionStyle: z.string().default('classic').volatile(),
+  /** Animation flow speed preset: 'slow', 'normal', or 'brisk'. */
+  flowSpeed: z.string().default('normal').volatile(),
   /** Gently pulse the idle glow while typing in the composer. */
   typingPulse: z.boolean().default(true).volatile(),
   /** Shift the default idle hue softly across dawn / day / dusk / night. */
